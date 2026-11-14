@@ -109,6 +109,13 @@ A beat pad whose first hit is late feels like it starts in the middle. Users not
 - Seen: a pad started on the weak bar of a two-bar pattern and was silent for 1.3 s.
 - If the music genuinely rests on beat 1 (an intro figure that enters on the "and"),
   move the pad to where the figure first hits the downbeat and say so in the guide.
+- **A pass is not the end.** `check` flags body spread above 120% as a possible fill
+  inside a loop, but a pad at 79% or 119% still has one bar clearly busier than the
+  rest. When a multi-bar pad sits high, cut four or five alternative start bars from
+  the same section into a scratch folder and `check` them side by side. Seen: 79% → 18%
+  and 119% → 69% just by moving the window. In a fill-heavy verse a clean four-bar
+  stretch may not exist; ship the best one, make the two-bar pad the recommended loop,
+  and say so.
 
 ### 8. Your own measurement is lying to you
 Three metrics in this project were wrong, and each one nearly caused a rebuild.
@@ -198,3 +205,4 @@ VIRTUAL_ENV=$PWD/venv uv pip install demucs librosa soundfile soxr
 | Sannidhi Sannidhiye | 91.25 BPM, **12/8** | straight-sixteenth grid would have landed wrong |
 | Mahima Mahima Na Yesuke | 133 BPM, 4/4 | first read was 66.5 (half tempo); project BPM rounded to 66 |
 | Naa Yesayya, Faith Media live | 73.002 BPM, 4/4 | detector said 146; bar line ambiguous by half a bar until the kick fold |
+| Naa Yesayya, Repent Conference | 72.003 BPM, 4/4 | detector said 144; two 4-bar pads passed `check` but sat at 79% and 119% body spread |
