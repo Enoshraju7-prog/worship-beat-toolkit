@@ -41,6 +41,27 @@ Read in this order:
 
 If you have never used Terminal, open the macOS app named **Terminal**, paste one command block at a time, and wait for it to finish before the next. Text such as `/path/to/song.m4a` is a placeholder: replace it with your real file path, keeping the quotes if the path contains spaces. You can drag a file from Finder into Terminal to insert its path.
 
+## Field notes: what goes wrong, and the test that catches it
+
+Automatic BPM and first-beat guesses fail in specific, repeatable ways: the detected
+tempo is double or half the real one, a 12/8 song is cut on a straight grid, bar 1
+lands half a bar late, a pad opens with a gap. **[`skills/worship-beat-field-notes`](skills/worship-beat-field-notes/)**
+records each failure from real packs, the measurement that exposes it, and a
+five-step script (`grid → map → cut → check → pack`) that runs those measurements and
+builds a verified `.rmxl`.
+
+| Failure | Test | Seen on a real song |
+| --- | --- | --- |
+| Tempo is 2× or ½× | where the kick first repeats | detector said 146, song was 73 |
+| Compound meter missed | pulse split in 3 vs in 2 | +0.38 vs −0.11 → 12/8 |
+| Bar line rotated | section-change sharpness, then kick fold | 1.1% margin until the kick decided it |
+| Fake time-stretch | one shared offset per cut | independent snapping faked 1.2% |
+| Loop from an improvised stretch | does the whole block recur? | 0.44–0.58 → no pad shipped |
+| Pad opens with a gap | first-hit and head-energy audit | pad silent for 1.3 s |
+
+Start with its [README](skills/worship-beat-field-notes/README.md); agents should read
+[`SKILL.md`](skills/worship-beat-field-notes/SKILL.md) before analysing any song.
+
 ## 1. Install on a Mac
 
 Install [Homebrew](https://brew.sh/) if needed. Open Terminal, then:
