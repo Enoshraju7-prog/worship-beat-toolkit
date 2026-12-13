@@ -64,6 +64,10 @@ right bar line gives clean loud/quiet steps; a rotated one smears them).
   on the stem, 112%.
 - After fixing the phase, downbeat-attack strength (`db` in `map`) should jump to ~2+.
   If it sits below 1, the bar line is still wrong.
+- **Third check, and the most direct one:** compute mean downbeat-attack strength over
+  all loud bars for each of the candidate phases. Seen on a 12/8 live song where the
+  kick fold was flat: 1.57 at one phase vs 1.11-1.19 at the other three, while
+  section sharpness had picked a phase half a bar off (7.5% margin).
 
 ### 4. The tempo moves
 `grid` fits the grid locally in 60 s windows and prints the spread.
@@ -205,4 +209,5 @@ VIRTUAL_ENV=$PWD/venv uv pip install demucs librosa soundfile soxr
 | Sannidhi Sannidhiye | 91.25 BPM, **12/8** | straight-sixteenth grid would have landed wrong |
 | Mahima Mahima Na Yesuke | 133 BPM, 4/4 | first read was 66.5 (half tempo); project BPM rounded to 66 |
 | Naa Yesayya, Faith Media live | 73.002 BPM, 4/4 | detector said 146; bar line ambiguous by half a bar until the kick fold |
+| Alla Neredallo, Christmas Eve | 137.004 BPM, **12/8**, live | sharpness picked a half-bar-off phase; downbeat strength settled it |
 | Naa Yesayya, Repent Conference | 72.003 BPM, 4/4 | detector said 144; two 4-bar pads passed `check` but sat at 79% and 119% body spread |
