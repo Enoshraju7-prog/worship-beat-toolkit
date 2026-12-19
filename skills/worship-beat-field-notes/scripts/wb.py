@@ -103,6 +103,24 @@ def cmd_grid(a):
     fit = ls_fit(o, pulse)
     bpm = fit["bpm"]; B = 60 / bpm
     print(f"\nPULSE {bpm:.4f} BPM  ({B:.6f} s)   inliers {fit['inliers']}/{fit['n']}   resid {fit['resid_ms']:.1f} ms")
+    # The least-squares fit gets the PERIOD right but can lock its phase onto an
+    # off-beat cluster (seen: 0.28 s off on a busy 8th-note groove). Take the phase
+    # from a direct scan of onset strength at that period instead.
+    full = librosa.onset.onset_strength(y=m, sr=SR, hop_length=128); ffps = SR / 128
+    W2 = int(round(0.02 * ffps))
+
+    def at_grid(p):
+        ii = np.round(np.arange(p, dur - 1, B) * ffps).astype(int)
+        ii = ii[(ii > W2) & (ii < len(full) - W2 - 1)]
+        return float(np.mean([full[i - W2:i + W2 + 1].max() for i in ii]))
+    scan = np.arange(0, B, 0.002)
+    vals = np.array([at_grid(p) for p in scan])
+    ph_scan = float(scan[int(np.argmax(vals))])
+    d = ((ph_scan - fit["phase"] + B / 2) % B) - B / 2
+    print(f"beat phase: least-squares {fit['phase']:.4f}   direct scan {ph_scan:.4f}  "
+          f"(peak {vals.max()/vals.mean():.2f}x mean)   difference {d*1000:+.0f} ms"
+          + ("   <- USING THE SCAN" if abs(d) > 0.03 else ""))
+    fit["phase"] = ph_scan
 
     print("\ndrift check (60 s windows, local least-squares fit):")
     local = []
@@ -132,16 +150,45 @@ def cmd_grid(a):
         nb = int((dur - p) // BAR)
         v = np.array([rms[int((p + b * BAR) * fps):int((p + (b + 1) * BAR) * fps)].mean() for b in range(nb)])
         return float(np.sort(np.abs(np.diff(v)))[-14:].sum() / (v.mean() + 1e-12))
-    print(f"\nbar phase, {bpb} pulses per bar (section changes land sharpest on the true bar line):")
-    c = sorted(((sharp((fit['phase'] + i * B) % BAR), (fit['phase'] + i * B) % BAR) for i in range(bpb)), reverse=True)
-    for s, p in c:
-        print(f"   phase {p:.4f}  sharpness {s:.3f}")
-    print(f"   margin over runner-up: {(c[0][0]/c[1][0]-1)*100:.1f}%   (under ~8% = weak, confirm another way)")
-    g = dict(bpm=bpm, bpb=bpb, div=a.div or (3 if r3 > r2 + 0.08 else 2), beat=B, bar=BAR, phase=c[0][1],
+    # Three independent views of where bar 1 is. They have disagreed on real songs,
+    # so all three are printed; the vote picks the phase at least two agree on.
+    S_ = np.abs(librosa.stft(m, n_fft=2048, hop_length=256)); fr_ = librosa.fft_frequencies(sr=SR, n_fft=2048)
+    kv = S_[(fr_ >= 35) & (fr_ < 110)].sum(0)
+    kick = np.concatenate([[0], np.maximum(0, np.diff(np.log1p(200 * kv)))])
+    Wk = int(round(0.025 * fps))
+    loud = 0.25 * np.median(rms[rms > 0.1 * rms.max()])
+
+    def kick_on_1(p):
+        ii = np.round(np.arange(p, dur - 1, BAR) * fps).astype(int)
+        ii = ii[(ii > Wk) & (ii < len(kick) - Wk - 1)]
+        return float(np.mean([kick[i - Wk:i + Wk + 1].max() for i in ii]))
+
+    def downbeat(p):
+        d = []
+        for b in range(int((dur - p) // BAR)):
+            t = p + b * BAR; i0, i1, j1 = int(t * fps), int((t + B * 0.35) * fps), int((t + BAR) * fps)
+            if rms[i0:j1].mean() > loud:
+                d.append(rms[i0:i1].mean() / (rms[i0:j1].mean() + 1e-9))
+        return float(np.mean(d)) if d else 0.0
+    cands = [(fit['phase'] + i * B) % BAR for i in range(bpb)]
+    rows = [(p, sharp(p), kick_on_1(p), downbeat(p)) for p in cands]
+    print(f"\nbar phase, {bpb} pulses per bar - three independent tests:")
+    print("   phase    sharpness   kick-on-1   downbeat-strength")
+    best = [max(rows, key=lambda r: r[i])[0] for i in (1, 2, 3)]
+    for p, s, k, dbs in rows:
+        marks = "".join(m_ for m_, b_ in zip("SKD", best) if b_ == p)
+        print(f"   {p:.4f}   {s:7.3f}     {k:7.3f}     {dbs:7.3f}     {marks}")
+    votes = {p: best.count(p) for p in cands}
+    chosen = max(cands, key=lambda p: (votes[p], dict((r[0], r[3]) for r in rows)[p]))
+    agree = votes[chosen]
+    print(f"   S/K/D = which test picks that phase.  chosen {chosen:.4f}  ({agree} of 3 tests agree)"
+          + ("" if agree >= 2 else "   <- NO MAJORITY: fold kick/snare by hand before cutting"))
+    g = dict(bpm=bpm, bpb=bpb, div=a.div or (3 if r3 > r2 + 0.08 else 2), beat=B, bar=BAR, phase=chosen,
+             phase_votes=agree,
              drum_on=float(t_on), drum_off=float(t_off), drift_spread_pct=spread, local_bpm=local,
              resid_ms=fit["resid_ms"])
     json.dump(g, open(a.out, "w"), indent=1)
-    print(f"\nwrote {a.out}:  bpm {bpm:.4f}  bar {BAR:.4f}s  phase {c[0][1]:.4f}  div {g['div']}")
+    print(f"\nwrote {a.out}:  bpm {bpm:.4f}  bar {BAR:.4f}s  phase {chosen:.4f}  div {g['div']}")
 
 
 # ---------------------------------------------------------------------- map

@@ -69,6 +69,19 @@ right bar line gives clean loud/quiet steps; a rotated one smears them).
   kick fold was flat: 1.57 at one phase vs 1.11-1.19 at the other three, while
   section sharpness had picked a phase half a bar off (7.5% margin).
 
+### 3b. The beat phase itself is wrong
+Least-squares fitting the onsets gives the right *period* but can lock its *phase*
+onto an off-beat cluster on a busy eighth-note groove. Seen: 0.28 s off when the pulse
+was read at half tempo (70.5 instead of 141); every bar-line candidate was then wrong
+too, and all of them showed downbeat strength around 0.8.
+
+- `grid` now re-derives the beat phase by scanning onset strength at the fitted period
+  and prints the difference. Anything over ~30 ms means the fit drifted.
+- `grid` prints three bar-line tests side by side - section sharpness, kick on beat 1,
+  downbeat strength - and only picks one when two agree. With no majority, fold kick and
+  snare onto the bar by hand. A busy groove whose snare/hat hits every beat gives each
+  test a different answer; the kick on beat 1 is the most musical tie-breaker.
+
 ### 4. The tempo moves
 `grid` fits the grid locally in 60 s windows and prints the spread.
 
@@ -209,5 +222,6 @@ VIRTUAL_ENV=$PWD/venv uv pip install demucs librosa soundfile soxr
 | Sannidhi Sannidhiye | 91.25 BPM, **12/8** | straight-sixteenth grid would have landed wrong |
 | Mahima Mahima Na Yesuke | 133 BPM, 4/4 | first read was 66.5 (half tempo); project BPM rounded to 66 |
 | Naa Yesayya, Faith Media live | 73.002 BPM, 4/4 | detector said 146; bar line ambiguous by half a bar until the kick fold |
+| Sree Yesundu Janminche (medley 0-9 min) | 141.000 BPM, 4/4 | detector said 70.5; least-squares beat phase 0.28 s off; three bar-line tests split three ways |
 | Alla Neredallo, Christmas Eve | 137.004 BPM, **12/8**, live | sharpness picked a half-bar-off phase; downbeat strength settled it |
 | Naa Yesayya, Repent Conference | 72.003 BPM, 4/4 | detector said 144; two 4-bar pads passed `check` but sat at 79% and 119% body spread |
