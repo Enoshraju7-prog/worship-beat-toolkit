@@ -310,26 +310,30 @@ def cmd_cut(a):
     spec = json.load(open(a.spec))
     x, m = read(a.drums); x = x.astype(np.float64)
     ot = onsets(m)
-    NB = int((len(m) / SR - PH) // BAR)
-    off = np.full(NB + 2, np.nan)
-    for b in range(NB + 2):
-        t = PH + b * BAR; k = int(np.argmin(np.abs(ot - t))); d = ot[k] - t
-        if abs(d) < 0.055:
-            off[b] = d
 
-    def loff(b0):
-        # ONE offset per cut, taken around the START bar, applied to both ends:
-        # the span stays exactly n bars and nothing is time-stretched.
+    def loff(t_start):
+        # ONE offset per cut, measured at the bar lines around the pad's START,
+        # applied to both ends: the span stays exactly n bars, nothing is stretched.
         for pad in (1, 2, 4, 8):
-            w = off[max(0, b0 - pad):b0 + pad + 1]; w = w[~np.isnan(w)]
-            if len(w):
+            w = []
+            for k in range(-pad, pad + 1):
+                t = t_start + k * BAR; j = int(np.argmin(np.abs(ot - t))); d = ot[j] - t
+                if abs(d) < 0.055:
+                    w.append(d)
+            if w:
                 return float(np.median(w))
         return 0.0
     clips, meta = {}, {}
     for key in sorted(spec, key=int):
-        b0, n, mode, role, label = spec[key]
-        T = int(round(n * bpb * 60 / BPM * SR)); o = loff(b0)
-        s = max(0, int(round((PH + o + b0 * BAR) * SR)) - LEAD)
+        # start bar may be fractional: a groove whose beat 1 sits later than the
+        # global grid's (seen in a medley) is cut from b0 + beats/bpb, e.g. 90.125
+        # starts one eighth of the bar late. Length is still exactly n bars.
+        b0, n, mode, role, label = spec[key][:5]
+        T = int(round(n * bpb * 60 / BPM * SR)); t_nom = PH + b0 * BAR
+        # optional 6th field: a fixed offset in ms instead of snapping. Use it when the
+        # nearest onset is a hi-hat ahead of the kick and `check` shows a late first hit.
+        o = spec[key][5] / 1000 if len(spec[key]) > 5 else loff(t_nom)
+        s = max(0, int(round((t_nom + o) * SR)) - LEAD)
         seg = x[s:s + T].copy()
         if len(seg) < T:
             seg = np.vstack([seg, np.zeros((T - len(seg), seg.shape[1]))])
@@ -339,7 +343,7 @@ def cmd_cut(a):
         meta[key] = dict(file=name, bar=b0, bars=n, beats=n * bpb, mode=mode, role=role, label=label,
                          src_start=float(t0), src_tc=tc(t0), frames=T, dur=T / SR, stretch_pct=0.0,
                          offset_ms=o * 1000)
-        print(f"{name} bar{b0:4d} x{n}  {tc(t0)}  frames {T}  {T/SR:7.4f}s  offset {o*1000:+5.1f} ms  {role}")
+        print(f"{name} bar{b0:8.3f} x{n}  {tc(t0)}  frames {T}  {T/SR:7.4f}s  offset {o*1000:+5.1f} ms  {role}")
     pk = max(float(np.abs(c).max()) for c in clips.values()); gain = (10 ** (-1.0 / 20)) / pk
     os.makedirs(a.outdir, exist_ok=True)
     for name, c in clips.items():

@@ -27,7 +27,8 @@ $PY -I $WB pack  "Song 73" pads/ ~/Downloads/Song_73bpm_pack layout.json demos.j
 
 `grid` and `map` print evidence and a suggestion. **You decide**, then override with
 `--bpm`, `--bpb`, `--div`, or by editing `phase` in `grid.json` (leave a `phase_note`
-saying what evidence you used). `spec.json` is `{"1": [start_bar, n_bars, "Loop"|"One Shot", "BEAT"|"FILL", "label"], ...}`.
+saying what evidence you used). `spec.json` is `{"1": [start_bar, n_bars, "Loop"|"One Shot", "BEAT"|"FILL", "label"], ...}`;
+`start_bar` may be fractional, and an optional 6th field fixes the cut offset in ms.
 `layout.json` is `{"0": [pad numbers down column 1], "1": [...], "2": [...]}`.
 
 ## The eight things that go wrong, in the order you meet them
@@ -81,6 +82,22 @@ too, and all of them showed downbeat strength around 0.8.
   downbeat strength - and only picks one when two agree. With no majority, fold kick and
   snare onto the bar by hand. A busy groove whose snare/hat hits every beat gives each
   test a different answer; the kick on beat 1 is the most musical tie-breaker.
+
+### 3c. Two grooves, two different beat 1s (medleys)
+One tempo does not mean one bar line. In a medley stretch at a steady 69/138 BPM, the
+soft groove had its kick on grid position 0 and the main groove one 138-beat later.
+On a single grid every main-groove pad would have started a beat early, and the
+whole-song downbeat strength (1.26) only looked "a bit low".
+
+- When downbeat strength is high in some sections (~2) and low in others (~1.2), test
+  every shift of beat 1 **per section**, and then per bar (kick at shift 0 vs shift 1,
+  smoothed over 5 bars) to find contiguous runs.
+- Cut each pad on its own groove's grid: `spec.json` start bars may be fractional
+  (`137.125` = one eighth of the bar later). Cut each fill on the grid of the groove it
+  leads into, so it lands on that groove's beat 1.
+- The nearest onset can be a hi-hat ~25 ms ahead of the kick, so snapping leaves the
+  pad's first hit 25-32 ms in. Give that pad a fixed offset as a 6th spec field
+  (`[137.125, 2, "Loop", "BEAT", "label", 9.4]`, milliseconds) and re-check.
 
 ### 4. The tempo moves
 `grid` fits the grid locally in 60 s windows and prints the spread.
@@ -223,5 +240,6 @@ VIRTUAL_ENV=$PWD/venv uv pip install demucs librosa soundfile soxr
 | Mahima Mahima Na Yesuke | 133 BPM, 4/4 | first read was 66.5 (half tempo); project BPM rounded to 66 |
 | Naa Yesayya, Faith Media live | 73.002 BPM, 4/4 | detector said 146; bar line ambiguous by half a bar until the kick fold |
 | Sree Yesundu Janminche (medley 0-9 min) | 141.000 BPM, 4/4 | detector said 70.5; least-squares beat phase 0.28 s off; three bar-line tests split three ways |
+| Christmas medley 16:30-32:45 | 69 BPM (138 feel), 4/4 | least-squares phase 422 ms off; two grooves with beat 1 one 138-beat apart; hi-hat-before-kick snapping |
 | Alla Neredallo, Christmas Eve | 137.004 BPM, **12/8**, live | sharpness picked a half-bar-off phase; downbeat strength settled it |
 | Naa Yesayya, Repent Conference | 72.003 BPM, 4/4 | detector said 144; two 4-bar pads passed `check` but sat at 79% and 119% body spread |
