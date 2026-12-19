@@ -453,7 +453,10 @@ def cmd_pack(a):
                 continue
             p = pads[str(num)]
             place.append(dict(file=p["file"], beats=p["beats"], col=int(col), line=line, loop=p["mode"] == "Loop"))
-    out = build_rmxl(a.name, M["bpm"] if not a.bpm else a.bpm, place, PD, os.path.join(D, a.name + ".rmxl"))
+    # project quantize in BEATS. Match it to the groove's motif: a 2-bar pattern wants 8,
+    # so every switch lands at the end of a pattern instead of half-way through it.
+    out = build_rmxl(a.name, M["bpm"] if not a.bpm else a.bpm, place, PD, os.path.join(D, a.name + ".rmxl"),
+                     quantize=a.quantize)
     for dn, seq in demos.items():
         sf.write(os.path.join(LD, dn + ".wav"),
                  np.vstack([sf.read(os.path.join(PD, pads[str(n)]["file"]), always_2d=True, dtype="float32")[0] for n in seq]),
@@ -478,7 +481,7 @@ def cmd_pack(a):
         same = all(z.read("samples/" + p["file"]) == open(os.path.join(PD, p["file"]), "rb").read() for p in pads.values())
     lg = [g for g in grid["grids"] if g["grid_type"] == 0][0]
     placed = [p for p in lg["pads"] if p["sampleName"]]
-    print(f"rmxl {out}\n  placements {len(placed)}  wavs {sum(n.endswith('.wav') for n in names)}  crc {crc}  "
+    print(f"rmxl {out}  project quantize {json.loads(z_proj)['quantize'] if False else a.quantize} beats\n  placements {len(placed)}  wavs {sum(n.endswith('.wav') for n in names)}  crc {crc}  "
           f"embedded-identical {same}  per-pad quantize {sorted({p['quantize'] for p in placed})}")
     for line in range(6):
         row = [next((f"{p['sampleName'][:2]}{'L' if p['playMode']==0 else 'O'}{int(p['beatsOverrided']):>3d}b"
@@ -495,6 +498,7 @@ def main():
     s = sub.add_parser("check"); s.add_argument("outdir")
     s = sub.add_parser("pack"); s.add_argument("name"); s.add_argument("outdir"); s.add_argument("dest")
     s.add_argument("layout"); s.add_argument("demos"); s.add_argument("url"); s.add_argument("--bpm", type=float)
+    s.add_argument("--quantize", type=int, default=4)
     a = ap.parse_args()
     r = dict(grid=cmd_grid, map=cmd_map, cut=cmd_cut, check=cmd_check, pack=cmd_pack)[a.cmd](a)
     if a.cmd == "check" and r is False:

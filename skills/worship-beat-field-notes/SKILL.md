@@ -201,13 +201,28 @@ A pack of two abstract "grooves" was useless for leading it.
   that groove, and the user taps the new groove during its second bar.
 - Choose the BPM the music feels like (138, not 69) and make 2-bar patterns 2-bar pads.
 
+### 11. Transitions sound awkward between pads in a column
+
+Symptom: each pad loops fine, but going 1 -> 2 -> 3 sounds jumpy ("07 is good but the
+transition from 1 to 2 is awkward"). Cause: pads cut from different places in the song,
+each with its own cut offset, so a switch lands mid-phrase or a few ms off.
+
+Fix that the user accepted (Christmas medley V3):
+- **A column is one continuous stretch** of the recording, cut into back-to-back 2-bar
+  pads. Tapping down the column plays the record in order: soft -> fill -> return -> main.
+- **One shared offset per column** (not per pad), so every join is 0-1 samples.
+- **Every pad, fills included, is the motif length** (2 bars here), so one quantize fits all.
+- **Project quantize = motif length in beats** (`wb.py pack --quantize 8` for a 2-bar
+  motif in 4/4). A switch then waits for the end of the pattern. Per-pad quantize stays
+  Global, so no numbers appear on the pads. Tell the user they can set it back to 4.
+
 ## Pack rules this user has confirmed
 
 - **Beats and fills are separate pads.** Beats are Loop, fills are One Shot. Never a
   fill baked into a beat loop, never a beat bar baked into a fill.
 - **3 columns × 6 rows.** Same column replaces, different columns layer. Put pad 01
   in every column so the main beat is always one tap away without stacking.
-- **Leave every Remixlive setting at default.** Project quantize 4, every pad on
+- **Leave every Remixlive setting at default.** Project quantize 4 (8 for 2-bar continuous columns, see 11), every pad on
   Global (−1). Per-pad quantize prints numbers on the pad faces; he asked for them gone.
   Remixlive counts quantize in **beats**, not bars.
 - WAV files are named only `01.wav`, `02.wav`… — Remixlive prints the filename on the pad.
