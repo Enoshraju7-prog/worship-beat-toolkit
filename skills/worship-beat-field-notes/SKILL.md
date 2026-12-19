@@ -216,6 +216,18 @@ Fix that the user accepted (Christmas medley V3):
   motif in 4/4). A switch then waits for the end of the pattern. Per-pad quantize stays
   Global, so no numbers appear on the pads. Tell the user they can set it back to 4.
 
+### 12. "Pad 1 starts off-beat" - a pickup or a weak beat was taken as beat 1
+
+Christmas medley V2/V3: the soft groove's "re-entry after a stop" was a **pickup** one
+beat before the downbeat, and the build section's loudest hit was on beat 3. Pads cut
+there sounded like they started mid-bar.
+- Print the groove beat by beat (kick / snare / cymbal per beat) before choosing beat 1.
+- A hit right after a short stop can be a pickup; check that the pattern after it is a
+  clean cycle (here 3-3-2: hits on 1, 4, cymbal on 7) starting on the NEXT beat.
+- Start every pad on the beat the listener hears as 1 (the strongest kick+snare/crash
+  at the head of the pattern). If a section's accent is on 3, start that pad on the accent.
+- A fill pad only needs to END on the next groove's beat 1; its start may be anywhere.
+
 ## Pack rules this user has confirmed
 
 - **Beats and fills are separate pads.** Beats are Loop, fills are One Shot. Never a
