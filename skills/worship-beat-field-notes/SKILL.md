@@ -189,6 +189,18 @@ Follow `extract-worship-beat-loops` and its `remixlive-tested-transitions.md`:
   a kick fold half a bar late; the re-entries agreed with downbeat strength, which then
   read 2.03 instead of 0.97.
 
+### 10. A long time range may be a worship flow, not a song
+"16:30 to 32:45" turned out to be ~15 choruses with prayer between them at one tempo.
+A pack of two abstract "grooves" was useless for leading it.
+- Read the captions first to list the choruses and where each starts.
+- Score every chorus's best 2-bar window on its own beat 1, then group choruses whose
+  windows are >= 0.93 similar - each group is one groove; name pads after the chorus.
+- Transition pads: 2 bars = the fill + the first bar of the next chorus, ending on the
+  next chorus's beat 1 (search bar lines on the destination grid for the most deviant
+  preceding bar). Put each one in the column of the groove being left, so it replaces
+  that groove, and the user taps the new groove during its second bar.
+- Choose the BPM the music feels like (138, not 69) and make 2-bar patterns 2-bar pads.
+
 ## Pack rules this user has confirmed
 
 - **Beats and fills are separate pads.** Beats are Loop, fills are One Shot. Never a
