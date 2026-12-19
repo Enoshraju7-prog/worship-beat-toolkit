@@ -329,7 +329,7 @@ def cmd_cut(a):
         # global grid's (seen in a medley) is cut from b0 + beats/bpb, e.g. 90.125
         # starts one eighth of the bar late. Length is still exactly n bars.
         b0, n, mode, role, label = spec[key][:5]
-        T = int(round(n * bpb * 60 / BPM * SR)); t_nom = PH + b0 * BAR
+        T = n * int(round(bpb * 60 / BPM * SR)); t_nom = PH + b0 * BAR   # one canonical rounded bar x n (the skill validator requires it)
         # optional 6th field: a fixed offset in ms instead of snapping. Use it when the
         # nearest onset is a hi-hat ahead of the kick and `check` shows a late first hit.
         o = spec[key][5] / 1000 if len(spec[key]) > 5 else loff(t_nom)

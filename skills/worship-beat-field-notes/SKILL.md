@@ -166,6 +166,29 @@ Three metrics in this project were wrong, and each one nearly caused a rebuild.
 you already know the answer and check the metric agrees. If the "worst" item is one
 that cannot possibly have the problem, the metric is wrong, not the audio.
 
+### 9. Picking good windows is not a pack - build routes
+The biggest quality failure so far: mains and fills chosen from wherever they scored
+best. Each loops fine on its own, but switching between them sounds like a different
+room, and the song's set pieces (stop-time phrases, light breakdowns, the ending) are
+missing because they never "score" as loops. The user's verdict: "not good level".
+
+Follow `extract-worship-beat-loops` and its `remixlive-tested-transitions.md`:
+- Find the song's sections from lyrics (YouTube auto-captions `te-orig` give usable
+  timestamps; use them for timing only) plus drum level, then print a **beat-level**
+  table (kick / snare / crash / level per beat) around each transition and read it.
+- One column = one passage, in song order: the main from the 2 bars **immediately
+  before** the fill, the fill, the fill + return, the main **immediately after** -
+  all from adjacent bars. Give every pad in a route the **same cut offset** so the joins
+  are exact (check them: 0-1 sample).
+- Include the set pieces as One Shots: stop-time phrases, drop-ins, the final ending
+  (look past the user's time window if the song's stop is a second later).
+- Pad length = n x one rounded bar. Run `validate_loop_pack.py` from the skill; it
+  rejects n-bar lengths rounded as a whole.
+- **Bar line from transitions, not crashes.** Band re-entries after breaks and the
+  final stop mark beat 1. On a 141 BPM medley, crash onsets pointed one beat early and
+  a kick fold half a bar late; the re-entries agreed with downbeat strength, which then
+  read 2.03 instead of 0.97.
+
 ## Pack rules this user has confirmed
 
 - **Beats and fills are separate pads.** Beats are Loop, fills are One Shot. Never a
@@ -239,7 +262,7 @@ VIRTUAL_ENV=$PWD/venv uv pip install demucs librosa soundfile soxr
 | Sannidhi Sannidhiye | 91.25 BPM, **12/8** | straight-sixteenth grid would have landed wrong |
 | Mahima Mahima Na Yesuke | 133 BPM, 4/4 | first read was 66.5 (half tempo); project BPM rounded to 66 |
 | Naa Yesayya, Faith Media live | 73.002 BPM, 4/4 | detector said 146; bar line ambiguous by half a bar until the kick fold |
-| Sree Yesundu Janminche (medley 0-9 min) | 141.000 BPM, 4/4 | detector said 70.5; least-squares beat phase 0.28 s off; three bar-line tests split three ways |
+| Sree Yesundu Janminche (medley 0-9 min) | 141.000 BPM, 4/4 | V1 half a bar off and built from best-scoring windows; V2 rebuilt as routes from transitions, with the stop-time phrase, light groove, end fillers and ending |
 | Christmas medley 16:30-32:45 | 69 BPM (138 feel), 4/4 | least-squares phase 422 ms off; two grooves with beat 1 one 138-beat apart; hi-hat-before-kick snapping |
 | Alla Neredallo, Christmas Eve | 137.004 BPM, **12/8**, live | sharpness picked a half-bar-off phase; downbeat strength settled it |
 | Naa Yesayya, Repent Conference | 72.003 BPM, 4/4 | detector said 144; two 4-bar pads passed `check` but sat at 79% and 119% body spread |
