@@ -27,6 +27,18 @@ The eight-second model check uses actual supplied audio, not generated pulses, a
 
 The setup script installs the package normally rather than in editable mode. During testing, this Mac's Python skipped the editable installation's hidden `.pth` file; normal wheel installation avoids that dependency on startup path-file handling.
 
+## Loop tool (`loops.py`) — 25 December 2026
+
+| Check | Result |
+| --- | --- |
+| Automated suite with the new loop tests | **34 passed**; the Streamlit app test was skipped here because Streamlit was not installed, CI runs it |
+| Made-up song: two loops, one section started 1 ms late, noise on top | Loops recovered (0.99 and 0.94 alike), the late section found to 0.5 samples, a pad starting on the wrong bar is caught |
+| `repeat` on eight real drum tracks | Five played-back loops, three without; see the table in [played-loops](../skills/worship-beat-field-notes/references/played-loops.md) |
+| `solve`, `pads`, `proof` on two real recordings | Every pad sits on the recording |
+| A loop left out of the map on purpose | Medley: right length named (14 bars). Nazarethu Vaada: flagged, but with the wrong length (1 bar, really 4) |
+| `wb.py check` and `pack` on those pads | No issues; archive intact, embedded WAVs identical, project quantize read back from the file |
+| Someone listened to the rebuilt pads, or opened them in Remixlive | **Not done** by these checks |
+
 ## What remains a listening/device decision
 
 | Claim | Status / evidence required |

@@ -13,11 +13,29 @@ test that catches it, and the numbers seen when it happened.
 
 | File | What it is |
 | --- | --- |
-| [`SKILL.md`](SKILL.md) | The notes. Eight failure modes in the order you meet them, the confirmed pack rules, the `.rmxl` format, and worked examples. |
-| [`scripts/wb.py`](scripts/wb.py) | One script, five steps: `grid` → `map` → `cut` → `check` → `pack`. |
+| [`SKILL.md`](SKILL.md) | The flow from link to pack in ten steps, then everything that went wrong on real songs with the test that catches it, the confirmed pack rules, the `.rmxl` format, and worked examples. |
+| [`scripts/wb.py`](scripts/wb.py) | For a live drummer, five steps: `grid` → `map` → `cut` → `check` → `pack`. The last two work for every pack. |
+| [`scripts/loops.py`](scripts/loops.py) | For played-back loops, four steps: `repeat` → `solve` → `pads` → `proof`. |
+| [`references/played-loops.md`](references/played-loops.md) | How to use `loops.py`, with a full example. |
 | `scripts/rmxl_template/` | An empty Remixlive 8×6 project that `pack` fills in. No audio. |
 
-## Five steps
+## First question: live drummer or loops?
+
+Many worship bands play their drums from a sampler or a laptop. Then the same recording comes back
+dozens of times, and all the repeats together give a much cleaner beat than any single cut.
+
+```mermaid
+flowchart LR
+    A[drums.wav] --> B{loops.py repeat<br/>does a bar come back exactly?}
+    B -- "3 times or more" --> C[loops.py<br/>solve · pads · proof]
+    B -- "0 to 2 times" --> D[wb.py<br/>grid · map · cut]
+    C --> E[wb.py check · pack]
+    D --> E
+```
+
+The simple version of the whole flow is in [`docs/process-flow.md`](../../docs/process-flow.md).
+
+## Live drummer: five steps
 
 ```mermaid
 flowchart LR

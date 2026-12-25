@@ -1,6 +1,6 @@
 ---
 name: worship-beat-field-notes
-description: "Field-tested decision rules and a five-step pipeline (grid, map, cut, check, pack) for turning a worship recording into a live-ready Remixlive drum pack. Read this BEFORE analysing any song: it lists the specific ways tempo, meter, bar line, loop selection and validation have gone wrong on real songs, the test that catches each one, and the bundled script that runs those tests. Use with extract-worship-beat-loops whenever someone asks for the beat, loops, fills or an .rmxl from a song."
+description: "The full process flow for turning a worship recording (one song or a medley, from a link and a time range) into a live-ready Remixlive drum pack: separate the drums, find the exact tempo and beat 1, tell a live drummer from played-back loops, then cut single takes or rebuild the loops from all their repeats, keep beats and fillers on separate pads, check, and pack a real .rmxl. Read this BEFORE analysing any song: it lists the ways tempo, meter, bar line, loop choice and checking have gone wrong on real songs, the test that catches each one, and the two bundled scripts that run those tests. Use with extract-worship-beat-loops whenever someone asks for the beat, loops, fills or an .rmxl from a song."
 ---
 
 # Worship beat field notes
@@ -10,9 +10,28 @@ model that picks this work up. Each rule exists because the obvious approach fai
 on an actual song. **Measure, then cut. Never cut on a number you have not tested.**
 
 The companion skill `extract-worship-beat-loops` says *what* a good pack is. This one
-says *how to not get it wrong*, and ships the script that does the checking.
+says *how to not get it wrong*, and ships the two scripts that do the measuring and checking.
 
-## The pipeline
+## The flow, start to finish
+
+| # | Step | How | Go on when |
+| --- | --- | --- | --- |
+| 1 | Get the part that was asked for | audio only, a few seconds extra on both sides, 44.1 kHz stereo WAV | the length fits, and the song's first and last hit are inside |
+| 2 | Separate the drums | `demucs ... --two-stems drums`; the voice too if step 5 says loops | the drum track covers the whole part |
+| 3 | Exact tempo | `wb.py grid`, then `loops.py repeat` for the last digits | a round number plus a tiny clock error (rules 1, 2, 4) |
+| 4 | Beat 1, **per section** | kick and snare beat by beat, re-entries after a stop, where the sung line falls | two of them agree (rules 3, 3b, 3c, 12) |
+| 5 | **Loop or live drummer?** | `loops.py repeat` | the verdict is printed (rule 13) |
+| 6a | Loops: rebuild | song map -> `solve` -> `pads` -> `proof`, see [references/played-loops.md](references/played-loops.md) | "the map is complete", "every pad sits on the recording" |
+| 6b | Live: cut the best takes | `wb.py map` -> `cut` (rules 5-9, 11) | each loop recurs, joins are 0-1 samples |
+| 7 | Fillers, each on its own pad | what the recording really has: roll, stop, kick drop, pickup, ending (rule 14) | every filler ends on the next beat 1 |
+| 8 | Layout | song order down the columns, 3 columns or one per song (rules 9, 17) | every pad can be reached without leaving its column |
+| 9 | Check and pack | `wb.py check`, `wb.py pack`, and the companion skill's `validate_loop_pack.py` if it is installed | no issues, the file inside the `.rmxl` is the file that was checked |
+| 10 | Hand over | song line -> pad order, in plain words | what was **not** verified is said: nobody listened, the app was not opened |
+
+Step 5 is the one that was missing for a long time. Skip it and a loop song gets cut like a
+live one: it works, but every pad carries a haze of voice and keys.
+
+## The pipeline for a live drummer
 
 ```bash
 PY=~/.cache/worship-beat/venv/bin/python        # see "Environment" below
@@ -31,7 +50,7 @@ saying what evidence you used). `spec.json` is `{"1": [start_bar, n_bars, "Loop"
 `start_bar` may be fractional, and an optional 6th field fixes the cut offset in ms.
 `layout.json` is `{"0": [pad numbers down column 1], "1": [...], "2": [...]}`.
 
-## The eight things that go wrong, in the order you meet them
+## What goes wrong, in the order you meet it
 
 ### 1. The detected tempo is a multiple or a fraction of the real one
 A detector reports the strongest pulse, which is often the eighth-note or the half-note.
@@ -207,7 +226,8 @@ Symptom: each pad loops fine, but going 1 -> 2 -> 3 sounds jumpy ("07 is good bu
 transition from 1 to 2 is awkward"). Cause: pads cut from different places in the song,
 each with its own cut offset, so a switch lands mid-phrase or a few ms off.
 
-Fix that the user accepted (Christmas medley V3):
+What fixed the joins (Christmas medley 16:30-32:45, V3). The joins were exact, but the user still
+rejected that pack: beat 1 was wrong (rule 12). Exact joins do not save a wrong beat 1.
 - **A column is one continuous stretch** of the recording, cut into back-to-back 2-bar
   pads. Tapping down the column plays the record in order: soft -> fill -> return -> main.
 - **One shared offset per column** (not per pad), so every join is 0-1 samples.
@@ -227,6 +247,75 @@ there sounded like they started mid-bar.
 - Start every pad on the beat the listener hears as 1 (the strongest kick+snare/crash
   at the head of the pattern). If a section's accent is on 3, start that pad on the accent.
 - A fill pad only needs to END on the next groove's beat 1; its start may be anywhere.
+
+### 13. The drums may be a played-back loop, not a live drummer
+
+In a 5-song Christmas medley every beat was an audio loop fired from a sampler. One single cut
+carried so much voice and keyboard that it was about as loud as the drums above 400 Hz. That haze
+is the "clumsy" sound users complain about. Of eight recordings tested, five were loops.
+
+- **Test it before cutting anything:** `loops.py repeat drums.wav --bpm N`. It counts how often a
+  bar comes back *exactly* (bright hits, within 0.1 ms). Loops: 4 to 40 times per bar. No loops,
+  or only a few copied sections: 0 to 2.
+- **Do not use the kick band for this.** An older version of this rule said "0.85 alike at
+  60-400 Hz proves it, a live drummer never does that". Both halves were wrong: a tight live kick
+  on a click reached 0.69, and the medley itself only 0.79.
+- **Then average, do not cut.** Line up every repeat to a fraction of a sample and solve for the
+  loop: the drums stay, voice and keys cancel (+10 to +27 dB). Six repeats are enough; three stay
+  hazy, so leave that part out and say so.
+- **Highs come out weak?** A second loop of another length sits on top (there 8 bars of drums +
+  14 bars of bright percussion). `solve --leftover` finds its length.
+- **Fillers:** the old beat's last stroke rings about 20 ms over the filler's first hit. Averaging
+  removes it, and the filler can start dull. Compare the first hit with the median real take.
+- **Final proof:** play the pads along the recording (`proof`). Start each pad at the right bar of
+  its own cycle, or the check reports a false failure.
+
+The whole method with a real example: [references/played-loops.md](references/played-loops.md).
+
+### 14. One loop song = a few loops switched on and off
+
+Nazarethu Vaada has four loops: a 1-bar kick, and percussion, hi-hats and shaker of 4 bars each.
+The verse starts with the kick alone; the full part is kick + percussion + hi-hats. There is not one
+drum roll in it.
+
+- Write down **which loops play in which bars** first. The pads are then the combinations you hear,
+  each at the loudness it has in that section. Do not invent a combination nobody played.
+- **Fillers are what the recording has.** Here: a 2-bar pickup, a 1-bar stop, a 2-bar kick drop and
+  the ending. If there is no roll, say so. A made-up roll sounds like another song.
+- A loop can be held on one bar for a while. That is one more section in the map, not a mistake.
+
+### 15. The recording itself can jump
+
+- **Tiny jumps.** In the medley three stretches sat 1.54 ms early and all the rest exactly on
+  the clock. You will not hear it, but averaging across it smears every hi-hat. `solve` prints and
+  corrects it.
+- **Big jumps.** Bethlehemulo Sandadi slips by half a bar at 12:52. After any stop, test beat 1
+  again; do not trust one grid for the whole song.
+- **The clock error is the same for a whole stream** (three recordings from one service: all 41-42
+  millionths fast). If one song of the stream does not fit, check its tempo again.
+- A stream that is still live has no normal audio file. List its formats, take the audio-only one
+  and fetch just the pieces you need (5 seconds each, counted from the start of the stream).
+
+### 16. The first sound of a bar is not always the kick
+
+- Bethlehemulo has a hi-hat and clap 25-33 ms **before** the kick. Cut at the kick and the pad
+  starts without them. Cut before the first of them (there 36 ms early).
+- Then look at the pad's **end**: the same early sound of the next bar may already be inside. Fade
+  it out on that pad.
+- Voice or keys ringing in the last beat of a pad? Clean the highs only, so the last kick keeps its
+  body.
+
+### 17. Several songs, a few beats
+
+- Five songs in a medley shared three beats and two fillers. Five packs would have been the same
+  pads five times. One pack, one column per song, each in the order that song uses them.
+- Give the **order played in the recording** per song (`03 -> 02 -> 03 -> 04 -> 05`): that is what
+  someone on stage needs, more than pad names.
+- Beat 1 can change inside one song. In Bangaram Adugaledu the second half starts its bar on
+  another beat: two grids, and every pad cut on the grid of its own half.
+- Beat 1 unclear from the drums? Use the singing: in Dhootha Paata Paadudi one kick turned out to be
+  a pickup, and the rhythm of the sung line showed the real beat 1.
+- 2-bar pattern (Dhootha)? Every beat 2 or 4 bars long, project quantize 8.
 
 ## Pack rules this user has confirmed
 
@@ -305,3 +394,8 @@ VIRTUAL_ENV=$PWD/venv uv pip install demucs librosa soundfile soxr
 | Christmas medley 16:30-32:45 | 69 BPM (138 feel), 4/4 | least-squares phase 422 ms off; two grooves with beat 1 one 138-beat apart; hi-hat-before-kick snapping |
 | Alla Neredallo, Christmas Eve | 137.004 BPM, **12/8**, live | sharpness picked a half-bar-off phase; downbeat strength settled it |
 | Naa Yesayya, Repent Conference | 72.003 BPM, 4/4 | detector said 144; two 4-bar pads passed `check` but sat at 79% and 119% body spread |
+| Christmas medley, 5 songs | 149.000 BPM, triplet feel, **played loops** | three beats and two fillers shared by all five songs; a hidden 14-bar layer over the 8-bar drums; averaging dulled the fillers' first hit |
+| Dhootha Paata Paadudi | 90 BPM, 2-bar pattern, played loops | a pickup kick looked like beat 1; the sung line settled it. Cut as single takes before rule 13 existed |
+| Bangaram Adugaledu | 137 BPM, no loops | beat 1 sits on another beat in the second half: two grids |
+| Bethlehemulo Sandadi | 150 BPM, played loops | hi-hat and clap ahead of the kick; half a bar of slip in the middle; one pad had caught the next hit at its end |
+| Nazarethu Vaada | 138 BPM, **played loops** | four loops switched on and off, no drum rolls: the fillers are a pickup, a stop, a kick drop and the ending |

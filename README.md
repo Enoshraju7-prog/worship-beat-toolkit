@@ -41,7 +41,11 @@ Read in this order:
 
 If you have never used Terminal, open the macOS app named **Terminal**, paste one command block at a time, and wait for it to finish before the next. Text such as `/path/to/song.m4a` is a placeholder: replace it with your real file path, keeping the quotes if the path contains spaces. You can drag a file from Finder into Terminal to insert its path.
 
-## Field notes: what goes wrong, and the test that catches it
+## Process flow and field notes
+
+**New here? Read [the process flow](docs/process-flow.md) first:** from a YouTube link to pads, in ten
+steps and plain words, with what each song taught us.
+
 
 Automatic BPM and first-beat guesses fail in specific, repeatable ways: the detected
 tempo is double or half the real one, a 12/8 song is cut on a straight grid, bar 1
@@ -58,6 +62,10 @@ builds a verified `.rmxl`.
 | Fake time-stretch | one shared offset per cut | independent snapping faked 1.2% |
 | Loop from an improvised stretch | does the whole block recur? | 0.44–0.58 → no pad shipped |
 | Pad opens with a gap | first-hit and head-energy audit | pad silent for 1.3 s |
+| Drums are loops, but get cut like a live drummer | how often does a bar come back exactly? | loops 4 to 40 times, no loops 0 to 2 |
+
+If the drums are played-back loops, `loops.py` rebuilds each beat from **all** its repeats, so the voice
+and keyboard wash out: [how it works](skills/worship-beat-field-notes/references/played-loops.md).
 
 Start with its [README](skills/worship-beat-field-notes/README.md); agents should read
 [`SKILL.md`](skills/worship-beat-field-notes/SKILL.md) before analysing any song.
@@ -274,6 +282,7 @@ For clicks, off-grid pads, wrong tempo, separation bleed, downloads, installatio
 
 ## 10. Reusable rules, skill and developer notes
 
+- [Process flow](docs/process-flow.md): the whole way from a link to pads, in plain words.
 - [Musical extraction rules](docs/extraction-rules.md): opening motifs, recurrence, compound pulse ambiguity, source-adjacent fills and gain.
 - [Transposing audio explained](docs/transposition.md): why chords survive key changes and how recorded tone can change.
 - [Architecture and project fields](docs/architecture.md).
