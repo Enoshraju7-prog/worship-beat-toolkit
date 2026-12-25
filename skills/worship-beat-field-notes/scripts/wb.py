@@ -477,11 +477,11 @@ def cmd_pack(a):
     # verify what was just written
     with zipfile.ZipFile(out) as z:
         crc = z.testzip() is None
-        grid = json.loads(z.read("8x6.json")); names = z.namelist()
+        grid = json.loads(z.read("8x6.json")); names = z.namelist(); wrote = json.loads(z.read(a.name + ".json"))
         same = all(z.read("samples/" + p["file"]) == open(os.path.join(PD, p["file"]), "rb").read() for p in pads.values())
     lg = [g for g in grid["grids"] if g["grid_type"] == 0][0]
     placed = [p for p in lg["pads"] if p["sampleName"]]
-    print(f"rmxl {out}  project quantize {json.loads(z_proj)['quantize'] if False else a.quantize} beats\n  placements {len(placed)}  wavs {sum(n.endswith('.wav') for n in names)}  crc {crc}  "
+    print(f"rmxl {out}  project quantize {wrote['quantize']} beats\n  placements {len(placed)}  wavs {sum(n.endswith('.wav') for n in names)}  crc {crc}  "
           f"embedded-identical {same}  per-pad quantize {sorted({p['quantize'] for p in placed})}")
     for line in range(6):
         row = [next((f"{p['sampleName'][:2]}{'L' if p['playMode']==0 else 'O'}{int(p['beatsOverrided']):>3d}b"
