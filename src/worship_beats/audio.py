@@ -9,6 +9,7 @@ import subprocess
 from urllib.parse import urlparse
 import numpy as np
 import soundfile as sf
+from . import youtube
 from .project import save_json
 
 
@@ -93,7 +94,10 @@ def ingest(
         try:
             with yt_dlp.YoutubeDL(
                 {
-                    "format": "bestaudio/best",
+                    # YouTube sometimes refuses one copy of the sound (HTTP 403). Each
+                    # copy is tried before it is used, good sound quality first.
+                    "format": "bestaudio[abr>96]/bestaudio[protocol^=m3u8]/bestaudio/best",
+                    "check_formats": "selected",
                     "noplaylist": True,
                     "outtmpl": str(folder / "original.%(ext)s"),
                     "writeinfojson": True,
@@ -102,9 +106,7 @@ def ingest(
                 info = dl.extract_info(source, download=True)
                 original = Path(dl.prepare_filename(info))
         except Exception as exc:
-            raise RuntimeError(
-                "YouTube download unavailable. Supply an authorized local audio/video file; no access-control bypass is attempted."
-            ) from exc
+            raise RuntimeError(youtube.failure(exc)) from exc
         title = info.get("title", "Song")
     else:
         local = Path(source).expanduser().resolve()

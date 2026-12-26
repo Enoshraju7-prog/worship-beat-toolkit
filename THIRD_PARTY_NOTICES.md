@@ -21,6 +21,8 @@ Loading the verified legacy checkpoint uses Python/PyTorch serialization. The lo
 | --- | --- | --- |
 | FFmpeg | Decode and time-stretch | [FFmpeg legal information](https://ffmpeg.org/legal.html); obligations depend on the installed build |
 | yt-dlp | Optional source download | [yt-dlp licensing](https://github.com/yt-dlp/yt-dlp#license) |
+| yt-dlp-ejs | Scripts that yt-dlp needs for YouTube | [yt-dlp-ejs](https://github.com/yt-dlp/ejs), Unlicense and MIT and ISC |
+| Deno | Runs those scripts | [Deno](https://github.com/denoland/deno), MIT |
 | PyTorch / torchaudio | Local model runtime | [PyTorch](https://github.com/pytorch/pytorch), [torchaudio](https://github.com/pytorch/audio) |
 | NumPy / SciPy | Signal and array operations | [NumPy](https://numpy.org/), [SciPy](https://scipy.org/) |
 | librosa | Spectral features | [librosa](https://github.com/librosa/librosa) |
