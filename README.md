@@ -38,15 +38,9 @@ The drums come from that recording. They are not a computer-made beat at the sam
 
 ## How it works
 
-```mermaid
-flowchart LR
-    A["Your song"] --> B["Take out<br/>the drums"]
-    B --> C["Find the speed<br/>and beat 1"]
-    C --> D["Cut beats<br/>and fillers"]
-    D --> E["You listen<br/>and correct"]
-    E -- "not right yet" --> D
-    E -- "sounds right" --> F["Pack for<br/>Remixlive"]
-```
+<p align="center">
+  <img src="docs/images/flow.svg" width="760" alt="Your song. 1: take out the drums. 2: find the speed and beat 1. 3: cut beats and fillers. 4: you listen and correct, and go back to 3 if it is not right yet. 5: make the pack for Remixlive.">
+</p>
 
 1. **Take out the drums.** A separation program (Demucs) makes a new file with mostly drums in it. Your original is kept.
 2. **Find the speed and beat 1.** The speed decides how long a loop is. Beat 1 decides where it starts. If one of them is wrong, every pad is wrong.
@@ -87,12 +81,11 @@ flowchart LR
 
 There are three ways to make a pack. All of them run on your own computer.
 
-| | A. The app | B. An AI assistant | C. Commands |
-| --- | --- | --- | --- |
-| **What you do** | Click, listen, correct a table | Send a link and the times in a chat | Type commands in Terminal |
-| **You also need** | Nothing | Claude Code or Codex, with your own account | A little practice with Terminal |
-| **Best for** | One song with a steady beat | A song inside a long service, several songs in a row, drums that are loops | Doing the same job many times |
-| **Start** | [Go to A](#a-use-the-app) | [Go to B](#b-ask-an-ai-assistant) | [Go to C](#c-type-commands) |
+| Way | What you do | Best for |
+| --- | --- | --- |
+| **[A. The app](#a-use-the-app)** | Click, listen, correct a table. You need nothing else. | One song with a steady beat |
+| **[B. An AI assistant](#b-ask-an-ai-assistant)** | Send a link and the times in a chat. You need Claude Code or Codex, with your own account. | A song inside a long service, several songs in a row, drums that are loops |
+| **[C. Commands](#c-type-commands)** | Type commands in Terminal. You need a little practice. | Doing the same job many times |
 
 **New here? Take way A.** Ways B and C use the same installation, so nothing is lost if you change later.
 
@@ -101,6 +94,8 @@ There are three ways to make a pack. All of them run on your own computer.
 ## A. Use the app
 
 ### 1. Install it once
+
+> **Never used Terminal?** Paste one block at a time and wait until it is finished. Text such as `/path/to/song.m4a` stands for your own file. You can drag a file from Finder into Terminal and its path appears.
 
 1. Install [Homebrew](https://brew.sh/). It installs programs from Terminal. Copy the one line on its page.
 2. Open **Terminal**: press Command + Space, type `Terminal`, press Return.
@@ -120,8 +115,6 @@ This takes several minutes. It is done when you see `Ready.` Homebrew installs P
 brew install deno
 .venv/bin/python -m pip install 'yt-dlp[default]'
 ```
-
-> **Never used Terminal?** Paste one block at a time and wait until it is finished. Text such as `/path/to/song.m4a` stands for your own file. You can drag a file from Finder into Terminal and its path appears.
 
 ### 2. Open it
 
@@ -257,14 +250,14 @@ Then the lines for your assistant. For **Claude Code**:
 
 ```bash
 mkdir -p ~/.claude/skills
-ln -s "$PWD/skills/worship-beat-field-notes" "$PWD/skills/extract-worship-beat-loops" ~/.claude/skills/
+ln -s "$PWD"/skills/* ~/.claude/skills/
 ```
 
 For **Codex**:
 
 ```bash
 mkdir -p ~/.codex/skills
-ln -s "$PWD/skills/worship-beat-field-notes" "$PWD/skills/extract-worship-beat-loops" ~/.codex/skills/
+ln -s "$PWD"/skills/* ~/.codex/skills/
 ```
 
 These are links to the folder, so do not move it. When you update the toolkit, the skills are updated too.
@@ -319,7 +312,7 @@ From song to pack:
 worship-beats prepare '/path/to/song.m4a' --job jobs/my-song     # first version
 worship-beats review jobs/my-song/project.json                   # listen and correct in the app
 worship-beats export jobs/my-song/project.json --draft           # a pack to try out
-worship-beats review jobs/my-song/project.json --approve --note 'I listened to every loop and every change.'
+worship-beats review jobs/my-song/project.json --approve --note 'I listened to every loop.'
 worship-beats export jobs/my-song/project.json                   # the final pack
 ```
 
@@ -481,40 +474,40 @@ Many more: [docs/troubleshooting.md](docs/troubleshooting.md).
 
 ## Questions
 
-**Does it work with every song?**
+**Does it work with every song?**<br>
 It needs drums that you can hear and a steady speed: at least eight seconds, and at least six bars. A free intro without a beat cannot be looped.
 
-**How long does it take?**
+**How long does it take?**<br>
 On a Mac with an M4 chip, 75 seconds of a song took one minute. Plan more time than that for listening and correcting.
 
-**Can it make drums for a song that has none?**
+**Can it make drums for a song that has none?**<br>
 No. It only takes out what is there.
 
-**Does it know where the verse and the chorus are?**
+**Does it know where the verse and the chorus are?**<br>
 The app does not. You give the parts their names. An AI assistant uses the times and names that you send, and the subtitles of the video if there are any.
 
-**Why do I still hear a little voice?**
+**Why do I still hear a little voice?**<br>
 Separation is an estimate. Try another place in the song. If the drums are loops, `loops.py` can wash out most of it.
 
-**Can I keep the music and take out only the voice?**
+**Can I keep the music and take out only the voice?**<br>
 Yes, with `--mode instrumental`, or `instrumental` under **Output audio**. All instruments stay together, so you cannot take out only the keyboard. Such pads have chords in them: two pads with the same speed do not always fit together.
 
-**Can I play the beat faster or slower than the recording?**
+**Can I play the beat faster or slower than the recording?**<br>
 Yes. Change **Project BPM** before you export, for example from 90 to 92. The drums keep their pitch.
 
-**Can I change the key of a song?**
+**Can I change the key of a song?**<br>
 Not with this tool. [docs/transposition.md](docs/transposition.md) explains how it works and how to do it with FFmpeg.
 
-**Can I use another app than Remixlive?**
+**Can I use another app than Remixlive?**<br>
 Yes. The numbered files are normal WAV files (44.1 kHz, 16 bit, stereo) and work in any sampler. The `.rmxl` file is only for Remixlive.
 
-**Can I change a pack next week?**
+**Can I change a pack next week?**<br>
 Yes. Keep the job folder (way A) or `_SOURCE_KEEP` (way B). Then nothing has to be separated again.
 
-**May I share my packs?**
+**May I share my packs?**<br>
 Only if you may share the recording they come from. The code is free, the songs belong to their owners.
 
-**Is this made by Mixvibes, the makers of Remixlive?**
+**Is this made by Mixvibes, the makers of Remixlive?**<br>
 No. It is an independent project.
 
 ---
