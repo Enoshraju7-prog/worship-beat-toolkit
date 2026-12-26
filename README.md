@@ -356,16 +356,14 @@ How to go on: [guide for a live drummer](skills/worship-beat-field-notes/README.
 
 ## What is in a pack
 
-| File or folder | What it is for |
-| --- | --- |
-| `WORSHIP_BEATS.rmxl` | **Open this one in Remixlive.** All pads are already in their places. In way B it has the name of the song. |
-| `START_HERE.txt` | The guide: what every pad is, where it sits, and what to play after what. |
-| `LISTEN_FIRST_DO_NOT_IMPORT/` | Listening files: a beat repeated, a beat with its filler. For your ears, not for the phone. |
-| `01.wav`, `02.wav`, … | The pads as normal sound files, for another app or if the `.rmxl` does not open. In way B they are in `REMIXLIVE_PADS/`. |
-| A `.zip` file | The same sound files in one piece, easy to send. |
-| `manifest.json` | Exact lengths, speed, and the place in the recording each pad comes from. |
-| `validation.json`, `project_export.json` | Way A only: the result of the file checks, and a copy of your settings. |
-| `_SOURCE_KEEP/` | Way B only: the full drum track, so one pad can be cut again later. Not for the phone. |
+- `WORSHIP_BEATS.rmxl`: **open this one in Remixlive.** All pads are already in their places. In way B it has the name of the song.
+- `START_HERE.txt`: the guide. What every pad is, where it sits, and what to play after what.
+- `LISTEN_FIRST_DO_NOT_IMPORT/`: listening files. A beat repeated, a beat with its filler. For your ears, not for the phone.
+- `01.wav`, `02.wav`, …: the pads as normal sound files, for another app or if the `.rmxl` does not open. In way B they are in `REMIXLIVE_PADS/`.
+- A `.zip` file: the same sound files in one piece, easy to send.
+- `manifest.json`: exact lengths, speed, and the place in the recording each pad comes from.
+- `validation.json` and `project_export.json`, way A only: the result of the file checks, and a copy of your settings.
+- `_SOURCE_KEEP/`, way B only: the full drum track, so one pad can be cut again later. Not for the phone.
 
 ## Put it on your phone
 
@@ -453,22 +451,22 @@ The whole story in plain words, with what each song taught: **[docs/process-flow
 
 ## When something is wrong
 
-| What you hear or see | Why | What to do |
-| --- | --- | --- |
-| Two drummers at once | Two columns are playing | Stop the old column. Keep a beat and its filler in one column. |
-| Silence after a filler | Fillers play once | Tap the next beat while the filler is playing. |
-| A pad starts in the middle of a bar | Beat 1 is wrong | Move the start of the pad, or shift all pads. |
-| A stumble at every repeat | The loop is a little too long or too short | Check the speed, then the length of one bar. |
-| Everything feels twice as fast or slow | The speed is double or half | Prepare the song again in a new job folder, with the right **Starting BPM**. |
-| Voice or keyboard in a beat | No separation is perfect | Take bars where nobody sings. If the drums are loops, use `loops.py`. |
-| A pad sounds different in Remixlive | A setting was changed | Compare it with the listening file. Check BPM, Loop and One Shot, pitch. |
-| `HTTP Error 403` with a YouTube link | The downloader misses a part | Run the two lines in [step 4 of the installation](#1-install-it-once). |
-| Another YouTube error | Some videos ask for a sign-in | Use a file that you are allowed to use. The app does not take cookies from your browser. |
-| The app does not open the first time | Terminal waits for an e-mail address | Press Return. You do not have to give one. |
-| All pads move again after every save | The shift is still filled in | Set the shift back to `0`. |
-| `Project already exists` | This job folder is taken | Open its `project.json`, or choose a new name. |
-| `command not found: worship-beats` | Terminal does not know the folder | Run `source .venv/bin/activate` inside the toolkit folder. |
-| Launch.command closes at once | There is an error you cannot see | Run `bash Launch.command` in Terminal and read the message. |
+| What you hear or see | Why, and what to do |
+| --- | --- |
+| Two drummers at once | Two columns are playing. Stop the old column. Keep a beat and its filler in one column. |
+| Silence after a filler | Fillers play once. Tap the next beat while the filler is playing. |
+| A pad starts in the middle of a bar | Beat 1 is wrong. Move the start of the pad, or shift all pads. |
+| A stumble at every repeat | The loop is a little too long or too short. Check the speed, then the length of one bar. |
+| Everything feels twice as fast or slow | The speed is double or half. Prepare the song again in a new job folder, with the right **Starting BPM**. |
+| Voice or keyboard in a beat | No separation is perfect. Take bars where nobody sings. If the drums are loops, use `loops.py`. |
+| A pad sounds different in Remixlive | A setting was changed. Compare it with the listening file. Check BPM, Loop and One Shot, pitch. |
+| `HTTP Error 403` with a YouTube link | The downloader misses a part. Run the two lines in [step 4 of the installation](#1-install-it-once). |
+| Another YouTube error | Some videos ask for a sign-in. Use a file that you are allowed to use. The app does not take cookies from your browser. |
+| The app does not open the first time | Terminal waits for an e-mail address. Press Return. You do not have to give one. |
+| All pads move again after every save | The shift is still filled in. Set the shift back to `0`. |
+| `Project already exists` | This job folder is taken. Open its `project.json`, or choose a new name. |
+| `command not found: worship-beats` | Terminal does not know the folder. Run `source .venv/bin/activate` inside the toolkit folder. |
+| Launch.command closes at once | There is an error you cannot see. Run `bash Launch.command` in Terminal and read the message. |
 
 Many more: [docs/troubleshooting.md](docs/troubleshooting.md).
 
