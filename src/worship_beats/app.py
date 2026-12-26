@@ -35,6 +35,8 @@ with st.expander("Prepare a new song", expanded=not bool(path)):
     upload = st.file_uploader(
         "Or upload audio/video",
         type=["wav", "mp3", "m4a", "flac", "aif", "aiff", "webm", "mp4", "mov"],
+        # Empty again after each prepared song: an upload is used instead of the link.
+        key=f"upload {st.session_state.get('project_path')}",
     )
     job = st.text_input("New/resumable job folder", value="jobs/my-song")
     col1, col2, col3 = st.columns(3)
@@ -90,10 +92,20 @@ try:
 except Exception as exc:
     st.error(str(exc))
     st.stop()
-# Counts the saves, so that every save brings a new, empty shift box. The dict is
-# changed in place: Streamlit can stop a run wherever st.session_state itself changes.
-saves = st.session_state.setdefault("saves", {"count": 0})
-done = st.session_state.pop("done", {})  # what the last click did, shown at its button
+# What the page remembers about this song and no other: how often it was saved, its latest
+# pack, and what the last click did (shown at its button). The dict is changed in place:
+# Streamlit can stop a run wherever st.session_state itself changes.
+song = st.session_state.setdefault(f"song {project_file}", {"saves": 0})
+done = song.pop("done", {})
+saved_state = hash(json.dumps(p))
+
+
+def field(name):
+    """The key of an edit field. A field with a new key starts again from project.json:
+    for every other song, and whenever the file has changed."""
+    return f"{name} {project_file} {saved_state}"
+
+
 st.subheader(p["name"])
 st.caption(
     "Source timing is relative to the selected excerpt. Originals and stems are retained in the job folder."
@@ -122,14 +134,19 @@ with st.expander("Listen to source excerpt and separated audio"):
     st.audio(str(resolve_asset(project_file, p["source"]["master"])))
     st.audio(str(resolve_asset(project_file, p["stem"])))
 c1, c2, c3 = st.columns(3)
-new_bpm = c1.number_input("Project BPM", 20.0, 300.0, float(p["target_bpm"]), 0.1)
-new_pulses = c2.number_input("Pulses per cycle", 1, 16, int(p["pulses_per_cycle"]))
+new_bpm = c1.number_input(
+    "Project BPM", 20.0, 300.0, float(p["target_bpm"]), 0.1, key=field("bpm")
+)
+new_pulses = c2.number_input(
+    "Pulses per cycle", 1, 16, int(p["pulses_per_cycle"]), key=field("pulses")
+)
 new_phase = c3.number_input(
     "Analysis phase (seconds)",
     0.0,
     value=float(p["grid"]["phase_seconds"]),
     step=0.005,
     format="%.6f",
+    key=field("phase"),
 )
 st.caption(
     "Per-pad source_start controls the actual cut. Changing the analysis phase alone does not move existing pads; use the shift control below."
@@ -139,7 +156,7 @@ shift = st.number_input(
     value=0.0,
     step=0.005,
     format="%.6f",
-    key=f"shift {project_file} {saves['count']}",
+    key=f"shift {project_file} {song['saves']}",
     help="Added once to every pad when you save or approve. Then this box goes back to 0. "
     "Listening previews use the shift too, but do not save it.",
 )
@@ -154,21 +171,30 @@ table = st.data_editor(
     column_config={
         "mode": st.column_config.SelectboxColumn(options=["Loop", "One Shot"])
     },
+    key=field("pads"),
 )
 st.write("Placement: rows run top to bottom; columns are vertical. Use 0 for empty.")
 layout = st.data_editor(
     pd.DataFrame({f"Column {i + 1}": c for i, c in enumerate(p["columns"])}),
     hide_index=True,
+    key=field("layout"),
 )
 sections = st.text_area(
     "Section landmarks JSON (labels plus source times; optional)",
     json.dumps(p.get("sections", []), ensure_ascii=False, indent=2),
+    key=field("sections"),
 )
-routes = st.text_area("Source-adjacent routes JSON", json.dumps(p.get("routes", [])))
+routes = st.text_area(
+    "Source-adjacent routes JSON", json.dumps(p.get("routes", [])), key=field("routes")
+)
 pairs = st.text_area(
-    "Separate-fill / combined-fill pairs JSON", json.dumps(p.get("fill_pairs", []))
+    "Separate-fill / combined-fill pairs JSON",
+    json.dumps(p.get("fill_pairs", [])),
+    key=field("pairs"),
 )
-demos = st.text_area("Demo sequences JSON", json.dumps(p.get("demos", {}), indent=2))
+demos = st.text_area(
+    "Demo sequences JSON", json.dumps(p.get("demos", {}), indent=2), key=field("demos")
+)
 
 
 def edited():
@@ -203,13 +229,13 @@ def edited():
 def save(q):
     """Write project.json, empty the shift box and say what was done."""
     save_json(project_file, q)
-    saves["count"] += 1
+    song["saves"] += 1
     return "Saved." + (f" All pads moved by {shift:+g} seconds." if shift else "")
 
 
 if st.button("Save edits (invalidates earlier approval when selection changes)"):
     try:
-        st.session_state["done"] = {"saved": save(edited())}
+        song["done"] = {"saved": save(edited())}
         st.rerun()
     except Exception as exc:
         st.error(str(exc))
@@ -218,11 +244,10 @@ if "saved" in done:
 if st.button("Build listening previews / draft pack"):
     try:
         q = edited()
-        result = export_project(q, project_file, draft=True)
-        st.session_state["last_pack"] = str(result)
+        song["pack"] = str(export_project(q, project_file, draft=True))
     except Exception as exc:
         st.error(str(exc))
-result = st.session_state.get("last_pack")
+result = song.get("pack")
 if result:
     st.write("Latest generated pack: " + result)
     for f in sorted((Path(result) / "LISTEN_FIRST_DO_NOT_IMPORT").glob("*.wav")):
@@ -235,20 +260,21 @@ if result:
         )
         st.audio(str(f), loop=True)
 checked = st.checkbox(
-    "I listened to repeated loops and transition demos and approve these exact settings."
+    "I listened to repeated loops and transition demos and approve these exact settings.",
+    key=f"listened {project_file}",
 )
-note = st.text_input("Listening review note")
+note = st.text_input("Listening review note", key=f"note {project_file}")
 if st.button("Approve selection and export final pack", disabled=not checked):
     try:
         q = edited()
         approve(q, note)
         text = save(q)
         try:
-            st.session_state["last_pack"] = str(export_project(q, project_file))
+            song["pack"] = str(export_project(q, project_file))
             text += " Approved export complete. Test on your actual Remixlive device."
-            st.session_state["done"] = {"approved": text}
+            song["done"] = {"approved": text}
         except Exception as exc:
-            st.session_state["done"] = {"failed": f"{text} The export failed: {exc}"}
+            song["done"] = {"failed": f"{text} The export failed: {exc}"}
         st.rerun()
     except Exception as exc:
         st.error(str(exc))
