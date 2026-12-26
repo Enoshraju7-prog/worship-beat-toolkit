@@ -107,14 +107,7 @@ cd worship-beat-toolkit
 bash scripts/setup_mac.sh
 ```
 
-This takes several minutes. It is done when you see `Ready.` Homebrew installs Python and FFmpeg. Everything else goes into the new `worship-beat-toolkit` folder. Keep that folder in one place.
-
-4. **Do you want to use YouTube links?** Then run these two lines as well. YouTube now asks for them, and without them you get `HTTP Error 403`:
-
-```bash
-brew install deno
-.venv/bin/python -m pip install 'yt-dlp[default]'
-```
+This takes several minutes. It is done when you see `Ready.` Homebrew installs Python and FFmpeg. Everything else goes into the new `worship-beat-toolkit` folder, also the parts that YouTube links need. Keep that folder in one place.
 
 ### 2. Open it
 
@@ -190,7 +183,7 @@ This step makes the difference between a pack that works and one that does not.
 
 | Listen for this | If it is wrong |
 | --- | --- |
-| Does the pad start on beat 1? | Change `source_start`, the second where the cut begins. If all pads are off by the same amount, use **Shift all existing pad starts by seconds**. |
+| Does the pad start on beat 1? | Change `source_start`, the second where the cut begins. If all pads are off by the same amount, use **Shift all existing pad starts by seconds**. It moves them once, when you save or approve, and goes back to `0`. |
 | Does the end run into the start without a jump? | Check the speed first, then `source_cycle_seconds`, the length of one bar in the recording. |
 | Is the filler really a filler? | Move it to the right bar, or delete it. |
 | Is there too much voice in it? | Move the pad to a place where nobody sings. |
@@ -198,10 +191,9 @@ This step makes the difference between a pack that works and one that does not.
 
 The other columns of the table: `label` and `section` are names for you. `mode` is `Loop` for beats and `One Shot` for fillers. `cycles` is the number of bars, whole numbers only. The placement table says which pad sits where, and `0` is an empty place.
 
-> **Three traps**
+> **Two traps**
 >
 > - **Wrong speed?** Do not repair it with **Project BPM**. That field makes the drums play faster or slower. Prepare the song again in a new job folder and fill in the right **Starting BPM**.
-> - **Shifted all pads?** Set the shift back to `0` after **Save edits**. Otherwise it is added again the next time you save, build or export.
 > - **Deleted a pad?** Also take its number out of the placement table and out of the lists below it (routes, pairs, demos). Until then the app says `Layout must contain every selected pad` or `Invalid … reference`.
 
 ### 6. Finish the pack
@@ -216,14 +208,14 @@ Next: [put it on your phone](#put-it-on-your-phone).
 
 ### Other computers
 
-The setup script is for Macs. On another computer you need Python 3.11, 3.12 or 3.13, FFmpeg and libsndfile, and [Deno](https://deno.com/) for YouTube links. Then:
+The setup script is for Macs. On another computer you need Python 3.11, 3.12 or 3.13, FFmpeg and libsndfile. Then:
 
 ```bash
 git clone https://github.com/Enoshraju7-prog/worship-beat-toolkit.git
 cd worship-beat-toolkit
 python3.13 -m venv .venv
 .venv/bin/python -m pip install --upgrade pip
-.venv/bin/python -m pip install '.[app,separation,dev]' 'yt-dlp[default]'
+.venv/bin/python -m pip install '.[app,separation,dev]'
 .venv/bin/worship-beats doctor
 ```
 
@@ -460,10 +452,9 @@ The whole story in plain words, with what each song taught: **[docs/process-flow
 | Everything feels twice as fast or slow | The speed is double or half. Prepare the song again in a new job folder, with the right **Starting BPM**. |
 | Voice or keyboard in a beat | No separation is perfect. Take bars where nobody sings. If the drums are loops, use `loops.py`. |
 | A pad sounds different in Remixlive | A setting was changed. Compare it with the listening file. Check BPM, Loop and One Shot, pitch. |
-| `HTTP Error 403` with a YouTube link | The downloader misses a part. Run the two lines in [step 4 of the installation](#1-install-it-once). |
+| `HTTP Error 403`, or YouTube refuses the sound | YouTube sometimes refuses for a while. Prepare the song again later, the same job folder is fine. Still there? [Update the toolkit](#update-or-remove-it). Last step, the newest downloader: `.venv/bin/python -m pip install -U 'yt-dlp[default,deno]'` |
 | Another YouTube error | Some videos ask for a sign-in. Use a file that you are allowed to use. The app does not take cookies from your browser. |
 | The app does not open the first time | Terminal waits for an e-mail address. Press Return. You do not have to give one. |
-| All pads move again after every save | The shift is still filled in. Set the shift back to `0`. |
 | `Project already exists` | This job folder is taken. Open its `project.json`, or choose a new name. |
 | `command not found: worship-beats` | Terminal does not know the folder. Run `source .venv/bin/activate` inside the toolkit folder. |
 | Launch.command closes at once | There is an error you cannot see. Run `bash Launch.command` in Terminal and read the message. |
@@ -515,7 +506,7 @@ No. It is an independent project.
 | What | Status |
 | --- | --- |
 | The program, on every change | Automatic tests on Linux with Python 3.11 and 3.13, with computer-made drums. See the badge at the top. |
-| Mac with an Apple chip | This page was followed in a fresh copy on 26 December 2026: installation, a real song from a file, a YouTube link, approval, the pack and the file checks. Homebrew, Python, FFmpeg and Deno were already on that Mac. |
+| Mac with an Apple chip | This page was followed in a fresh copy on 26 December 2026: installation, a real song from a file, a YouTube link, approval, the pack and the file checks. Homebrew, Python and FFmpeg were already on that Mac. |
 | Packs with real songs | Way B made five packs with nine Christmas songs. |
 | Intel Mac, Windows | Not tried. |
 | Does a pack sound good? | No program can test this. Listen to it. |
@@ -593,6 +584,7 @@ The app and the command line share one engine. There is no hidden online service
 | `cli.py`, `app.py` | The two front ends |
 | `pipeline.py` | Runs the preparation from start to end |
 | `audio.py` | Download, keep the original, decode |
+| `youtube.py` | What a YouTube link needs, and why a download failed |
 | `separation.py` | Demucs with one fixed model, checked before it is loaded |
 | `analysis.py` | Speed, beat 1, repeating parts, first suggestions |
 | `project.py` | The project file, its rules, your approval |

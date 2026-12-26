@@ -4,7 +4,7 @@ Activate the environment first with `source .venv/bin/activate`, or prefix every
 
 | Command | What it does |
 | --- | --- |
-| `worship-beats doctor` | Reports runtime, FFmpeg and optional module availability without downloading a model |
+| `worship-beats doctor` | Reports runtime, FFmpeg, optional modules and whether YouTube links are ready, without downloading a model |
 | `worship-beats prepare SOURCE --job FOLDER` | Retains source, separates, analyzes and saves a draft project |
 | `worship-beats review PROJECT` | Opens the local editor for that project |
 | `worship-beats review PROJECT --approve --note TEXT` | Records your listening approval for the exact selection |
@@ -39,7 +39,7 @@ worship-beats prepare '/path/to/drums.wav' --already-drums \
 ## Good to know
 
 - **Times.** `--start` and `--end` count from the start of the original recording. The pad times in `project.json` count from the start of your excerpt. The times in an exported `manifest.json` count from the start of the recording again.
-- **YouTube links** need `yt-dlp[default]` and Deno, see [step 4 of the installation](../README.md#1-install-it-once). The audio of the whole video is downloaded and then cut. No browser cookies are read.
+- **YouTube links.** The audio of the whole video is downloaded and then cut. If YouTube refuses one copy of the sound, the next one is taken, good sound quality first. No browser cookies are read. The downloader needs two extra parts for YouTube, `yt-dlp-ejs` and Deno. They are installed with the toolkit, and `worship-beats doctor` shows `"youtube_ready": true` when both are there.
 - **Changing the speed.** `target_bpm` is the speed the pads are exported at. If it differs from the recording by less than 0.1 %, the audio is resampled, which moves the pitch by the same tiny amount. Above that, FFmpeg's `atempo` changes the speed and keeps the pitch. All pads from one part of the song are processed together, not one by one.
 - **The separation model** is downloaded once, about 84 MB, and its checksum is tested before it is loaded. It lives in `~/.cache/worship-beats/models`. An existing copy in the Torch cache is used too. For another place:
 

@@ -6,7 +6,7 @@ This release records file correctness, musical review and device behavior separa
 
 The automated suite covers canonical sample lengths, finite PCM, edges/peaks, decoding, manifest hashes, native asset references, three-column placement, corrupt stems, invalid selections, review invalidation, interrupted decode retry, pickup phase, multiple pulse groupings, tempo changes, phase edits and source-adjacent retiming. Generated fixtures are used for reproducible software checks, not as substitutes for song extraction.
 
-The local app tests open the actual Streamlit script and build an audition pack through its draft-export control. The command-line fixture walkthrough exercises preparation from an explicitly declared already-separated source. A separate short real-audio inference check tests the checkpoint/runtime loader; it does not establish musical quality for an entire recording.
+The local app tests open the actual Streamlit script, build an audition pack through its draft-export control, and save, approve and preview with a shift. The download tests use a pretend video on a local server that refuses copies of the sound on request; they never contact YouTube. The command-line fixture walkthrough exercises preparation from an explicitly declared already-separated source. A separate short real-audio inference check tests the checkpoint/runtime loader; it does not establish musical quality for an entire recording.
 
 ## Local release results — 25 October 2026
 
@@ -50,11 +50,31 @@ A fresh copy from GitHub on a Mac with an M4 chip, Python 3.13.9.
 | Test project: export, validate, open in the app | Passed |
 | Buttons in the app: previews, approval, final export | Passed. After a change the final export is refused until the pack is approved again; old packs stay |
 | 75 seconds of a real song from a file: prepare, draft pack, validate | Passed, prepared in 60 seconds. It proposed 69 BPM for a song at 138; the right value was third in the list of candidates |
-| A YouTube link with the plain installation | **Failed**, HTTP 403 |
+| A YouTube link with the plain installation | **Failed**, HTTP 403. Repaired, see the next section |
 | The same link after adding `yt-dlp[default]`, with Deno present | Passed |
 | Way B: environment and both skills through links; `loops.py repeat`, Demucs and `wb.py check` started from there | Passed |
-| Shift box in the app | **Fault found**: the value is added again at every save. Described in the README and in troubleshooting |
+| Shift box in the app | **Fault found**: the value was added again at every save. Repaired, see the next section |
 | Opening a pack in Remixlive, listening | **Not done** by these checks |
+
+## Two faults repaired — 26 December 2026
+
+**YouTube links.** The 403 comes and goes: about 90 minutes later the old installation worked again, five times out of five with the same link. Two things made it weak. Without `yt-dlp-ejs` and Deno it got the sound from one source only, and it gave up at the first refusal. Now both parts are installed with the toolkit, and a refused copy of the sound is replaced by the next one.
+
+**Shift box.** The number stayed in the box after saving, so the next save added it again. Now the box is empty after every save.
+
+Same Mac, Python 3.13.9. Homebrew's own Deno was hidden from all these runs.
+
+| Check | Result |
+| --- | --- |
+| Automated suite | **52 passed**. Four new app tests and seven new download tests fail on the old code, as they should |
+| New installation with the pinned versions | Passed, 1.4 GB. `doctor` reports `youtube_ready` |
+| Update of an older installation with the lines of the setup script | Passed. `doctor` then reports `youtube_ready` |
+| 40 seconds of a YouTube link: prepare, draft pack, validate | Passed, prepared in 43 seconds |
+| The same link, the best source refused on purpose | Old settings: HTTP 403. New settings: the next source, also about 130 kbps |
+| A long live stream, first bytes only, with and without a refusal | Passed |
+| Shift box in a real browser: save, save again, double click, preview, approve, approve again | Every shift was added once. The preview saved nothing. The approval stayed valid |
+| App and download tests with Streamlit 1.50, the version for Intel Macs | 18 passed, on an Apple chip |
+| Opening a pack in Remixlive, listening, the Homebrew part of the setup script | **Not done** by these checks |
 
 ## What remains a listening/device decision
 
