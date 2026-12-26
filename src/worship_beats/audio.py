@@ -42,7 +42,7 @@ def sha256(path: Path) -> str:
 def require_ffmpeg() -> str:
     executable = shutil.which("ffmpeg")
     if not executable:
-        raise RuntimeError("FFmpeg not found. On Mac: brew install ffmpeg")
+        raise RuntimeError("FFmpeg not found. On a Mac, run: bash scripts/setup_mac.sh")
     return executable
 
 
