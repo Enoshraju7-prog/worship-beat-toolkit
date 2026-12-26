@@ -29,8 +29,10 @@ Loading the verified legacy checkpoint uses Python/PyTorch serialization. The lo
 | SoundFile / libsndfile | PCM read/write | [SoundFile](https://github.com/bastibe/python-soundfile) |
 | soxr / libsoxr | Resampling | [python-soxr](https://github.com/dofuuz/python-soxr) |
 | Streamlit / pandas | Local review app | [Streamlit](https://github.com/streamlit/streamlit), [pandas](https://github.com/pandas-dev/pandas) |
+| python-build-standalone | Only on Intel Macs: a ready-made Python | [python-build-standalone](https://github.com/astral-sh/python-build-standalone), MPL-2.0; Python and the libraries inside have their own licenses |
+| imageio-ffmpeg | Only on Intel Macs: brings a ready-made FFmpeg | [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg), BSD-2-Clause; the FFmpeg program inside is GPL version 3 or later |
 
-Each dependency is installed separately with its own license metadata. Transitive dependencies have their own notices too. Consult installed package metadata for exact versions. The pinned Apple Silicon constraints record the tested versions; they do not bundle the dependencies.
+Each dependency is installed separately with its own license metadata. Transitive dependencies have their own notices too. Consult installed package metadata for exact versions. The version lists in `requirements/` record the tested versions; they do not bundle the dependencies.
 
 ## Remixlive
 

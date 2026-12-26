@@ -1,3 +1,5 @@
+.python/
+.python-download/
 .venv/
 __pycache__/
 *.py[cod]

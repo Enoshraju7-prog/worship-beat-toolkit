@@ -1,0 +1,33 @@
+# Runs the setup script on a real Intel Mac, because the toolkit itself is written on a Mac
+# with an Apple chip. GitHub removes this Intel Mac on 29 November 2027. Then use
+# macos-26-intel, if GitHub still has it, or delete this file.
+name: Setup on an Intel Mac
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/intel-mac.yml
+      - pyproject.toml
+      - requirements/**
+      - scripts/setup_mac.sh
+      - src/worship_beats/__init__.py
+  pull_request:
+    paths:
+      - .github/workflows/intel-mac.yml
+      - pyproject.toml
+      - requirements/**
+      - scripts/setup_mac.sh
+      - src/worship_beats/__init__.py
+permissions:
+  contents: read
+jobs:
+  setup:
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/setup_mac.sh
+      - run: .venv/bin/python -m pytest -q
+      - run: .venv/bin/python scripts/make_demo_project.py --out jobs/demo
+      - run: .venv/bin/worship-beats export jobs/demo/project.json --draft

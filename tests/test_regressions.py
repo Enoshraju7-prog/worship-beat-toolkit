@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+import importlib
 import json
+import sysconfig
 
 import numpy as np
 import pytest
 import soundfile as sf
 
-from worship_beats.audio import ingest
+import worship_beats
+from worship_beats.audio import ingest, require_ffmpeg
 from worship_beats.analysis import analyze, fit_grid
 from worship_beats.project import approve, is_approved, validate_project
 from worship_beats.render import export_project
@@ -99,3 +102,18 @@ def test_local_grids_reveal_an_edited_phase():
 def test_analysis_rejects_invalid_interpretations_before_loading_audio(bpm, pulses):
     with pytest.raises(ValueError):
         analyze("does-not-exist.wav", bpm=bpm, pulses=pulses)
+
+
+def test_ffmpeg_beside_python_is_found_last(tmp_path, monkeypatch):
+    """An Intel Mac has FFmpeg in .venv/bin, and nobody has to activate anything."""
+    beside, usual = tmp_path / "beside", tmp_path / "usual"
+    for folder in (beside, usual):
+        folder.mkdir()
+    monkeypatch.setattr(sysconfig, "get_path", lambda name: str(beside))
+    monkeypatch.setenv("PATH", str(usual))
+    importlib.reload(worship_beats)
+    with pytest.raises(RuntimeError, match="FFmpeg not found"):
+        require_ffmpeg()
+    for folder in (beside, usual):
+        (folder / "ffmpeg").touch(mode=0o755)
+        assert require_ffmpeg() == str(folder / "ffmpeg")
