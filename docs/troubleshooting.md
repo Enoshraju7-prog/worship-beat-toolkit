@@ -32,9 +32,13 @@ flowchart TD
 
 ## Download or separation
 
-**`HTTP Error 403` with a YouTube link**: YouTube now needs a small helper that the setup script does not install yet. Run `brew install deno` and `.venv/bin/python -m pip install 'yt-dlp[default]'`, then prepare the song in a new job folder. Checked on 26 December 2026: the same link failed before and worked after.
+**`HTTP Error 403`, or `YouTube refused to give the sound of this video`**: YouTube offers several copies of the sound and sometimes refuses one. The toolkit then takes the next copy, good sound quality first. Only when all are refused do you see this message.
 
-**YouTube unavailable / sign-in restriction / other HTTP error**: supply your own accessible local media. Updating yt-dlp may fix an extractor change; do so in the environment and recheck the job. This tool does not collect browser cookies or bypass access restrictions.
+1. Wait a little and prepare the song again. The same job folder is fine.
+2. Update the toolkit: `git pull --ff-only`, then `bash scripts/setup_mac.sh`. After that `.venv/bin/worship-beats doctor` says `"youtube_ready": true`.
+3. YouTube changes often. Get the newest downloader: `.venv/bin/python -m pip install -U 'yt-dlp[default,deno]'`.
+
+**YouTube unavailable / sign-in restriction / other HTTP error**: the message names the reason, and a missing part if there is one. If the video asks for a sign-in, supply your own accessible local media. Updating yt-dlp may fix an extractor change; do so in the environment and recheck the job. This tool does not collect browser cookies or bypass access restrictions.
 
 **Model checksum failed**: the checkpoint is rejected before loading. Remove only the damaged model cache entry named in the error and download it again. Do not disable checksum verification.
 
@@ -55,8 +59,6 @@ flowchart TD
 **It suddenly goes off after one point**: inspect for a tempo change or edit. Use section-specific timing and separate routes across discontinuities. A single global grid is insufficient for some live recordings.
 
 **The BPM seems half/double or 2:3-related**: count the same phrase using each interpretation. Choose the pulse/grouping whose whole motifs and phrase boundaries make sense. Quantization is expressed in pulses, not automatically notation bars. Then prepare the song again in a new job folder with the right **Starting BPM** (`--bpm`). Changing **Project BPM** in the editor does not repair a wrong reading: it makes the drums play faster or slower.
-
-**All pads move again after every save**: the value in **Shift all existing pad starts by seconds** stays in the box and is added each time you save, build or export. Set it back to `0` after saving.
 
 **`Non-contiguous declared route`**: declared adjacent pads must meet in the original audio and share the same source period. Either correct both cuts or remove a route that was never meant to claim source adjacency. A listening sequence can still demonstrate a non-adjacent arrangement without declaring it source-contiguous.
 

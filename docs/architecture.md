@@ -136,7 +136,7 @@ flowchart TB
 
 | Stage | Main dependency | What it saves | Cached behavior |
 | --- | --- | --- | --- |
-| Download | yt-dlp | Original audio and download metadata | yt-dlp can retain download state |
+| Download | yt-dlp, with yt-dlp-ejs and Deno for YouTube | Original audio and download metadata | yt-dlp can retain download state |
 | Decode | FFmpeg | Stereo 44.1 kHz master, source hashes | Verified completed decode is reused |
 | Separate | Demucs + Torch | Complete drum/accompaniment stem and model provenance | Verified completed separation is reused |
 | Analyze | NumPy, SciPy, librosa, soxr | Timing candidates, local grids, cycle descriptors | Explicit saved evidence; preparation protects existing decisions |
