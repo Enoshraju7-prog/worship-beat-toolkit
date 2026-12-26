@@ -71,7 +71,7 @@ The drums come from that recording. They are not a computer-made beat at the sam
 
 | You need | Details |
 | --- | --- |
-| **A computer** | A Mac with an Apple chip (M1 or newer) is what this was tried on. Intel Macs have their own settings, but nobody has tried them yet. On Linux you install it [by hand](#other-computers); the automatic tests run there, but without the separation step. Windows has not been tried. |
+| **A computer** | Best is a Mac with an Apple chip (M1 or newer). An Intel Mac with macOS 12 or newer can do it too, but it is much slower. On Linux you install it [by hand](#other-computers); the automatic tests run there, but without the separation step. Windows has not been tried. |
 | **Free space** | About 2 GB for the programs. Each song then takes about 50 MB per minute, plus a copy of your original file. |
 | **Internet** | To install, for the first separation (it downloads a model of about 84 MB) and for YouTube links. After that, files from your computer work offline. |
 | **Remixlive** | On an iPhone or iPad. It is free to download and sells upgrades. Loading your own sounds is one of its advanced features, so check in the app whether you need an upgrade. There is an Android version too, but nobody has tried these packs there. |
@@ -97,8 +97,10 @@ There are three ways to make a pack. All of them run on your own computer.
 
 > **Never used Terminal?** Paste one block at a time and wait until it is finished. Text such as `/path/to/song.m4a` stands for your own file. You can drag a file from Finder into Terminal and its path appears.
 
-1. Install [Homebrew](https://brew.sh/). It installs programs from Terminal. Copy the one line on its page.
-2. Open **Terminal**: press Command + Space, type `Terminal`, press Return.
+1. Open **Terminal**: press Command + Space, type `Terminal`, press Return.
+2. See which chip your Mac has: click the Apple menu at the top left, then **About This Mac**.
+   - **Apple M1, M2 or another M number:** first install [Homebrew](https://brew.sh/). It installs programs from Terminal. Copy the one line on its page into Terminal. At the end it shows a few more lines under *Next steps*: run those too.
+   - **Intel:** you do not need Homebrew. Go on with step 3.
 3. Copy these lines, paste them into Terminal, press Return:
 
 ```bash
@@ -107,7 +109,9 @@ cd worship-beat-toolkit
 bash scripts/setup_mac.sh
 ```
 
-This takes several minutes. It is done when you see `Ready.` Homebrew installs Python and FFmpeg. Everything else goes into the new `worship-beat-toolkit` folder, also the parts that YouTube links need. Keep that folder in one place.
+This takes several minutes. It is done when you see `Ready.` If a window offers to install the **command line developer tools**, agree, wait until they are installed, and paste the lines again.
+
+On a Mac with an Apple chip, Homebrew installs Python and FFmpeg. Everything else goes into the new `worship-beat-toolkit` folder, also the parts that YouTube links need. On an Intel Mac, Python and FFmpeg go into that folder too. Keep the folder in one place.
 
 ### 2. Open it
 
@@ -150,7 +154,7 @@ Open **Prepare a new song** and fill in:
   <img src="docs/images/app-prepare.png" width="520" alt="The form Prepare a new song, filled in with a YouTube link, a job folder, and the start and end time.">
 </p>
 
-Press **Prepare draft** and wait. On a Mac with an M4 chip, 75 seconds of a song took one minute; older computers need longer. Terminal shows how far it is.
+Press **Prepare draft** and wait. On a Mac with an M4 chip, 75 seconds of a song took one minute. Older computers need longer: two Intel Macs needed about five minutes for one minute of sound. Terminal shows how far it is.
 
 You get a first version with up to seven pads:
 
@@ -204,6 +208,8 @@ The other columns of the table: `label` and `section` are names for you. `mode` 
 
 If you change something later, the app asks you to listen and approve again. Old packs are never overwritten.
 
+**Several songs?** Every song has its own pads, pack and approval. Press **Save edits** before you open another song, because changes that are not saved are lost. To open an earlier song again, put the path of its `project.json` into the box on the left.
+
 Next: [put it on your phone](#put-it-on-your-phone).
 
 ### Other computers
@@ -219,7 +225,7 @@ python3.13 -m venv .venv
 .venv/bin/worship-beats doctor
 ```
 
-`doctor` tells you what is missing. To get exactly the versions that were tested on an Apple chip Mac, add `-c requirements/macos-arm64-py313.txt` to the long install line. For an Intel Mac it is `-c requirements/macos-intel-py311.txt` with Python 3.11. Do not mix the two.
+`doctor` tells you what is missing. To get exactly the versions that were tested on an Apple chip Mac, add `-c requirements/macos-arm64-py313.txt` to the long install line. For an Intel Mac it is `-c requirements/macos-intel-py311.txt` with Python 3.11. There you need the list, because newer versions of some parts do not run on Intel Macs. Do not mix the two.
 
 ---
 
@@ -467,7 +473,7 @@ Many more: [docs/troubleshooting.md](docs/troubleshooting.md).
 It needs drums that you can hear and a steady speed: at least eight seconds, and at least six bars. A free intro without a beat cannot be looped.
 
 **How long does it take?**<br>
-On a Mac with an M4 chip, 75 seconds of a song took one minute. Plan more time than that for listening and correcting.
+On a Mac with an M4 chip, 75 seconds of a song took one minute. Two Intel Macs needed about five minutes for one minute of sound. Plan more time than that for listening and correcting.
 
 **Can it make drums for a song that has none?**<br>
 No. It only takes out what is there.
@@ -505,10 +511,11 @@ No. It is an independent project.
 
 | What | Status |
 | --- | --- |
-| The program, on every change | Automatic tests on Linux with Python 3.11 and 3.13, with computer-made drums. See the badge at the top. |
+| The program, on every change | Automatic tests on Linux with Python 3.11 and 3.13, with computer-made drums. See the badge at the top. When the setup changes, an Intel Mac at GitHub installs it and runs the tests too. |
 | Mac with an Apple chip | This page was followed in a fresh copy on 26 December 2026: installation, a real song from a file, a YouTube link, approval, the pack and the file checks. Homebrew, Python and FFmpeg were already on that Mac. |
+| Mac with an Intel chip | On 26 December 2026 two Intel Macs at GitHub (macOS 15 and 26) ran the setup script, all tests, a test pack and a real separation. The app in the browser and a YouTube link were tried with the same Intel programs, but on a Mac with an Apple chip. Nobody has worked with it on an Intel Mac at home yet. |
+| Windows | Not tried. |
 | Packs with real songs | Way B made five packs with nine Christmas songs. |
-| Intel Mac, Windows | Not tried. |
 | Does a pack sound good? | No program can test this. Listen to it. |
 | Does it work in your Remixlive? | The file is checked inside and out, but Remixlive is never opened by the tests. The format was learned from an empty project saved by Remixlive 8.7.0. Try every pack on your own phone. |
 
