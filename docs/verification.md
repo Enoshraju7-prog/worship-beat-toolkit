@@ -6,7 +6,7 @@ This release records file correctness, musical review and device behavior separa
 
 The automated suite covers canonical sample lengths, finite PCM, edges/peaks, decoding, manifest hashes, native asset references, three-column placement, corrupt stems, invalid selections, review invalidation, interrupted decode retry, pickup phase, multiple pulse groupings, tempo changes, phase edits and source-adjacent retiming. Generated fixtures are used for reproducible software checks, not as substitutes for song extraction.
 
-The local app tests open the actual Streamlit script, build an audition pack through its draft-export control, and save, approve and preview with a shift. The download tests use a pretend video on a local server that refuses copies of the sound on request; they never contact YouTube. The command-line fixture walkthrough exercises preparation from an explicitly declared already-separated source. A separate short real-audio inference check tests the checkpoint/runtime loader; it does not establish musical quality for an entire recording.
+The local app tests open the actual Streamlit script, build an audition pack through its draft-export control, save, approve and preview with a shift, and switch between two songs. The download tests use a pretend video on a local server that refuses copies of the sound on request; they never contact YouTube. The command-line fixture walkthrough exercises preparation from an explicitly declared already-separated source. A separate short real-audio inference check tests the checkpoint/runtime loader; it does not establish musical quality for an entire recording.
 
 ## Local release results — 25 October 2026
 
@@ -76,6 +76,26 @@ Same Mac, Python 3.13.9. Homebrew's own Deno was hidden from all these runs.
 | App and download tests with Streamlit 1.50, the version for Intel Macs | 18 passed, on an Apple chip |
 | Opening a pack in Remixlive, listening, the Homebrew part of the setup script | **Not done** by these checks |
 
+## The right pack for every song, and Intel Macs — 26 December 2026
+
+**Wrong pack.** When a second song was opened in the same page, the app still offered the pack of the first song. The tick "I listened" stayed on, and speed, pads and placement that were not saved went along to the second song. Now every song has its own fields, pack, tick and note. Changes that were not saved are dropped when another song is opened.
+
+**Intel Macs.** Two things were wrong. Homebrew no longer has ready-made programs for Intel Macs, so it built Python there itself, and then the setup stopped with an error. And the old list named only eleven versions, so other parts could come in versions that do not run on Intel Macs. Now the setup script gets a ready-made Python and FFmpeg without Homebrew, and the list names every part.
+
+| Check | Result |
+| --- | --- |
+| Automated suite | **58 passed** with the Apple chip versions (Python 3.13, Streamlit 1.66) and with the Intel versions (Python 3.11, Streamlit 1.50). Four of the new app tests fail on the old app, as they should |
+| App in a real browser, both versions: a song with a pack, a tick and unsaved changes, then another song | Every song showed only its own pack. The tick and the approve button were off, and the unsaved changes did not come along |
+| Apple chip version also: from that song to one from an upload, then to one from a file path, then back to the first song | Passed. The upload box was empty again, so the next song could not get the old file |
+| Old setup script on two Intel Macs at GitHub, macOS 15 and 26 | **Failed** after about 30 minutes |
+| New setup script on such Macs, without FFmpeg and Deno before | Passed in about two minutes, and in 9 and 13 seconds when it ran again. `doctor` reports `core_ready` and `youtube_ready` |
+| All tests of that moment (52), a test pack, and a real separation of 36 seconds on the same Intel Macs | Passed. Preparing took two and a half and three and a half minutes |
+| Setup script and all tests on a Mac with an Apple chip at GitHub. Homebrew was there, Python 3.13 and FFmpeg were not | Passed in under three minutes |
+| Intel programs on a Mac with an Apple chip (Rosetta), Homebrew hidden: setup script, the app in a browser with an upload and a real separation, a YouTube link of 19 seconds | Passed |
+| The app in a browser on a real Intel Mac, opening a pack in Remixlive, listening | **Not done** by these checks |
+
+Rosetta runs Intel programs on an Apple chip. That shows that the right programs are there and fit together, but it is not an Intel Mac.
+
 ## What remains a listening/device decision
 
 | Claim | Status / evidence required |
@@ -85,7 +105,7 @@ Same Mac, Python 3.13.9. Homebrew's own Deno was hidden from all these runs.
 | Every possible compound rhythm or improvised performance is resolved | Not claimed; automatic proposals are conservative |
 | Desktop Remixlive import, playback, export and re-import | Pending for this toolkit release |
 | iPhone/iPad import, playback and sharing | Pending; test the actual device |
-| Intel Mac hardware execution | Pending; compatibility constraints are supplied |
+| Work on an Intel Mac at home, with the app in its browser | Pending; the setup script, the tests and a separation ran on Intel Macs at GitHub |
 | Perfect isolation or studio-quality reconstruction | Not claimed |
 
 ## Reproduce the offline checks
@@ -101,6 +121,6 @@ worship-beats prepare jobs/software-demo/stems/drums.wav \
 worship-beats export jobs/software-analysis/project.json --draft
 ```
 
-Lightweight GitHub Actions tests run core checks on Python 3.11 and 3.13, plus a Python 3.13 app job, without downloading neural models or songs. Installation itself needs network access; the tests use local generated fixtures.
+Lightweight GitHub Actions tests run core checks on Python 3.11 and 3.13, plus a Python 3.13 app job, without downloading neural models or songs. When the setup script or the version lists change, an Intel Mac at GitHub runs the setup script, all tests and a demo export. Installation itself needs network access; the tests use local generated fixtures.
 
 Keep `validation.json` with each pack. Its technical `passed` field is separate from `human_listening_approved`, `actual_app_round_trip_verified` and `mobile_verified`. A draft export never claims listening approval.

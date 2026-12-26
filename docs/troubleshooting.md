@@ -17,7 +17,9 @@ flowchart TD
 
 **`No module named ...`**: run `bash scripts/setup_mac.sh` from the repository. `doctor` reports optional modules independently. Separation needs Demucs/Torch; the browser app needs Streamlit. Python 3.14 is outside this release's supported range.
 
-**Torch wheel unavailable on an Intel Mac**: the setup script selects Python 3.11 and Torch/torchaudio 2.2.2 with NumPy below 2. Do not reuse the Apple Silicon Python 3.13 lock. Intel hardware remains untested in the release report.
+**Intel Mac: a part cannot be installed or does not start (Torch, llvmlite, pyarrow, NumPy)**: use `bash scripts/setup_mac.sh`. It takes the newest versions that still run on Intel Macs, from `requirements/macos-intel-py311.txt`. They need Python 3.11 and macOS 12 or newer. The list for Apple chips and Python 3.13 do not work there.
+
+**Intel Mac: Homebrew works for a very long time or stops with an error**: you do not need it. Homebrew has no ready-made programs for Intel Macs any more and builds them on your Mac. The setup script gets a ready-made Python and FFmpeg and keeps them inside the toolkit folder. If you ran an older version of the setup script on an Intel Mac, rename the hidden folder `.venv` first (`mv .venv old-venv`).
 
 **Double-click launcher closes**: open Terminal in the repository and run `bash Launch.command` so the error stays visible. Run the setup script first.
 
@@ -77,6 +79,8 @@ flowchart TD
 **A demo exceeds 20 seconds**: demos are intentionally not sampler pads. Import only the numbered WAV files, each of which must remain under the limit.
 
 ## Approval and saved jobs
+
+**Changes are gone after opening another song**: press **Save edits** before you open another song. The app keeps only what is saved in `project.json`, so that nothing from one song ends up in another.
 
 **Export asks for approval again**: an edit changed the selection fingerprint. Audition the updated repeated loops and transitions, then approve with a note. `--draft` remains available for auditioning.
 
