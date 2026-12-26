@@ -63,9 +63,12 @@ def main(argv=None):
     a = parser.parse_args(argv)
     try:
         if a.command == "doctor":
+            from . import youtube
+
             report = dict(
                 python=sys.version.split()[0],
                 ffmpeg=shutil.which("ffmpeg"),
+                deno=youtube.find_deno(),
                 modules={
                     m: bool(importlib.util.find_spec(m))
                     for m in (
@@ -75,6 +78,7 @@ def main(argv=None):
                         "soxr",
                         "librosa",
                         "yt_dlp",
+                        "yt_dlp_ejs",
                         "torch",
                         "demucs",
                         "streamlit",
@@ -86,6 +90,7 @@ def main(argv=None):
             report["core_ready"] = bool(report["ffmpeg"]) and all(
                 report["modules"][m] for m in required
             )
+            report["youtube_ready"] = not youtube.missing_parts()
             print(json.dumps(report, indent=2))
             return 0 if report["core_ready"] else 1
         if a.command == "prepare":
