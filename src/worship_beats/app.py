@@ -90,6 +90,10 @@ try:
 except Exception as exc:
     st.error(str(exc))
     st.stop()
+# Counts the saves, so that every save brings a new, empty shift box. The dict is
+# changed in place: Streamlit can stop a run wherever st.session_state itself changes.
+saves = st.session_state.setdefault("saves", {"count": 0})
+done = st.session_state.pop("done", {})  # what the last click did, shown at its button
 st.subheader(p["name"])
 st.caption(
     "Source timing is relative to the selected excerpt. Originals and stems are retained in the job folder."
@@ -131,7 +135,13 @@ st.caption(
     "Per-pad source_start controls the actual cut. Changing the analysis phase alone does not move existing pads; use the shift control below."
 )
 shift = st.number_input(
-    "Shift all existing pad starts by seconds", value=0.0, step=0.005, format="%.6f"
+    "Shift all existing pad starts by seconds",
+    value=0.0,
+    step=0.005,
+    format="%.6f",
+    key=f"shift {project_file} {saves['count']}",
+    help="Added once to every pad when you save or approve. Then this box goes back to 0. "
+    "Listening previews use the shift too, but do not save it.",
 )
 st.write(
     "Edit numbered pads: section, role, source boundary, local cycle period, length and mode. Delete unwanted rows; add only genuine source patterns."
@@ -173,7 +183,9 @@ def edited():
             raise ValueError("Pad numbers and cycles must be whole numbers.")
         item["number"] = int(item["number"])
         item["cycles"] = int(item["cycles"])
-        item["source_start"] = float(item["source_start"]) + shift
+        # Rounded, so that a later save without changes cannot alter the number and
+        # with it the approval (the table keeps 10 decimals).
+        item["source_start"] = round(float(item["source_start"]) + shift, 9)
     q["columns"] = []
     for c in layout:
         values = layout[c].fillna(0)
@@ -188,14 +200,21 @@ def edited():
     return q
 
 
+def save(q):
+    """Write project.json, empty the shift box and say what was done."""
+    save_json(project_file, q)
+    saves["count"] += 1
+    return "Saved." + (f" All pads moved by {shift:+g} seconds." if shift else "")
+
+
 if st.button("Save edits (invalidates earlier approval when selection changes)"):
     try:
-        q = edited()
-        save_json(project_file, q)
-        st.success("Saved. Reload before making further changes.")
+        st.session_state["done"] = {"saved": save(edited())}
         st.rerun()
     except Exception as exc:
         st.error(str(exc))
+if "saved" in done:
+    st.success(done["saved"])
 if st.button("Build listening previews / draft pack"):
     try:
         q = edited()
@@ -223,12 +242,20 @@ if st.button("Approve selection and export final pack", disabled=not checked):
     try:
         q = edited()
         approve(q, note)
-        save_json(project_file, q)
-        result = export_project(q, project_file)
-        st.session_state["last_pack"] = str(result)
-        st.success("Approved export complete. Test on your actual Remixlive device.")
+        text = save(q)
+        try:
+            st.session_state["last_pack"] = str(export_project(q, project_file))
+            text += " Approved export complete. Test on your actual Remixlive device."
+            st.session_state["done"] = {"approved": text}
+        except Exception as exc:
+            st.session_state["done"] = {"failed": f"{text} The export failed: {exc}"}
+        st.rerun()
     except Exception as exc:
         st.error(str(exc))
+if "approved" in done:
+    st.success(done["approved"])
+if "failed" in done:
+    st.error(done["failed"])
 if result:
     for name in ("WORSHIP_BEATS.rmxl", "NUMBERED_WAV_PACK.zip", "START_HERE.txt"):
         f = Path(result) / name
