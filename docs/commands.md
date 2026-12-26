@@ -36,6 +36,20 @@ worship-beats prepare '/path/to/drums.wav' --already-drums \
   --job jobs/from-stem --bpm 120 --pulses 4
 ```
 
+## Good to know
+
+- **Times.** `--start` and `--end` count from the start of the original recording. The pad times in `project.json` count from the start of your excerpt. The times in an exported `manifest.json` count from the start of the recording again.
+- **YouTube links** need `yt-dlp[default]` and Deno, see [step 4 of the installation](../README.md#1-install-it-once). The audio of the whole video is downloaded and then cut. No browser cookies are read.
+- **Changing the speed.** `target_bpm` is the speed the pads are exported at. If it differs from the recording by less than 0.1 %, the audio is resampled, which moves the pitch by the same tiny amount. Above that, FFmpeg's `atempo` changes the speed and keeps the pitch. All pads from one part of the song are processed together, not one by one.
+- **The separation model** is downloaded once, about 84 MB, and its checksum is tested before it is loaded. It lives in `~/.cache/worship-beats/models`. An existing copy in the Torch cache is used too. For another place:
+
+  ```bash
+  export WORSHIP_BEATS_MODEL_CACHE="$PWD/model-cache"
+  ```
+
+- **After an interruption**, run the same `prepare` line again. A finished download, cut or separation is used again; a half-finished separation starts over. Once `project.json` exists, `prepare` refuses to write over it.
+- **The `.rmxl` file** has a grid of eight columns and six rows inside, because Remixlive expects it. The app fills the first three columns.
+
 ## Export options and errors
 
 `--out FOLDER` selects a new destination. Existing destinations are rejected. `--draft` bypasses listening approval while marking the result as a draft. A draft remains unapproved even if the underlying saved project previously had an approval record.
