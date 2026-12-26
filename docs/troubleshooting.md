@@ -21,6 +21,8 @@ flowchart TD
 
 **Double-click launcher closes**: open Terminal in the repository and run `bash Launch.command` so the error stays visible. Run the setup script first.
 
+**Nothing opens at the first start**: Terminal is waiting. Streamlit, the program behind the page, asks for an e-mail address once. Leave it empty and press Return.
+
 **Port already in use**: an earlier app may still be running. Stop its Terminal with Control-C or launch manually with a different localhost port:
 
 ```bash
@@ -30,7 +32,9 @@ flowchart TD
 
 ## Download or separation
 
-**YouTube unavailable / sign-in restriction / HTTP error**: supply your own accessible local media. Updating yt-dlp may fix an extractor change; do so in the environment and recheck the job. This tool does not collect browser cookies or bypass access restrictions.
+**`HTTP Error 403` with a YouTube link**: YouTube now needs a small helper that the setup script does not install yet. Run `brew install deno` and `.venv/bin/python -m pip install 'yt-dlp[default]'`, then prepare the song in a new job folder. Checked on 26 December 2026: the same link failed before and worked after.
+
+**YouTube unavailable / sign-in restriction / other HTTP error**: supply your own accessible local media. Updating yt-dlp may fix an extractor change; do so in the environment and recheck the job. This tool does not collect browser cookies or bypass access restrictions.
 
 **Model checksum failed**: the checkpoint is rejected before loading. Remove only the damaged model cache entry named in the error and download it again. Do not disable checksum verification.
 
@@ -50,7 +54,9 @@ flowchart TD
 
 **It suddenly goes off after one point**: inspect for a tempo change or edit. Use section-specific timing and separate routes across discontinuities. A single global grid is insufficient for some live recordings.
 
-**The BPM seems half/double or 2:3-related**: count the same phrase using each interpretation. Choose the pulse/grouping whose whole motifs and phrase boundaries make sense. Quantization is expressed in pulses, not automatically notation bars.
+**The BPM seems half/double or 2:3-related**: count the same phrase using each interpretation. Choose the pulse/grouping whose whole motifs and phrase boundaries make sense. Quantization is expressed in pulses, not automatically notation bars. Then prepare the song again in a new job folder with the right **Starting BPM** (`--bpm`). Changing **Project BPM** in the editor does not repair a wrong reading: it makes the drums play faster or slower.
+
+**All pads move again after every save**: the value in **Shift all existing pad starts by seconds** stays in the box and is added each time you save, build or export. Set it back to `0` after saving.
 
 **`Non-contiguous declared route`**: declared adjacent pads must meet in the original audio and share the same source period. Either correct both cuts or remove a route that was never meant to claim source adjacency. A listening sequence can still demonstrate a non-adjacent arrangement without declaring it source-contiguous.
 
@@ -71,6 +77,8 @@ flowchart TD
 ## Approval and saved jobs
 
 **Export asks for approval again**: an edit changed the selection fingerprint. Audition the updated repeated loops and transitions, then approve with a note. `--draft` remains available for auditioning.
+
+**`Layout must contain every selected pad` / `Invalid routes reference` / `Invalid demo sequence` after deleting a pad**: the number of the deleted pad is still used somewhere. Take it out of the placement table, the routes, the pairs and the demo sequences, then save again.
 
 **Job already exists**: review its `project.json` or choose a new job name. The toolkit preserves decisions and exports instead of overwriting them.
 

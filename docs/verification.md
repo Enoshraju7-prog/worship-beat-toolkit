@@ -39,6 +39,23 @@ The setup script installs the package normally rather than in editable mode. Dur
 | `wb.py check` and `pack` on those pads | No issues; archive intact, embedded WAVs identical, project quantize read back from the file |
 | Someone listened to the rebuilt pads, or opened them in Remixlive | **Not done** by these checks |
 
+## Following the README as a newcomer — 26 December 2026
+
+A fresh copy from GitHub on a Mac with an M4 chip, Python 3.13.9.
+
+| Check | Result |
+| --- | --- |
+| The install lines of `scripts/setup_mac.sh` | Passed in under seven minutes, 1.3 GB. Python 3.13 and FFmpeg were already there, so the Homebrew part was not run |
+| First start with an empty home folder | Works after pressing Return at the e-mail question; then the browser opens by itself |
+| Test project: export, validate, open in the app | Passed |
+| Buttons in the app: previews, approval, final export | Passed. After a change the final export is refused until the pack is approved again; old packs stay |
+| 75 seconds of a real song from a file: prepare, draft pack, validate | Passed, prepared in 60 seconds. It proposed 69 BPM for a song at 138; the right value was third in the list of candidates |
+| A YouTube link with the plain installation | **Failed**, HTTP 403 |
+| The same link after adding `yt-dlp[default]`, with Deno present | Passed |
+| Way B: environment and both skills through links; `loops.py repeat`, Demucs and `wb.py check` started from there | Passed |
+| Shift box in the app | **Fault found**: the value is added again at every save. Described in the README and in troubleshooting |
+| Opening a pack in Remixlive, listening | **Not done** by these checks |
+
 ## What remains a listening/device decision
 
 | Claim | Status / evidence required |
