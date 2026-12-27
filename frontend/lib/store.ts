@@ -1,5 +1,6 @@
-// Small private notes in Vercel Blob. Two changes at the same moment cannot overwrite each other.
-import { get, put } from "@vercel/blob";
+// The private store in Vercel Blob: small notes, and the finished songs of the last day.
+// Two changes of a note at the same moment cannot overwrite each other.
+import { get, issueSignedToken, presignUrl, put } from "@vercel/blob";
 
 /** a test site keeps its notes in an own folder, so it never touches the real sales */
 const place = (file: string) => (process.env.NOTES_IN ?? "") + file;
@@ -22,4 +23,28 @@ export async function change<T>(file: string, how: (note: T | null) => T | undef
       await new Promise((r) => setTimeout(r, 80 + Math.random() * 250));
     }
   }
+}
+
+// --------------------------------------------------------------
+// Finished songs. Their machine disappears after a few minutes, so a copy waits here for one to two days
+// --------------------------------------------------------------
+const song = (id: string) => place(`songs/${id}`);
+
+/** a link that can do one thing with one file for a short time */
+async function link(id: string, operation: "put" | "get", minutes: number) {
+  const pathname = song(id), size = { maximumSizeInBytes: 100 << 20 };
+  const ticket = await issueSignedToken({ pathname, operations: [operation], validUntil: Date.now() + minutes * 60_000, ...(operation === "put" && size) });
+  const how = operation === "put" ? { ...size, addRandomSuffix: false, allowOverwrite: true, cacheControlMaxAge: 60, ttlDays: 1 } : { useCache: false };
+  return (await presignUrl(ticket, { operation, pathname, access: "private", ...how } as Parameters<typeof presignUrl>[1])).presignedUrl;
+}
+export const linkToKeep = (id: string) => link(id, "put", 20);
+export const linkToFetch = (id: string) => link(id, "get", 15);
+
+/** the copy begins with one line about the song. null = there is no copy.
+    We ask for the beginning only: inside Next.js, letting go of a file in the middle can take a minute */
+export async function keptSong<T>(id: string): Promise<T | null> {
+  const r = await get(song(id), { access: "private", useCache: false, headers: { Range: "bytes=0-262143" } });
+  if (!r?.stream) return null;
+  const text = await new Response(r.stream).text();
+  return JSON.parse(text.slice(0, text.indexOf("\n"))) as T;
 }

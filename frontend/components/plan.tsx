@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
-import { script, send, useMe } from "./me.tsx";
+import { send } from "@/lib/talk.ts";
+import { script, useMe } from "./me.tsx";
 import { Upi } from "./upi.tsx";
 
 type Checkout = new (o: object) => { open(): void; on(e: string, f: () => void): void };

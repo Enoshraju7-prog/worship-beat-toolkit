@@ -10,15 +10,15 @@ export default function Privacy() {
       <main className="wrap text">
         <h1>Privacy</h1>
         <h2>Your song</h2>
-        <p>Your file goes to a server that is started only for this one song. It makes the pads and is deleted after 12 minutes at the latest, with your file and the pads on it. We keep no copy.</p>
+        <p>Your file goes to a server that is started only for this one song. It makes the pads and is deleted after 12 minutes at the latest, with your file on it. We keep no copy of your file. A copy of the finished pads waits in a private store, in case your phone loses the connection. It is deleted by itself after two days at the latest.</p>
         <h2>What we remember</h2>
         <p>We have to count songs, so we keep a code for every visitor, the time of each song and, if you buy songs, which code or plan they belong to. If you sign in with Google, the code is made from your Google account. If not, it is made from your internet connection. Nobody can turn the code back into your account or your address. We do not keep your name, your e-mail address or your picture.</p>
         <h2>If you buy songs</h2>
         <p>You pay from your own UPI app, straight to us, so this site never sees your bank details. For your invoice we keep the name you give us, the reference number of the payment, the date and the amount. Everybody who has the link to your invoice can open it, so send it only to people who may see it.</p>
         <h2>On your device</h2>
-        <p>A few small cookies remember your sign-in, your free song and the codes you bought. Your browser also keeps your last pads and your choice of light or dark. There are no advertisements and no trackers.</p>
+        <p>A few small cookies remember your sign-in, your free song and the codes you bought. Your browser also keeps your last pads, the song until it is sent, and your choice of light or dark. There are no advertisements and no trackers.</p>
         <h2>Who helps us</h2>
-        <p>Vercel runs this site and its servers, in the United States. Google confirms who you are when you sign in. If a monthly plan is offered, Razorpay takes the payment, and we never see your card or bank details.</p>
+        <p>Vercel runs this site, its servers and its store, in the United States. Google confirms who you are when you sign in. If a monthly plan is offered, Razorpay takes the payment, and we never see your card or bank details.</p>
         <p><a href="/">Back to the tool</a></p>
       </main>
     </>

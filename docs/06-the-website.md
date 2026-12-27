@@ -3,6 +3,7 @@
 How https://worship-beats.vercel.app works behind the page, which rules it has, and how to run your own copy.
 
 - [What happens to one song](#what-happens-to-one-song)
+- [When the phone falls asleep](#when-the-phone-falls-asleep)
 - [One free song](#one-free-song)
 - [Selling songs](#selling-songs)
 - [What it costs to run](#what-it-costs-to-run)
@@ -20,12 +21,14 @@ sequenceDiagram
   participant P as The page
   participant V as Vercel function
   participant S as Server for this one song
+  participant B as Private store
   P->>V: I have a song of 4 minutes
   V->>V: Is there a free song left? Is there room?
   V->>S: start (from a saved image, with backend/app)
   V-->>P: address of the server + a key
   P->>S: the song, in 6 pieces at the same time
   S->>S: the seven steps
+  S->>B: a copy of the finished pads
   P->>S: how far are you?
   S-->>P: finished
   P->>V: my song is finished
@@ -34,12 +37,32 @@ sequenceDiagram
   V-->>P: the key to the file
   P->>S: the finished pads
   Note over S: deleted after 12 minutes at the latest
+  Note over B: the copy is deleted after 1 to 2 days
 ```
 
-- **Every song has its own server**, a [Vercel Sandbox](https://vercel.com/docs/sandbox) with four processors. Songs cannot get in each other's way, and nothing of a song is left when the server is gone.
+- **Every song has its own server**, a [Vercel Sandbox](https://vercel.com/docs/sandbox) with four processors. Songs cannot get in each other's way, and the recording is gone together with the server.
 - **The song never goes through the website itself.** The page talks to the server of the song directly.
 - **There are two keys:** one to ask how far it is, one for the file. The page gets the second one only after the song was counted.
 - **Corrections** (speed, beat 1) run on the same server, as long as it lives. They are not counted.
+
+## When the phone falls asleep
+
+A phone stops a page as soon as you open another app, and cuts its connections. Sometimes it even throws the page away. So the page follows one rule:
+**a broken connection never ends a song. Only a clear answer does.**
+
+| What happens | What the page does |
+| --- | --- |
+| The answer to *I have a song* gets lost | It asks again with the same random word, and gets the same server instead of a second one. |
+| The phone sleeps while the song is sent | The server says which pieces it has. Only the missing ones are sent again. |
+| The phone sleeps while the pads are made | The server goes on without the page. |
+| The server is already deleted | The page takes the copy of the pads from the private store. |
+| The server was deleted before it had the song | The page starts a new one by itself, up to two times. |
+| The page was closed or thrown away | It remembers the song on this device for a day. Opened again, it goes on. |
+| The phone changes from Wi-Fi to mobile data | The free song belongs to the connection where the song was started. |
+
+A server without a page would block the visitor's next song. So it has to make room when its page has been silent for 20 seconds and it is not working on a song.
+
+All of this is in one place, [`frontend/lib/talk.ts`](../frontend/lib/talk.ts), and [`frontend/tests/phone.test.ts`](../frontend/tests/phone.test.ts) plays every case through.
 
 ## One free song
 
@@ -159,11 +182,12 @@ On [your own computer](01-quick-start.md#b-your-own-mac) a link works, for your 
 
 | What | Where | How long |
 | --- | --- | --- |
-| The song and the pads | on the server of this one song | 12 minutes at the latest |
+| The song | on the server of this one song | 12 minutes at the latest |
+| The finished pads | on the same server, and a copy in a private store in Vercel Blob | the copy is deleted by itself after one to two days |
 | A code for the visitor, the times of the songs, the number of the plan | a private file in Vercel Blob | until you delete it |
 | Only for buyers: name, reference number, amount and date, for the invoice | a private file in Vercel Blob | until you delete it |
 | Sign-in, free song and bought codes | cookies on the visitor's device | 400 days |
-| The last pads | in the visitor's browser | until the next song |
+| The last pads, and a song until it is sent | in the visitor's browser | until the next song |
 
 The code is made from the Google account or the internet address with a secret, and cannot be turned back. No name, no e-mail address and no
 internet address is stored, except the name that a buyer gives for the invoice.
@@ -175,12 +199,12 @@ Set them in Vercel under *Settings → Environment Variables*, or in `frontend/.
 | Name | Needed? | What it does |
 | --- | --- | --- |
 | `APP_SECRET` | yes | At least 32 random characters. All keys and codes are made with it. If you change it, everybody starts from zero, your private link ends, and links to old invoices stop working. |
-| `BLOB_READ_WRITE_TOKEN` | yes | Opens the private store that counts the songs. Vercel sets it when you connect the store. |
+| `BLOB_READ_WRITE_TOKEN` | yes | Opens the private store that counts the songs and keeps finished pads for one to two days. Vercel sets it when you connect the store. |
 | `GOOGLE_CLIENT_ID` | no | Switches on sign-in with Google. |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_PLAN_ID` | no | Switch on the plan, together with `PLAN_SONGS` and sign-in. |
 | `PLAN_SONGS` | no | How many songs the plan has in a month. |
 | `MONTH_MINUTES` | no, 270 | Computing time in minutes that all songs together may use in 30 days. |
-| `NOTES_IN` | only for tests | Keeps all notes in a folder of the store, for example `test/`, away from the real customers. |
+| `NOTES_IN` | only for tests | Keeps everything in a folder of the store, for example `test/`, away from the real customers. |
 | `AT_ONCE` | no, 5 | How many songs can be made at the same time. |
 | `BEATS_AT=home` | never on Vercel | Runs the engine on your own computer. `npm run home` sets it. |
 
@@ -194,7 +218,7 @@ You need a Vercel account and [part B of the quick start](01-quick-start.md#b-yo
    npx vercel link
    ```
 
-2. **Create the private store** that counts the songs, and connect it to the project:
+2. **Create the private store** that counts the songs and keeps finished pads, and connect it to the project:
 
    ```bash
    npx vercel blob create-store my-worship-beats --access private

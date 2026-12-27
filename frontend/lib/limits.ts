@@ -12,6 +12,8 @@ export type No = { status: number; error: string; plan?: boolean; signin?: boole
 
 export const FREE = 1;
 const DAY = 86_400_000;
+/** a machine that never got its song has computed for a few seconds only. That is no real try */
+const WORKED = 30_000;
 
 export const left = (v: Visitor) =>
   v.kind === "owner" || v.kind === "home" ? 999 : v.kind === "nobody" ? FREE : Math.max(0, (v.kind === "plan" ? v.songs : FREE) - v.used);
@@ -31,7 +33,8 @@ export function refuse(v: Visitor, seen: Seen[], selling = false, now = Date.now
   const running = seen.filter((s) => s.running), month = seen.filter((s) => s.at > now - 30 * DAY);
   if (v.kind !== "owner") {
     if (running.some((s) => s.who === v.who && !s.done)) return { status: 409, error: "Your other song is still being made. Wait for it, or cancel it first." };
-    if (seen.filter((s) => s.who === v.who && s.at > now - DAY).length >= (v.kind === "free" ? 6 : 40)) return { status: 429, error: "That was a lot of tries for one day. Please come back tomorrow." };
+    const today = seen.filter((s) => s.who === v.who && s.at > now - DAY), most = v.kind === "free" ? 6 : 40;
+    if (today.filter((s) => s.running || s.cpu > WORKED).length >= most || today.length >= 4 * most) return { status: 429, error: "That was a lot of tries for one day. Please come back tomorrow." };
     if (v.kind === "free" && seen.filter((s) => s.net === v.net && s.done && s.at > now - DAY).length >= 5)
       return { status: 429, plan: true, error: "Your internet connection has used its free songs for today. Come back tomorrow" + (selling ? ", or buy more songs below." : ".") };
     const used = month.reduce((n, s) => n + s.cpu, 0) / 60_000 + running.length * 4;
@@ -40,6 +43,7 @@ export function refuse(v: Visitor, seen: Seen[], selling = false, now = Date.now
       return { status: 503, error: `This month's ${v.kind === "free" && selling ? "free songs" : "songs"} have all been made. There is room again from ${day(oldest + 30 * DAY)}.` };
     }
   }
-  if (running.length >= together) return { status: 503, error: "Many songs are being made right now. Try again in two minutes." };
+  // a finished machine waits a few minutes for corrections. It takes a place, but no computing time
+  if (running.filter((s) => !s.done).length >= together || running.length >= 9) return { status: 503, error: "Many songs are being made right now. Try again in two minutes." };
   return null;
 }

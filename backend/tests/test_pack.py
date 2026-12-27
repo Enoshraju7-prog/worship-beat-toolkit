@@ -99,7 +99,8 @@ def test_a_file_in_parts_that_is_no_song_gets_a_clear_answer(server):
     assert ask(server, "POST", "/audio", "page", b"x" * 10, "0-20/600000")[0] == 409                 # says 20 bytes, brings 10
     assert ask(server, "POST", "/audio", "page", b"x" * 10, "0-10/400000000")[0] == 413              # bigger than 300 MB
     assert send(parts[3]) == 200
-    assert json.loads(ask(server, "GET", "/status", "page")[1])["state"] == "waiting"
+    s = json.loads(ask(server, "GET", "/status", "page")[1])
+    assert s["state"] == "waiting" and s["have"] == {"300000": 100_000}                              # so a phone that slept knows what is missing
     with ThreadPoolExecutor(5) as pool:
         assert list(pool.map(send, [parts[i] for i in (5, 0, 4, 2, 1)])) == [200] * 5
     assert send(parts[1]) == 200
@@ -127,3 +128,53 @@ def test_the_finished_file_can_be_fetched_in_parts(monkeypatch):
     assert ask(port, "GET", "/pack", "pack", part="200000-300000")[0] == 416
     assert ask(port, "GET", "/pack", "page", part="0-10")[0] == 401
     web.shutdown()
+
+
+def test_a_copy_of_the_finished_song_goes_into_the_store(monkeypatch):
+    """the page may be asleep and this server gone, so the pads must also be somewhere else"""
+    import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    from types import SimpleNamespace
+    came, answers = [], [500, 200]
+
+    class Store(BaseHTTPRequestHandler):
+        def do_PUT(self):
+            came.append(self.rfile.read(int(self.headers["Content-Length"])))
+            self.send_response(answers.pop(0) if answers else 200)
+            self.end_headers()
+
+        def log_message(self, *_):
+            pass
+
+    for k, v in {"JOB": "{}", "JOB_TOKEN": "page", "PACK_TOKEN": "pack"}.items():
+        monkeypatch.setenv(k, v)
+    import main
+    web = ThreadingHTTPServer(("127.0.0.1", 0), Store)
+    threading.Thread(target=web.serve_forever, daemon=True).start()
+    monkeypatch.setattr(main, "KEEP", f"http://127.0.0.1:{web.server_address[1]}/songs/one")
+    monkeypatch.setattr(main.time, "sleep", lambda _: None)
+    song = SimpleNamespace(state="done", version=1, trace=None, file=("Song 90", b"PK\n the pads"), status=lambda: {"state": song.state, "result": {"name": "తెలుగు\n90"}})
+    main.keep(song)
+    assert len(came) == 2 and came[0] == came[1]                            # the store did not answer the first time
+    line, pads = came[1].split(b"\n", 1)
+    assert json.loads(line)["result"]["name"] == "తెలుగు\n90" and pads == b"PK\n the pads"
+    song.state = "failed"
+    main.keep(song)
+    assert len(came) == 2                                                   # a correction that failed does not replace the good pads
+    song.version, song.file, song.trace = 0, None, "line 7"
+    main.keep(song)
+    assert json.loads(came[2]) == {"state": "failed", "result": {"name": "తెలుగు\n90"}, "trace": "line 7"}
+    web.shutdown()
+
+
+def test_the_page_is_heard_but_not_the_website(server):
+    c = http.client.HTTPConnection("127.0.0.1", int(server), timeout=10)
+    quiet = lambda: json.loads(ask(server, "GET", "/status", "page")[1])["quiet"]
+    c.request("GET", "/status", headers={"Authorization": "Bearer page", "Origin": "https://site.test"})
+    c.getresponse().read()
+    time.sleep(1.1)
+    assert quiet() >= 1
+    assert quiet() >= 1                                                     # asking from the website is no sign of life
+    c.request("GET", "/status", headers={"Authorization": "Bearer page", "Origin": "https://site.test"})
+    c.getresponse().read()
+    assert quiet() < 1

@@ -1,29 +1,39 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Told, nap, pack, status, upload, type Job, type Result } from "@/lib/talk.ts";
+import { Told, alive, carry, newAsk, send, type Job, type Made, type Now, type Result } from "@/lib/talk.ts";
 import { LONGEST, SHORTEST, readTime, showLength, videoId } from "@/lib/time.ts";
 import { Icon } from "./icons.tsx";
-import { send, useMe } from "./me.tsx";
+import { useMe } from "./me.tsx";
 import { Pack } from "./pack.tsx";
 import { BIGGEST, Song, type Part } from "./song.tsx";
 
 const STEPS = [["start", "Starting your server"], ["send", "Sending your song"], ["listen", "Listening to the part you chose"], ["drums", "Separating the drums"], ["beat", "Finding the beat"], ["pads", "Cutting the pads"], ["file", "Getting your file"]] as const;
-type Step = (typeof STEPS)[number][0];
-export type Made = { result: Result; bytes: Uint8Array; job?: Job };
-type View = { kind: "form" } | { kind: "busy"; step: Step; share: number; link?: boolean } | { kind: "done"; made: Made };
+type View = { kind: "form" } | { kind: "busy"; now: Now; link: boolean } | { kind: "done"; made: Made };
 type Trouble = { text: string; plan?: boolean; field?: "from" | "to" };
 
-/** the machine of a song lives 12 minutes. A little earlier we stop counting on it */
-export const alive = (job?: Job) => !!job && Date.now() - job.at < job.lives - 30_000;
-const note = (job: Job | null) => { try { if (job) localStorage.job = JSON.stringify(job); else localStorage.removeItem("job"); } catch {} };
+/** the song that is being made. It stays on this device, so a reload goes on with it */
+const DAY = 86_400_000;
+const note = (job: Job) => { try { localStorage.job = JSON.stringify(job); } catch {} };
+function noted(): Job | null {
+  try {
+    const job = JSON.parse(localStorage.job ?? "null") as Job | null;
+    return job?.ask && Date.now() - job.at < (job.sent ? DAY : 12 * 60_000) ? job : null;
+  } catch {
+    return null;
+  }
+}
+const forget = (job?: Job) => { try { if (!job || JSON.parse(localStorage.job ?? "null")?.ask === job.ask) localStorage.removeItem("job"); } catch {} };
 
-/** the last song stays on this device, so a closed tab loses nothing */
+/** files on this device: the last pads, and the song until it is sent. A phone may throw the page away at any time */
 const box = () => caches.open("last-song");
 async function store({ result, bytes }: Made) {
   try {
     const c = await box();
     await Promise.all([c.put("/last-song.json", Response.json(result)), c.put("/last-song.rmxl", new Response(bytes as BlobPart))]);
-  } catch {}
+    return true;
+  } catch {
+    return false;
+  }
 }
 async function stored(): Promise<Made | null> {
   try {
@@ -33,76 +43,78 @@ async function stored(): Promise<Made | null> {
     return null;
   }
 }
+async function pocket(file: Blob | null) {
+  try {
+    const c = await box();
+    if (file && file.size < 100 << 20) await c.put("/to-send", new Response(file));
+    else await c.delete("/to-send");
+  } catch {}
+}
+const inPocket = async () => { try { return (await (await (await box()).match("/to-send"))?.blob()) ?? null; } catch { return null; } };
 
 export function Maker() {
   const { me, look, signIn } = useMe();
   const [file, setFile] = useState<File | null>(null), [part, setPart] = useState<Part>({ from: "0:00", to: "" }), [name, setName] = useState(""), [link, setLink] = useState<string | null>(null);
   const home = me?.kind === "home";
   const [view, setView] = useState<View>({ kind: "form" }), [trouble, setTrouble] = useState<Trouble | null>(null), [last, setLast] = useState<Made | null>(null);
-  const run = useRef({ job: null as Job | null, halt: false, cancel: () => {} }), card = useRef<HTMLDivElement>(null);
+  const run = useRef({ stop: (): unknown => null, over: Promise.resolve() }), card = useRef<HTMLDivElement>(null);
 
-  const fail = useCallback((e: unknown) => {
-    note(null);
-    setView({ kind: "form" });
-    if (run.current.halt) return;
-    if (!(e instanceof Told)) console.error(e);
-    setTrouble({ text: e instanceof Told && e.message ? e.message : "Something went wrong. Please try again.", plan: (e as { plan?: boolean }).plan });
-  }, []);
-
-  /** wait for the machine, then get the file. Works for a new song and after a reload */
-  const follow = useCallback(async (job: Job) => {
-    for (;;) {
-      const s = await status(job, 25_000, () => run.current.halt);
-      if (s.state === "failed") throw new Told(s.error ?? "");
-      if (s.state === "done" && s.result) {
-        setView({ kind: "busy", step: "file", share: 0 });
-        const r = await send<{ pack: string }>("/api/open", { id: job.id, key: job.key });
-        if (!r.ok) throw Object.assign(new Told(r.data.error), { plan: r.data.plan });
-        const made = { result: s.result, job, bytes: await pack(job, r.data.pack, s.result.size, (share) => setView({ kind: "busy", step: "file", share })) };
-        await store(made);
+  /** a new song, a reload, a phone that slept: it always goes this way */
+  const go = useCallback((job: Job, file: Blob | null) => {
+    const halt = new AbortController(), { signal } = halt, link = !!job.order.link;
+    const show = (now: Now) => signal.aborted || setView({ kind: "busy", now, link });
+    const work = async () => {
+      try {
+        const made = await carry(job, { file, signal, say: show, note: (j) => (note(j), j.sent && void pocket(null)) });
+        if (signal.aborted) throw new Told("");
+        note({ ...job, here: await store(made) });
         setView({ kind: "done", made });
         void look();
-        return;
+      } catch (e) {
+        const { plan, signin } = e as { plan?: boolean; signin?: boolean };
+        if (!signal.aborted) {
+          if (!(e instanceof Told)) console.error(e);
+          setView({ kind: "form" });
+          setTrouble({ text: e instanceof Told && e.message ? e.message : "Something went wrong. Please try again.", plan });
+        }
+        if (signin) return void look(); // after signing in, a finished song is still there
+        forget(job);
+        void pocket(null);
+        if (job.id) await send("/api/stop", { id: job.id, key: job.key });
       }
-      const step = s.step === "fetch" || !s.step ? (job.link ? "send" : "listen") : s.step; // a link is fetched by the engine itself
-      setView({ kind: "busy", step: step as Step, share: s.step === "fetch" && !job.link ? 0 : s.share, link: job.link });
-      await nap(700);
-    }
+    };
+    note(job);
+    setTrouble(null);
+    run.current = { stop: () => halt.abort(), over: work() };
   }, [look]);
 
   useEffect(() => {
     void (async () => {
-      let job: Job | null = null;
-      try { job = JSON.parse(localStorage.job ?? "null"); } catch {}
-      if (job && alive(job)) {
-        try {
-          const s = await status(job, 4000);
-          if (s.state !== "waiting") {
-            run.current.job = job;
-            return await follow(job);
-          }
-          void send("/api/stop", { id: job.id, key: job.key });
-        } catch (e) {
-          if (e instanceof Told && e.message) return fail(e);
-        }
-      }
-      note(null);
-      setLast(await stored());
+      const job = noted(), made = await stored();
+      if (job && !(job.here && made)) return go(job, job.sent ? null : await inPocket());
+      if (made && alive(job!)) return setView({ kind: "done", made: { ...made, job: job! } });
+      forget();
+      setLast(made);
     })();
-  }, [follow, fail]);
+  }, [go]);
 
+  const sending = view.kind === "busy" && !view.now.sent && !view.link;
   useEffect(() => {
-    if (view.kind !== "busy") return;
-    const stay = (e: BeforeUnloadEvent) => view.step === "send" && !view.link && e.preventDefault();
+    if (!sending) return;
+    const stay = (e: BeforeUnloadEvent) => e.preventDefault();
     window.addEventListener("beforeunload", stay);
     return () => window.removeEventListener("beforeunload", stay);
-  }, [view]);
+  }, [sending]);
   useEffect(() => setLink(home ? "" : null), [home]);
   const busy = view.kind === "busy";
   useEffect(() => {
     if (!busy) return;
-    const lock = navigator.wakeLock?.request("screen").catch(() => null); // a sleeping phone would stop the upload
-    return () => void lock?.then((l) => l?.release());
+    if (card.current!.getBoundingClientRect().top < 0) card.current!.scrollIntoView(); // the first line says what to do now
+    let lock: Promise<WakeLockSentinel | null | undefined>; // a phone that goes dark would stop the sending
+    const hold = () => void (document.visibilityState === "visible" && (lock = Promise.resolve(navigator.wakeLock?.request("screen")).catch(() => null)));
+    hold();
+    document.addEventListener("visibilitychange", hold);
+    return () => (document.removeEventListener("visibilitychange", hold), void lock?.then((l) => l?.release()));
   }, [busy]);
 
   const make = async () => {
@@ -116,45 +128,24 @@ export function Maker() {
     if (end - start > LONGEST) return say(`That is ${showLength(end - start)}. Choose at most ${LONGEST / 60} minutes.`, "to");
     if (me?.kind === "nobody" && !(await signIn())) return;
     window.dispatchEvent(new Event("quiet"));
-    const mine = (run.current = { job: null, halt: false, cancel: () => {} });
-    setView({ kind: "busy", step: "start", share: 0 });
-    card.current?.scrollIntoView({ block: "nearest" });
-    try {
-      const r = await send<Job>("/api/start", { start, end, name: name.trim() || file?.name.replace(/\.\w{1,5}$/, "") || "", ...(link !== null && { link }) });
-      if (!r.ok) {
-        if (r.data.signin) void look();
-        throw Object.assign(new Told(r.data.error), { plan: r.data.plan });
-      }
-      const job: Job = { ...r.data, at: Date.now(), link: link !== null };
-      run.current.job = job;
-      if (mine.halt) return void send("/api/stop", { id: job.id, key: job.key });
-      note(job);
-      await status(job, 40_000, () => mine.halt);
-      if (file && link === null) {
-        setView({ kind: "busy", step: "send", share: 0 });
-        await upload(job, file, (share) => setView({ kind: "busy", step: "send", share }), (c) => (mine.cancel = c));
-      }
-      await follow(job);
-    } catch (e) {
-      if (mine.job && !mine.halt) void send("/api/stop", { id: (mine.job as Job).id, key: (mine.job as Job).key });
-      fail(e);
-    }
+    setView({ kind: "busy", now: { step: "start", share: 0, sent: false, lost: false }, link: link !== null });
+    const { over } = run.current; // the song before is put away first
+    let off = false;
+    run.current = { stop: () => (off = true), over };
+    await over;
+    if (off) return;
+    const order = { start, end, name: name.trim() || file?.name.replace(/\.\w{1,5}$/, "") || "", ...(link !== null && { link }) };
+    if (link === null) void pocket(file);
+    go({ ask: newAsk(), order, at: Date.now(), lives: 0 }, link === null ? file : null);
   };
 
-  const cancel = () => {
-    const { job, cancel } = run.current;
-    run.current.halt = true;
-    cancel();
-    if (job) void send("/api/stop", { id: job.id, key: job.key });
-    note(null);
-    setView({ kind: "form" });
-  };
+  const cancel = () => (run.current.stop(), setView({ kind: "form" }));
 
   const again = () => {
     const job = view.kind === "done" ? view.made.job : undefined;
     if (alive(job)) void send("/api/stop", { id: job!.id, key: job!.key });
     if (view.kind === "done") setLast({ ...view.made, job: undefined });
-    note(null);
+    forget();
     setFile(null), setLink(home ? "" : null), setPart({ from: "0:00", to: "" }), setName(""), setTrouble(null);
     setView({ kind: "form" });
   };
@@ -162,22 +153,25 @@ export function Maker() {
   if (view.kind === "done") return <Pack key={view.made.result.name} made={view.made} change={(made) => (void store(made), setView({ kind: "done", made }))} again={again} />;
 
   if (view.kind === "busy") {
-    const at = STEPS.findIndex(([s]) => s === view.step), moves = view.share > 0 && view.share < 1; // sent, but not there yet: the bar wanders
-    const said = (s: Step, text: string) => (s === "send" && view.link ? "Getting the song from YouTube" : s === "start" && home ? "Starting" : text);
+    const { step, share, sent, lost } = view.now, at = STEPS.findIndex(([s]) => s === step), moves = share > 0 && share < 1; // sent, but not there yet: the bar wanders
+    const said = (s: string, text: string) => (s === "send" && view.link ? "Getting the song from YouTube" : s === "start" && home ? "Starting" : text);
     return (
       <div className="card work" ref={card}>
         <h2>Making your pads</h2>
-        <p className="small">This takes about two minutes. Keep this page open.</p>
+        {sent || view.link
+          ? <p className="small">{view.link ? "" : "Your song is sent. "}You can use other apps now. Come back in about two minutes: your pads will wait here.</p>
+          : <p className="stay">Stay on this page until your song is sent.</p>}
         <ol className="steps">
           {STEPS.map(([s, text], i) => (
             <li key={s} className={i < at ? "did" : i === at ? "now" : ""} aria-current={i === at ? "step" : undefined}>
               <span className="dot">{i < at && <Icon name="check" size={13} />}</span>
               <span>{said(s, text)}</span>
-              {i === at && moves && <b>{Math.round(view.share * 100)}%</b>}
-              {i === at && <i className={moves ? "" : "wander"}><u style={moves ? { width: `${view.share * 100}%` } : undefined} /></i>}
+              {i === at && moves && <b>{Math.round(share * 100)}%</b>}
+              {i === at && <i className={moves ? "" : "wander"}><u style={moves ? { width: `${share * 100}%` } : undefined} /></i>}
             </li>
           ))}
         </ol>
+        {lost && <p className="bad" role="status">There is no connection at the moment. Nothing is lost: it goes on by itself.</p>}
         <button className="btn ghost" onClick={cancel}>Cancel</button>
         <p className="off" role="status">{STEPS[at] && said(STEPS[at][0], STEPS[at][1])}</p>
       </div>

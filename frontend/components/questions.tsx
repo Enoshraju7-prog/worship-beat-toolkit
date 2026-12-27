@@ -7,9 +7,11 @@ const CLEAN: [string, string] = ["How clean are the drums?", "They are taken out
 const RIGHTS: [string, string] = ["May I use any song?", "Use only recordings that you have permission to use."];
 
 const WEBSITE = [
-  OPEN, BEST, CLEAN,
+  OPEN,
+  ["Can I use other apps while I wait?", "Yes, as soon as the page says that your song is sent. Come back after about two minutes, and your pads are there. Was the page closed? Open it again on the same phone within a day: it goes on where it was."],
+  BEST, CLEAN,
   ["Why can’t I paste a YouTube link?", "YouTube does not allow other websites to download its videos or take the sound out of them, and it blocks our server. So choose a file of the song. Is the video on your own channel? Then you can download it in YouTube Studio: open Content, go to the video, open its menu and choose Download."],
-  ["What happens to my song?", "It goes to a server that works only for you. That server is deleted after 12 minutes at the latest, with your song on it. We keep no music, only a code that counts your songs. If you buy songs, we keep your invoice too."],
+  ["What happens to my song?", "It goes to a server that works only for you. That server is deleted after 12 minutes at the latest, with your song on it. The finished pads wait for you a little longer and are deleted after two days at the latest. We also keep a code that counts your songs and, if you buy songs, your invoice."],
   RIGHTS,
 ];
 const HOME = [

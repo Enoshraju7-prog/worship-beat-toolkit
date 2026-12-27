@@ -5,6 +5,9 @@ import * as home from "./machine.home.ts";
 
 export type Order = { start: number; end: number; name: string; link?: string };
 export type Started = { id: string; url: string; key: string; lives: number };
+/** a machine of the last weeks. done = its song was counted */
 export type Seen = { id: string; at: number; running: boolean; done: boolean; cpu: number; who: string; net: string };
+/** how far a song is. who = the visitor who started it, file = a link to the copy in the store when the machine is gone */
+export type Ready = { state: "working" | "done" | "failed" | "gone"; error?: string | null; who: string; counted: boolean; count: () => Promise<void>; file?: () => Promise<string> };
 
-export const { begin, end, ready, seen } = HOME ? home : cloud;
+export const { begin, again, end, idle, ready, seen } = HOME ? home : cloud;
