@@ -10,7 +10,7 @@ const d = Manrope({ subsets: ["latin"], weight: ["400", "500", "600", "700"], va
 const e = Geist_Mono({ subsets: ["latin"], weight: ["500", "600"], variable: "--font-e", preload: false });
 
 const site = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000";
-const text = "Choose a song and the part you want. Get one Remixlive file with the beats and the fillers on separate pads.";
+const text = "Choose a song and the part you want. Get one Remixlive file with the beats and the fillers on separate pads, or the music without the voice.";
 export const metadata: Metadata = {
   metadataBase: new URL(site), title: "Worship Beats: turn a song into Remixlive pads", description: text,
   openGraph: { title: "Worship Beats", description: text, type: "website", url: "/" }, twitter: { card: "summary_large_image" },

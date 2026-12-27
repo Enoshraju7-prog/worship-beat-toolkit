@@ -1,17 +1,31 @@
-// The page brings a song to its end: it starts a server, sends the sound, asks how far it is and fetches the pads.
+// The page brings a song to its end: it starts a server, sends the sound, asks how far it is and fetches the files.
 // A phone puts this page to sleep as soon as another app is open, and cuts every connection. So a broken connection never
 // ends a song. Only a clear answer does. The song itself goes on without the page.
 import type { Kind } from "./play.ts";
 
-export type Order = { start: number; end: number; name: string; link?: string };
+export type Want = "pads" | "track" | "both";
+export type Order = { start: number; end: number; name: string; want?: Want; link?: string };
 /** stays on this device, so the page can go on after it slept or was loaded again */
 export type Job = { ask: string; order: Order; at: number; lives: number; id?: string; url?: string; key?: string; sent?: boolean; here?: boolean };
 export type PadInfo = { number: number; kind: Kind; bars: number; beats: number; seconds: number; from: number; level: number; word: "full" | "medium" | "soft"; rest: boolean };
-export type Result = {
-  name: string; bpm: number; pulses: number; pulse_bpm: number; bar: number; columns: number[][]; order: { at: number; until: number; beat: number; fill: number | null }[];
-  pads: PadInfo[]; steady: number; start: number; end: number; speed: number; move: number; size: number;
+type Song = {
+  name: string; start: number; end: number;
+  /** of the .rmxl file. 0 = this song has no pads */
+  size: number;
+  /** the music without the voice, an MP3 */
+  track?: { name: string; size: number; seconds: number } | null;
+  /** only one of two things worked out. This says why */
+  sorry?: string | null;
 };
+type Drums = {
+  bpm: number; pulses: number; pulse_bpm: number; bar: number; columns: number[][]; order: { at: number; until: number; beat: number; fill: number | null }[];
+  pads: PadInfo[]; steady: number; speed: number; move: number;
+};
+export type WithPads = Song & Drums;
+export type Result = Song & Partial<Drums>;
+export const hasPads = (r: Result): r is WithPads => !!r.pads;
 export type Status = { state: "waiting" | "working" | "done" | "failed"; step: string; share: number; error: string | null; version: number; result: Result | null; have?: Record<string, number> };
+/** bytes = the files, one after the other: first the .rmxl, then the .mp3 */
 export type Made = { result: Result; bytes: Uint8Array; job?: Job };
 export type Now = { step: string; share: number; sent: boolean; lost: boolean };
 
@@ -112,7 +126,7 @@ function upload(job: Job, file: Blob, have: Record<string, number>, pause: numbe
   }));
 }
 
-/** the finished file, from the server that made it */
+/** the finished files, from the server that made them */
 async function fromServer(job: Job, key: string, size: number, pause: number, share: (v: number) => void) {
   const all = new Uint8Array(size);
   const good = await inParts(size, pause, () => false, share, async (from, to, moved) => {
@@ -133,7 +147,13 @@ async function fromServer(job: Job, key: string, size: number, pause: number, sh
   return good ? all : null;
 }
 
-/** the copy in the store: one line about the song, then the file */
+function joined(a: Uint8Array, b: Uint8Array) {
+  const all = new Uint8Array(a.length + b.length);
+  all.set(a), all.set(b, a.length);
+  return all;
+}
+
+/** the copy in the store: one line about the song, then the files */
 async function fromStore(link: string) {
   try {
     const all = new Uint8Array(await (await fetch(link, { signal: AbortSignal.timeout(120_000) })).arrayBuffer()), cut = all.indexOf(10);
@@ -155,11 +175,14 @@ type Way = {
   file?: Blob | null; say?: (now: Now) => void; note?: (job: Job) => void; signal?: AbortSignal;
   /** after a correction: wait for a newer version than this one */
   after?: number; pause?: number;
+  /** a correction changes only the pads. So the MP3 that is here already does not travel again */
+  track?: Uint8Array;
 };
 
-export async function carry(job: Job, { file, say, note, signal, after = 0, pause = 700 }: Way = {}): Promise<Made> {
+export async function carry(job: Job, { file, say, note, signal, after = 0, pause = 700, track }: Way = {}): Promise<Made> {
   const byLink = !!job.order.link; // then the server gets the song itself. Only at home
-  let now: Now = { step: job.sent ? "listen" : job.id ? "send" : "start", share: 0, sent: !!job.sent, lost: false };
+  const first = job.order.want === "track" ? "voice" : "listen";
+  let now: Now = { step: job.sent ? first : job.id ? "send" : "start", share: 0, sent: !!job.sent, lost: false };
   const tell = (news: Partial<Now>) => say?.((now = { ...now, lost: false, sent: !!job.sent, ...news }));
   tell({});
 
@@ -170,8 +193,10 @@ export async function carry(job: Job, { file, say, note, signal, after = 0, paus
       if (copy && !(copy.song.result && copy.song.version > after)) throw new Told("The server for this song has stopped. Make the song again to change it.");
       return copy && { result: copy.song.result!, bytes: copy.bytes, job };
     }
-    const bytes = at.pack && s?.result ? await fromServer(job, at.pack, s.result.size, pause, (share) => tell({ step: "file", share })) : null;
-    return bytes && { result: s!.result!, bytes, job };
+    if (!at.pack || !s?.result) return null;
+    const { size } = s.result, more = s.result.track?.size ?? 0, here = more > 0 && track?.length === more;
+    const bytes = await fromServer(job, at.pack, size + (here ? 0 : more), pause, (share) => tell({ step: "file", share }));
+    return bytes && { result: s.result, bytes: here ? joined(bytes, track) : bytes, job };
   };
 
   // lost = questions without an answer, up = the server has answered us, seen = when it last did
@@ -203,7 +228,7 @@ export async function carry(job: Job, { file, say, note, signal, after = 0, paus
       if (s.state === "done" && s.version > after) {
         const at = await open(job), made = at && typeof at === "object" && (await take(at, s));
         if (made) return made;
-      } else if (s.step === "fetch" || !s.step) tell(byLink ? { step: "send", share: s.share } : { step: "listen", share: 0 });
+      } else if (s.step === "fetch" || !s.step) tell(byLink ? { step: "send", share: s.share } : { step: first, share: 0 });
       else tell({ step: s.step, share: s.share });
       continue;
     }
@@ -217,7 +242,7 @@ export async function carry(job: Job, { file, say, note, signal, after = 0, paus
     if (at === "working" && !up && ++shut > 5) throw new Told("This internet connection does not let you reach our song server. Please try another one, for example mobile data instead of Wi-Fi.");
     if (at === "gone") {
       if (seen > job.at + job.lives - 60_000) throw new Told("Your song needed more than 12 minutes, so its server has stopped. A smaller file, for example an MP3, is sent faster.");
-      if ((!file && !byLink) || ++servers > 3) throw new Told("The server for this song has stopped before the pads were ready. Please make the song again.");
+      if ((!file && !byLink) || ++servers > 3) throw new Told("The server for this song has stopped before it was finished. Please make the song again.");
       Object.assign(job, { ask: newAsk(), id: undefined, sent: false }); // we were away for too long. The song itself is still here, so start again
       note?.(job);
       (lost = 0), (up = false), (stuck = arrived = 0);

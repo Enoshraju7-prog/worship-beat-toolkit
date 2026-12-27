@@ -8,11 +8,16 @@ import { fileURLToPath } from "node:url";
 process.env.APP_SECRET = "only-for-the-tests-0123456789-0123456789";
 
 /** a rented machine. done = its song is finished, counted = and was given to the visitor, state = what it says before that */
-export type Machine = { alive?: boolean; done: boolean; counted: boolean; who: string; net: string; cpu: number; at: number; state?: string; error?: string; quiet?: number; version?: number; dead?: boolean; have?: Record<string, number>; size?: number; env?: Record<string, string> };
+export type Machine = { alive?: boolean; done: boolean; counted: boolean; who: string; net: string; cpu: number; at: number; state?: string; error?: string; quiet?: number; version?: number; dead?: boolean; have?: Record<string, number>; size?: number; env?: Record<string, string>; gave?: number };
 type World = { jar: Map<string, string>; ip: string; files: Map<string, { text: string; etag: string }>; machines: Map<string, Machine>; web: string; put?: () => Promise<void> };
 export const world: World = ((globalThis as unknown as { world: World }).world = { jar: new Map(), ip: "49.37.1.1", files: new Map(), machines: new Map(), web: "" });
-export const PADS = "the finished pads";
+export const PADS = "the finished pads", TRACK = "the music without the voice";
 export const result = { name: "Song 90", bpm: 90, size: PADS.length };
+/** what a machine makes depends on what was ordered */
+const wanted = (m: Machine) => {
+  const { want } = JSON.parse(m.env?.JOB ?? "{}"), pads = want === "track" ? "" : PADS, track = want === "track" || want === "both" ? TRACK : "";
+  return { files: pads + track, result: { ...result, size: pads.length, track: track ? { name: "Song - no voice", size: track.length, seconds: 200 } : null } };
+};
 /** what the machine leaves in the store when its song is over */
 export const keep = (id: string, song: object = { state: "done", version: 1, error: null, result }) => world.files.set(`songs/${id}`, { text: `${JSON.stringify(song)}\n${PADS}`, etag: "kept" });
 
@@ -79,7 +84,11 @@ world.web = await pretend((q, r) => {
   if (id === "store") return say(world.files.has(path.join("/")) ? 200 : 404, world.files.get(path.join("/"))?.text);
   if (!m?.alive) return say(410);
   if (m.dead) return say(502);
-  if (what === "pack") return say(200, PADS);
+  if (what === "pack") {
+    const [from, to] = String(q.headers["x-part"]).split("-").map(Number);
+    m.gave = (m.gave ?? 0) + to - from;
+    return say(200, wanted(m).files.slice(from, to));
+  }
   if (what === "audio") {
     const [from, to, size] = String(q.headers["x-part"]).split(/[-/]/).map(Number);
     (m.have ??= {})[from] = to - from;
@@ -87,7 +96,7 @@ world.web = await pretend((q, r) => {
     return void q.resume().on("end", () => say(200, {}));
   }
   const state = m.done ? "done" : (m.state ?? "waiting");
-  say(200, { state, step: "drums", share: 0.5, error: m.error ?? null, version: m.done ? (m.version ?? 1) : 0, result: m.done ? result : null, quiet: m.quiet ?? 0, ...(state === "waiting" && { have: m.have ?? {} }) });
+  say(200, { state, step: "drums", share: 0.5, error: m.error ?? null, version: m.done ? (m.version ?? 1) : 0, result: m.done ? wanted(m).result : null, quiet: m.quiet ?? 0, ...(state === "waiting" && { have: m.have ?? {} }) });
 });
 
 export async function google(clientId: string) {

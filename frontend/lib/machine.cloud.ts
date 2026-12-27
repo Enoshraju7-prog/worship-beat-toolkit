@@ -1,5 +1,5 @@
 // On the website every song gets its own throw-away machine. It is made from a saved image, runs backend/app/main.py,
-// talks to the visitor's page directly and disappears after a few minutes. Only the finished pads are copied into the store.
+// talks to the visitor's page directly and disappears after a few minutes. Only the finished files are copied into the store.
 import { Sandbox } from "@vercel/sandbox";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
@@ -44,7 +44,7 @@ export async function begin(id: string, order: Order, who: string, net: string):
     await box.runCommand({
       cmd: "sh", args: ["-c", `cd /beats/app && exec /beats/v/bin/python main.py ${PORT} > /tmp/log 2>&1`], detached: true,
       env: {
-        PATH: "/beats/v/bin:/usr/local/bin:/usr/bin:/bin", TORCH_HOME: "/beats/models", DRUM_MODEL: "/beats/models/drums.th",
+        PATH: "/beats/v/bin:/usr/local/bin:/usr/bin:/bin", TORCH_HOME: "/beats/models", PART_MODELS: "/beats/models",
         DNNL_DEFAULT_FPMATH_MODE: "BF16", JOB_TOKEN: statusKey(id), PACK_TOKEN: packKey(id), JOB: JSON.stringify(order), KEEP: keep,
       },
     });

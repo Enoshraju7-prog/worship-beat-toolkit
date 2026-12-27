@@ -15,7 +15,7 @@ export default function Page() {
         <div className="hero">
           <div className="say">
             <h1>Turn a song into <em>live drum pads</em></h1>
-            <p className="lede">Choose a song and the part you want. You get one Remixlive file with the real drums of that song: beats that keep looping, and fillers that play once.</p>
+            <p className="lede">Choose a song and the part you want. You get one Remixlive file with the real drums of that song: beats that keep looping, and fillers that play once. Or take the voice out, and sing with the music.</p>
           </div>
           <Maker />
           <Demo />
@@ -27,7 +27,7 @@ export default function Page() {
           <Mark />
           <div>
             <h2 id="about-title">About</h2>
-            <p>Worship Beats turns the drums of a song into pads, so worship teams can play them live. Created by <b>Enosh RD</b>.</p>
+            <p>Worship Beats turns the drums of a song into pads, so worship teams can play them live. It can also take the voice out of a song, so you can sing with the music. Created by <b>Enosh RD</b>.</p>
           </div>
         </section>
       </main>

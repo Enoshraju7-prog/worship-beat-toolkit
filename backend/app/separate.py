@@ -1,42 +1,46 @@
-"""Only the drums of a recording, with the official drum model of Demucs (htdemucs_ft, MIT licence)."""
+"""One part of a recording: only the drums, or only the voice. With the official models of Demucs (htdemucs_ft, MIT licence)."""
 import hashlib
 import os
 
 import numpy as np
 
-URL = "https://dl.fbaipublicfiles.com/demucs/hybrid_transformer/f7e0c4bc-ba3fe64a.th"
-PIECE = 343980                   # 7.8 seconds, the length this model was trained on
-SHA = "ba3fe64ae8ef66ac9a4857222ce48efbdc5eb3ad375cb79dd13debee5aaa4066"
-_model = None
+HOST = "https://dl.fbaipublicfiles.com/demucs/hybrid_transformer/"
+PIECE = 343980                   # 7.8 seconds, the length these models were trained on
+MODELS = {                       # every part has its own specialist
+    "drums": ("f7e0c4bc-ba3fe64a.th", "ba3fe64ae8ef66ac9a4857222ce48efbdc5eb3ad375cb79dd13debee5aaa4066"),
+    "vocals": ("04573f0d-f3cf25b2.th", "f3cf25b222c4eed7cd49dd8b2c9597d50c18bd154090f7b919cfa5f93cf22c49"),
+}
+_ready = {}
 
 
 # --------------------------------------------------------------
-# The model: 84 MB, downloaded once and checked
+# The models: 84 MB each, downloaded once and checked
 # --------------------------------------------------------------
-def model(device="cpu"):
-    global _model
-    if _model is None:
+def model(part, device="cpu"):
+    if part not in _ready:
         import torch
         from demucs.states import load_model
-        path = os.environ.get("DRUM_MODEL") or os.path.expanduser("~/.cache/torch/hub/checkpoints/f7e0c4bc-ba3fe64a.th")
+        name, sha = MODELS[part]
+        path = os.path.join(os.environ.get("PART_MODELS") or os.path.expanduser("~/.cache/torch/hub/checkpoints"), name)
         if not os.path.exists(path):
             os.makedirs(os.path.dirname(path), exist_ok=True)
-            torch.hub.download_url_to_file(URL, path, hash_prefix=SHA)
+            torch.hub.download_url_to_file(HOST + name, path, hash_prefix=sha)
         with open(path, "rb") as f:
-            if hashlib.sha256(f.read()).hexdigest() != SHA:
-                raise RuntimeError("the drum model file is damaged")
-        _model = load_model(torch.load(path, map_location="cpu", weights_only=False)).eval().to(device)
-    return _model
+            if hashlib.sha256(f.read()).hexdigest() != sha:
+                raise RuntimeError(f"the model for the {part} is damaged")
+        _ready[part] = load_model(torch.load(path, map_location="cpu", weights_only=False)).eval().to(device)
+    return _ready[part]
 
 
 # --------------------------------------------------------------
-# Take the drums out, piece by piece
+# Take one part out, piece by piece
 # --------------------------------------------------------------
-def drums(x, overlap=0.1, say=lambda share: None, device="cpu"):
-    """x: float stereo at 44.1 kHz, returns the drums at the same level"""
+def only(part, x, overlap=0.1, say=lambda share: None, device="cpu"):
+    """x: float stereo at 44.1 kHz, returns only this part of it, at the same level.
+    More overlap, or listening twice, needs up to three times as long. For the voice we measured it: only 0.3 dB better"""
     import torch
-    net = model(device)
-    k = net.sources.index("drums")
+    net = model(part, device)
+    k = net.sources.index(part)
     mono = x.mean(1)
     mean, std = float(mono.mean()), float(mono.std()) or 1.0
     v = torch.from_numpy(((x - mean) / std).T.copy()).float()

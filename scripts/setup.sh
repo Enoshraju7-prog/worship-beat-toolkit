@@ -57,15 +57,15 @@ npm run --silent build
 cd ..
 
 # -----------------------------------------------------------------------------
-# Step 4: the two networks that listen. They go to ~/.cache/torch, the usual place for such files
+# Step 4: the three networks that listen. They go to ~/.cache/torch, the usual place for such files
 # -----------------------------------------------------------------------------
-step "4 of 5: the two listening programs (about 160 MB)"
+step "4 of 5: the three listening programs (about 240 MB)"
 (cd backend/app && ../.venv/bin/python -c "
 import separate
 from beat_this.inference import Audio2Frames
 Audio2Frames(checkpoint_path='final0', device='cpu', float16=False)
-separate.model()
-print('Both are here.')")
+separate.model('drums'), separate.model('vocals')
+print('All three are here.')")
 
 # -----------------------------------------------------------------------------
 # Step 5: does everything start?

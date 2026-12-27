@@ -1,5 +1,5 @@
 // A phone puts the page to sleep when you open another app, and cuts its connections. That must never cost anybody a song.
-import { PADS, ask, keep, result, world, type Machine } from "./setup.ts";
+import { PADS, TRACK, ask, keep, result, world, type Machine } from "./setup.ts";
 import assert from "node:assert/strict";
 import { beforeEach, describe, test } from "node:test";
 
@@ -50,6 +50,52 @@ beforeEach(() => {
   world.jar.clear(), world.files.clear(), world.machines.clear();
   world.ip = "49.37.1.1";
   calls = [], line = () => "ok";
+});
+
+describe("what was ordered is what comes", () => {
+  const order = (want?: string) => ({ ...job(), order: { ...job().order, want } }) as ReturnType<typeof job>;
+  const steps = async (want?: string) => {
+    const seen: string[] = [], finish = finishAfter(1);
+    line = (c) => (finish(c), "ok");
+    const made = await carry(order(want), { file: SONG, pause: 1, say: (n) => seen.push(n.step) });
+    return { made, seen, asked: JSON.parse(only()[1].env!.JOB).want };
+  };
+
+  test("the pads, if nothing else was said", async () => {
+    const { made, asked } = await steps();
+    assert.equal(asked, "pads");
+    assert.equal(text(made.bytes), PADS);
+    assert.equal(made.result.track, null);
+  });
+
+  test("the music without the voice alone: nobody listens for a beat then", async () => {
+    const { made, seen, asked } = await steps("track");
+    assert.equal(asked, "track");
+    assert.equal(text(made.bytes), TRACK);
+    assert.equal(made.result.size, 0);
+    assert.ok(!seen.includes("listen"));
+    assert.equal(songs(), 1);
+  });
+
+  test("both: first the pads, then the music, and it is one song", async () => {
+    const { made } = await steps("both"), { size, track } = made.result;
+    assert.equal(text(made.bytes.subarray(0, size)), PADS);
+    assert.equal(text(made.bytes.subarray(size)), TRACK);
+    assert.equal(track!.size, TRACK.length);
+    assert.equal(songs(), 1);
+  });
+
+  test("something that we do not make: the pads", async () => assert.equal((await steps("a pizza")).asked, "pads"));
+
+  test("a correction brings new pads. The music that is here already does not travel again", async () => {
+    const { made } = await steps("both"), m = only()[1], music = made.bytes.subarray(made.result.size);
+    (m.version = 2), (m.gave = 0);
+    const fixed = await carry(made.job!, { after: 1, pause: 1, track: music });
+    assert.equal(text(fixed.bytes), PADS + TRACK);
+    assert.equal(m.gave, PADS.length);
+    m.version = 3;
+    assert.equal(text((await carry(made.job!, { after: 2, pause: 1 })).bytes), PADS + TRACK); // without it, everything comes
+  });
 });
 
 describe("a song reaches the phone", () => {
