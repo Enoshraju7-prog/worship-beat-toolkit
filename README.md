@@ -202,7 +202,7 @@ worship-beat-toolkit/
 │   ├── tests/
 │   └── requirements.txt
 ├── frontend/               the page, in Next.js
-│   ├── app/                the page itself, its styles, and app/api: five small server routes
+│   ├── app/                the page, the shop, the invoices, and app/api: seven server routes
 │   ├── components/         the parts of the page: song, pads, plan, questions
 │   ├── lib/                the logic: who may make a song, servers, payment, sound
 │   ├── scripts/            prepares the server image for the website
@@ -235,7 +235,7 @@ What is tested and what is not: [testing](docs/07-testing.md).
 | [03 · How it works](docs/03-how-it-works.md) | you want to know how a program finds beat 1 |
 | [04 · Process flow](docs/04-process-flow.md) | you make a pack by hand or with an AI assistant; also what each real song taught us |
 | [05 · Musical rules](docs/05-musical-rules.md) | you want to judge if a pack is good |
-| [06 · The website](docs/06-the-website.md) | you run your own copy: servers, limits, sign-in, payment, settings |
+| [06 · The website](docs/06-the-website.md) | you run your own copy: servers, limits, sign-in, selling songs, invoices, settings |
 | [07 · Testing](docs/07-testing.md) | you change the code, or want to know how far to trust it |
 | [08 · Troubleshooting](docs/08-troubleshooting.md) | something sounds wrong or does not start |
 | [09 · Changing the key](docs/09-changing-the-key.md) | you want to sing the song higher or lower |
@@ -261,7 +261,8 @@ What is tested and what is not: [testing](docs/07-testing.md).
 
 **Is it free?**
 The code is free and open. On your own computer you can make as many songs as you like. On the website one song is free, because every song
-costs computing time there.
+costs computing time there. If you run your own copy of the website, you can [sell more songs](docs/06-the-website.md#selling-songs): the
+customer pays you by UPI and gets a code and an invoice.
 
 **Where does my song go?**
 On the website: to a server that works only for you and is deleted after 12 minutes at the latest. On your own computer: nowhere.
