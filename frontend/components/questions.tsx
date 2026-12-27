@@ -15,7 +15,7 @@ const WEBSITE = [
 const HOME = [
   [OPEN[0], "Send the saved file to your iPhone or iPad, for example with AirDrop. Then open it and choose Remixlive in the share menu. The pads are in the same places as on this page."],
   BEST, CLEAN,
-  ["What happens to my song?", "It stays on this computer. Only a YouTube link needs the internet, and the very first song, which downloads the programs that listen."],
+  ["What happens to my song?", "It stays on this computer. Only a YouTube link needs the internet."],
   RIGHTS,
 ];
 
