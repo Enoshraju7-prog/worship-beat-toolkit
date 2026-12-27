@@ -1,0 +1,17 @@
+# The beat engine. Two lists, because many projects no longer make ready-made versions for Intel Macs:
+# those get the newest versions that still exist for them, with Python 3.12.
+av==19.1.0
+beat-this==1.1.0
+requests==2.34.2
+soxr==1.2.0
+yt-dlp[default,deno]==2026.12.12
+
+demucs==4.1.0 ; sys_platform != "darwin" or platform_machine != "x86_64"
+numpy==2.5.5 ; sys_platform != "darwin" or platform_machine != "x86_64"
+scipy==1.18.1 ; sys_platform != "darwin" or platform_machine != "x86_64"
+
+demucs==4.0.1 ; sys_platform == "darwin" and platform_machine == "x86_64"
+numpy==1.26.4 ; sys_platform == "darwin" and platform_machine == "x86_64"
+scipy==1.17.1 ; sys_platform == "darwin" and platform_machine == "x86_64"
+torch==2.2.2 ; sys_platform == "darwin" and platform_machine == "x86_64"
+torchaudio==2.2.2 ; sys_platform == "darwin" and platform_machine == "x86_64"

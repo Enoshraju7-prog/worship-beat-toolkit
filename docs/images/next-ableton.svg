@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470" width="1200" height="470" role="img" aria-labelledby="t d" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
+<title id="t">Coming in the next version: your beats, ready in Ableton Live</title>
+<desc id="d">From Remixlive on your phone to Ableton Live on the stage. The same beats and fillers will come as an Ableton set, for worship nights and big live meetings.</desc>
+<rect x="12" y="12" width="1180" height="450" rx="30" fill="#141414"/><rect x="4" y="4" width="1180" height="450" rx="30" fill="#f8e6a7" stroke="#141414" stroke-width="5"/>
+<rect x="54" y="52" width="404" height="50" rx="25" fill="#141414"/><text x="256" y="85" text-anchor="middle" font-size="22" font-weight="700" fill="#ffffff" letter-spacing="1.2">COMING IN THE NEXT VERSION</text>
+<text x="52" y="186" font-size="66" font-weight="800" fill="#141414" letter-spacing="-1.5">Your beats, ready</text><text x="52" y="262" font-size="66" font-weight="800" fill="#141414" letter-spacing="-1.5">in Ableton Live</text>
+<text x="54" y="324" font-size="25" fill="#3b3524">From Remixlive on your phone to Ableton Live on the stage.</text>
+<text x="54" y="360" font-size="25" fill="#3b3524">The same beats and fillers will come as an Ableton set,</text>
+<text x="54" y="396" font-size="25" fill="#3b3524">ready for worship nights and big live meetings.</text>
+<rect x="742" y="78" width="426" height="276" rx="18" fill="#fffef9" stroke="#141414" stroke-width="3"/>
+<rect x="760" y="96" width="122" height="72" rx="9" fill="#e0e4ff" stroke="#141414" stroke-width="2.4"/><path d="M773 123l13 9-13 9z" fill="#23349b"/><text x="793" y="138" font-size="17.5" font-weight="700" fill="#23349b">Beat 01</text>
+<rect x="894" y="96" width="122" height="72" rx="9" fill="#f8e6a7" stroke="#141414" stroke-width="2.4"/><path d="M907 123l13 9-13 9z" fill="#6b4a10"/><text x="927" y="138" font-size="17.5" font-weight="700" fill="#6b4a10">Filler 02</text>
+<rect x="1028" y="96" width="122" height="72" rx="9" fill="none" stroke="#c9c2ae" stroke-width="2.4" stroke-dasharray="6 6"/>
+<rect x="760" y="180" width="122" height="72" rx="9" fill="#e0e4ff" stroke="#141414" stroke-width="2.4"/><path d="M773 207l13 9-13 9z" fill="#23349b"/><text x="793" y="222" font-size="17.5" font-weight="700" fill="#23349b">Beat 03</text>
+<rect x="894" y="180" width="122" height="72" rx="9" fill="#f8e6a7" stroke="#141414" stroke-width="2.4"/><path d="M907 207l13 9-13 9z" fill="#6b4a10"/><text x="927" y="222" font-size="17.5" font-weight="700" fill="#6b4a10">Filler 04</text>
+<rect x="1028" y="180" width="122" height="72" rx="9" fill="none" stroke="#c9c2ae" stroke-width="2.4" stroke-dasharray="6 6"/>
+<rect x="760" y="264" width="122" height="72" rx="9" fill="#e0e4ff" stroke="#141414" stroke-width="2.4"/><path d="M773 291l13 9-13 9z" fill="#23349b"/><text x="793" y="306" font-size="17.5" font-weight="700" fill="#23349b">Beat 05</text>
+<rect x="894" y="264" width="122" height="72" rx="9" fill="none" stroke="#c9c2ae" stroke-width="2.4" stroke-dasharray="6 6"/>
+<rect x="1028" y="264" width="122" height="72" rx="9" fill="#e2d9f8" stroke="#141414" stroke-width="2.4"/><path d="M1041 291l13 9-13 9z" fill="#4b2ea0"/><text x="1061" y="306" font-size="17.5" font-weight="700" fill="#4b2ea0">End 06</text>
+<text x="955.0" y="394" text-anchor="middle" font-size="19" fill="#6a624a">Not finished yet. Today it makes Remixlive files.</text></svg>

@@ -1,25 +1,32 @@
-.python/
-.python-download/
-.venv/
+# computers and tools
+.DS_Store
 __pycache__/
 *.py[cod]
 .pytest_cache/
-*.egg-info/
-build/
-dist/
-jobs/
-exports/
-.cache/
+.ruff_cache/
+.venv/
+.tools/
+node_modules/
+.next/
+.vercel/
+next-env.d.ts
+*.tsbuildinfo
+
+# secrets and private links
 .env*
+!.env.example
 cookies*
+my-private-link.txt
+
+# never songs, stems or packs
 *.wav
 *.mp3
 *.m4a
+*.flac
 *.webm
 *.mp4
+*.mov
 *.th
+*.ckpt
 *.rmxl
 *.zip
-.DS_Store
-model-cache/
-.ruff_cache/

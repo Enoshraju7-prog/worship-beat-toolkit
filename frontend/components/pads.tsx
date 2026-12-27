@@ -1,0 +1,46 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import type { Deck, Kind, Light } from "@/lib/play.ts";
+
+export const NAMES: Record<Kind, string> = { beat: "Beat", fill: "Filler", end: "Ending" };
+export const two = (n: number) => String(n).padStart(2, "0");
+
+/** what is playing, sixty times a second. Only a change of pads redraws the page; the progress goes straight to the pad */
+export function useLights(deck: Deck | null, box: React.RefObject<HTMLElement | null>) {
+  const [lights, set] = useState<Light[]>([]);
+  useEffect(() => {
+    if (!deck) return;
+    let frame = 0, last = "";
+    const look = () => {
+      frame = requestAnimationFrame(look);
+      const now = deck.lights(), key = now.map((l) => `${l.on ?? ""}/${l.wait ?? ""}`).join();
+      if (key !== last) (last = key), set(now);
+      now.forEach((l, c) => l.on && box.current?.querySelector<HTMLElement>(`[data-pad="${c}-${l.on}"]`)?.style.setProperty("--p", String(l.share)));
+    };
+    look();
+    return () => cancelAnimationFrame(frame);
+  }, [deck, box]);
+  return lights;
+}
+
+export function Pads({ columns, kinds, words, tap, lights, box, disabled }: {
+  columns: number[][]; kinds: Map<number, Kind>; words?: Map<number, string>; tap: (col: number, n: number) => void; lights: Light[]; box: React.RefObject<HTMLDivElement | null>; disabled?: boolean;
+}) {
+  return (
+    <div className="pads" ref={box}>
+      {columns.map((rows, c) => (
+        <div key={c} className="col" role="group" aria-label={`Column ${c + 1}`}>
+          {rows.map((n, r) => {
+            const kind = kinds.get(n)!, on = lights[c]?.on === n, wait = lights[c]?.wait === n;
+            return (
+              <button key={r} data-pad={`${c}-${n}`} className={`pad ${kind}${on ? " on" : ""}${wait ? " wait" : ""}`} aria-pressed={on} disabled={disabled} onClick={() => tap(c, n)}
+                aria-label={`Pad ${two(n)}, ${NAMES[kind]}${wait ? ", starts next" : ""}`}>
+                <b>{two(n)}</b><span>{NAMES[kind]}</span>{words?.get(n) && <i>{words.get(n)}</i>}
+              </button>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  );
+}

@@ -1,0 +1,31 @@
+import { account, clientId } from "@/lib/google.ts";
+import { HOME } from "@/lib/home.ts";
+import { left } from "@/lib/limits.ts";
+import { offer } from "@/lib/pay.ts";
+import { foreign, read, reply } from "@/lib/reply.ts";
+import { enter, leave, own, visitor } from "@/lib/visitor.ts";
+
+/** what the page shows at the top: who you are, how many songs are left, and what the plan costs if there is one */
+export async function GET(req: Request) {
+  const google = clientId();
+  if (HOME) return reply({ kind: "home", left: 999, google: null, plan: null });
+  if (req.headers.get("sec-fetch-site") !== "same-origin") return reply({ kind: "unknown", left: 1, google, plan: null });
+  try {
+    const [v, plan] = await Promise.all([visitor(), offer().catch(() => null)]);
+    return reply({ kind: v.kind, left: left(v), google, plan, ...(v.kind === "plan" && { songs: v.songs, until: v.until, ending: v.ending }) });
+  } catch (e) {
+    console.error("me", e instanceof Error ? e.message : e);
+    return reply({ kind: "unknown", left: 1, google, plan: null });
+  }
+}
+
+export async function POST(req: Request) {
+  if (foreign(req)) return reply({ error: "Please use the page itself." }, 403);
+  const b = await read(req);
+  if (b.do === "leave") return await leave(), reply({ ok: true });
+  if (typeof b.owner === "string") return (await own(b.owner)) ? reply({ ok: true }) : reply({ error: "This link is not complete." }, 400);
+  const who = await account(String(b.credential ?? ""));
+  if (!who) return reply({ error: "Google did not confirm this sign-in. Please try again." }, 401);
+  await enter(who);
+  return reply({ ok: true });
+}
