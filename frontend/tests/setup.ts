@@ -1,4 +1,4 @@
-// The tests call the real routes. Only the outside world is pretend: cookies, the store, the machines, Google and Razorpay.
+// The tests call the real routes. Only the outside world is pretend: cookies, the store, the rented machines, Google and Razorpay.
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import { createServer, type RequestListener } from "node:http";
 import { registerHooks } from "node:module";
@@ -7,14 +7,22 @@ import { fileURLToPath } from "node:url";
 
 process.env.APP_SECRET = "only-for-the-tests-0123456789-0123456789";
 
-type World = { jar: Map<string, string>; ip: string; files: Map<string, { text: string; etag: string }>; machines: Map<string, { done: boolean; counted: boolean; who: string; net: string; cpu: number; at: number }>; put?: () => Promise<void> };
-export const world: World = ((globalThis as unknown as { world: World }).world = { jar: new Map(), ip: "49.37.1.1", files: new Map(), machines: new Map() });
+/** a rented machine. done = its song is finished, counted = and was given to the visitor, state = what it says before that */
+export type Machine = { alive?: boolean; done: boolean; counted: boolean; who: string; net: string; cpu: number; at: number; state?: string; error?: string; quiet?: number; version?: number; dead?: boolean; have?: Record<string, number>; size?: number; env?: Record<string, string> };
+type World = { jar: Map<string, string>; ip: string; files: Map<string, { text: string; etag: string }>; machines: Map<string, Machine>; web: string; put?: () => Promise<void> };
+export const world: World = ((globalThis as unknown as { world: World }).world = { jar: new Map(), ip: "49.37.1.1", files: new Map(), machines: new Map(), web: "" });
+export const PADS = "the finished pads";
+export const result = { name: "Song 90", bpm: 90, size: PADS.length };
+/** what the machine leaves in the store when its song is over */
+export const keep = (id: string, song: object = { state: "done", version: 1, error: null, result }) => world.files.set(`songs/${id}`, { text: `${JSON.stringify(song)}\n${PADS}`, etag: "kept" });
 
 const PRETEND: Record<string, string> = {
   "next/headers": `const w = globalThis.world;
     export const cookies = async () => ({ get: (k) => (w.jar.has(k) ? { value: w.jar.get(k) } : undefined), set: (k, v) => void w.jar.set(k, v), delete: (k) => void w.jar.delete(k) });
     export const headers = async () => new Headers({ "x-real-ip": w.ip });`,
   "@vercel/blob": `const w = globalThis.world; let n = 0;
+    export const issueSignedToken = async (o) => o;
+    export const presignUrl = async (ticket, o) => ({ presignedUrl: w.web + "/store/" + o.operation + "/" + o.pathname });
     export async function get(path) { const f = w.files.get(path); return f ? { stream: new Response(f.text).body, blob: { etag: f.etag } } : null; }
     export async function put(path, text, o) {
       await w.put?.();
@@ -22,16 +30,33 @@ const PRETEND: Record<string, string> = {
       if (f ? !o.allowOverwrite || o.ifMatch !== f.etag : !!o.ifMatch) throw new Error("someone else was faster");
       w.files.set(path, { text, etag: String(++n) });
     }`,
-  "machine.ts": `const w = globalThis.world; let n = 0; import { statusKey } from ${JSON.stringify(new URL("../lib/keys.ts", import.meta.url).href)};
-    export async function begin(order, who, net) { const id = "beats-" + String(++n).padStart(18, "0"); w.machines.set(id, { done: false, counted: false, who, net, cpu: 60000, at: Date.now() }); return { id, url: "http://machine", key: statusKey(id), lives: 1 }; }
-    export async function end(id) { w.machines.delete(id); }
-    export async function ready(id) { const m = w.machines.get(id); if (!m) throw new Error("stopped"); return { done: m.done, counted: m.counted, count: async () => { m.counted = true; } }; }
-    export const seen = async () => [...w.machines].map(([id, m]) => ({ id, at: m.at, running: !m.done, done: m.counted, cpu: m.cpu, who: m.who, net: m.net }));`,
+  "@vercel/sandbox": `const w = globalThis.world;
+    export class Sandbox {
+      constructor(name, m) { Object.assign(this, { name, m }); }
+      get status() { return this.m.alive ? "running" : "stopped"; }
+      get createdAt() { return new Date(this.m.at); }
+      get tags() { return { who: this.m.who, net: this.m.net, ...(this.m.counted && { done: "1" }) }; }
+      domain() { return w.web + "/" + this.name; }
+      async writeFiles() {}
+      async runCommand(c) { this.m.env = c.env; }
+      async stop() { this.m.alive = false; }
+      async update({ tags }) { this.m.counted = tags.done === "1"; }
+      static async create({ name, tags }) {
+        if (w.machines.has(name)) throw new Error("Status code 400 is not ok: A sandbox with the name '" + name + "' already exists for this project.");
+        const m = { alive: true, done: false, counted: false, who: tags.who, net: tags.net, cpu: 60000, at: Date.now() };
+        w.machines.set(name, m);
+        return new Sandbox(name, m);
+      }
+      static async get({ name }) {
+        if (!w.machines.has(name)) throw Object.assign(new Error("not found"), { response: { status: 404 } });
+        return new Sandbox(name, w.machines.get(name));
+      }
+      static async list() { return [...w.machines].reverse().map(([name, m]) => { const b = new Sandbox(name, m); return { name, createdAt: m.at, status: b.status, tags: b.tags, totalActiveCpuDurationMs: m.cpu }; }); }
+    }`,
 };
 registerHooks({
   resolve(name, where, next) {
     if (name in PRETEND) return { url: `pretend:${name}`, format: "module", shortCircuit: true };
-    if (/(^|\/)machine\.ts$/.test(name)) return { url: "pretend:machine.ts", format: "module", shortCircuit: true };
     return next(name.startsWith("@/") ? new URL(`../${name.slice(2)}`, import.meta.url).href : name, where);
   },
   load(url, how, next) {
@@ -46,6 +71,24 @@ export async function pretend(answer: RequestListener) {
   s.unref();
   return `http://127.0.0.1:${(s.address() as AddressInfo).port}`;
 }
+
+/** the web address of every rented machine, and of the store */
+world.web = await pretend((q, r) => {
+  const [, id, what, ...path] = q.url!.split("/"), m = world.machines.get(id);
+  const say = (code: number, body: string | object = "") => void r.writeHead(code).end(typeof body === "string" ? body : JSON.stringify(body));
+  if (id === "store") return say(world.files.has(path.join("/")) ? 200 : 404, world.files.get(path.join("/"))?.text);
+  if (!m?.alive) return say(410);
+  if (m.dead) return say(502);
+  if (what === "pack") return say(200, PADS);
+  if (what === "audio") {
+    const [from, to, size] = String(q.headers["x-part"]).split(/[-/]/).map(Number);
+    (m.have ??= {})[from] = to - from;
+    if (Object.values(m.have).reduce((a, b) => a + b, 0) === size) (m.state = "working"), (m.size = size);
+    return void q.resume().on("end", () => say(200, {}));
+  }
+  const state = m.done ? "done" : (m.state ?? "waiting");
+  say(200, { state, step: "drums", share: 0.5, error: m.error ?? null, version: m.done ? (m.version ?? 1) : 0, result: m.done ? result : null, quiet: m.quiet ?? 0, ...(state === "waiting" && { have: m.have ?? {} }) });
+});
 
 export async function google(clientId: string) {
   const real = await generateKeyPair("RS256"), forged = await generateKeyPair("RS256");

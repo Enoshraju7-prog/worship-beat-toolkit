@@ -34,4 +34,7 @@ export function unseal(what: string, sealed: string | undefined | null) {
 export const statusKey = (id: string) => stamp("status", id);
 export const packKey = (id: string) => stamp("pack", id);
 
+/** the page asks with a random word. The same word always means the same machine, so a lost answer can be asked for again */
+export const songId = (ask: string) => `beats-${Buffer.from(stamp("song", ask, 43), "base64url").toString("hex").slice(0, 18)}`;
+
 export const random = (bytes = 9) => randomBytes(bytes).toString("hex");

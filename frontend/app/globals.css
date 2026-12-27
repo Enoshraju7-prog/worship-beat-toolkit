@@ -43,6 +43,7 @@ h2:focus { outline: none; }
 .skip { position: absolute; left: -999px; top: 8px; z-index: 9; background: var(--card); padding: 8px 14px; border-radius: 8px; }
 .skip:focus { left: 12px; }
 .small { font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.stay { font-weight: 600; }
 .center { text-align: center; }
 .cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }

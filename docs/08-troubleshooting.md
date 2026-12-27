@@ -35,7 +35,12 @@ flowchart TD
 | *Your free song is used* | One song is free on the website. On [your own computer](01-quick-start.md#b-your-own-mac) there is no limit. |
 | *This month's songs have all been made* | The computing time of the month is used up. The message says when there is room again. |
 | *Many songs are being made right now* | Wait two minutes and try again. |
-| *The server for this song has stopped* | It lives 12 minutes. Make the song again. |
+| *Your song did not arrive completely* | The page was closed while it was sending. Choose the song again, and stay on the page until it says that your song is sent. |
+| *This internet connection does not let you reach our song server*, *Your song cannot be sent over this internet connection* | Some Wi-Fi networks block it. Use mobile data. |
+| *Your song needed more than 12 minutes* | Take an MP3 instead of a WAV or a video, or a faster connection. |
+| *The server for this song has stopped* | It lives 12 minutes. Make the song again. The free song is used up only when you got the pads. |
+
+*There is no connection at the moment* is no error. The page goes on by itself as soon as the internet is back.
 
 ## In Remixlive
 

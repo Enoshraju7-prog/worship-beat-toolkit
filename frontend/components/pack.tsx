@@ -1,12 +1,10 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Deck, speakers, type Kind, type Pad } from "@/lib/play.ts";
-import { Told, fix, nap, pack, status } from "@/lib/talk.ts";
+import { Told, alive, carry, fix, status, type Made } from "@/lib/talk.ts";
 import { showTime } from "@/lib/time.ts";
 import { unpack } from "@/lib/unpack.ts";
 import { Icon } from "./icons.tsx";
-import { alive, type Made } from "./maker.tsx";
-import { send } from "./me.tsx";
 import { NAMES, Pads, two, useLights } from "./pads.tsx";
 
 const LOUD = { soft: "soft", medium: "medium", full: "full" } as const;
@@ -62,7 +60,7 @@ export function Pack({ made, change, again }: { made: Made; change: (m: Made) =>
   const save = () => {
     const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(file), download: file.name });
     a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+    setTimeout(() => URL.revokeObjectURL(a.href), 600_000); // an iPhone asks first, and the answer may take a while
   };
   const toApp = () => navigator.share({ files: [file] }).catch((e: Error) => e.name !== "AbortError" && save());
 
@@ -71,18 +69,9 @@ export function Pack({ made, change, again }: { made: Made; change: (m: Made) =>
     stop();
     setBusy(true), setError("");
     try {
-      const before = (await status(job, 6000)).version;
-      await fix(job, speed, move);
-      for (const until = Date.now() + 60_000; Date.now() < until; await nap(400)) {
-        const s = await status(job, 8000);
-        if (s.state === "failed") throw new Told(s.error ?? "");
-        if (s.state === "done" && s.version > before && s.result) {
-          const k = await send<{ pack: string }>("/api/open", { id: job.id, key: job.key });
-          if (!k.ok) throw new Told(k.data.error);
-          return change({ job, result: s.result, bytes: await pack(job, k.data.pack, s.result.size, () => {}) });
-        }
-      }
-      throw new Told("This took too long. Please try again.");
+      const before = await status(job);
+      if (!before || !(await fix(job, speed, move))) throw new Told("The server does not answer right now. Please try again in a moment.");
+      change(await carry(job, { after: before.version }));
     } catch (e) {
       setError(e instanceof Told ? e.message : "This did not work. Please try again.");
     } finally {

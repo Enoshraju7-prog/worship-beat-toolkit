@@ -42,10 +42,11 @@ class Song:
     # --------------------------------------------------------------
     # State: the page asks for it about once a second
     # --------------------------------------------------------------
-    def __init__(self, start=0.0, end=None, name="", link=None):
+    def __init__(self, start=0.0, end=None, name="", link=None, after=None):
         self.start, self.end, self.name, self.link = float(start), float(end) if end is not None else None, name, link
+        self.after = after                               # called with this song whenever a piece of work is over
         self.title, self.step, self.share, self.state = "", "", 0.0, "waiting"
-        self.error, self.result, self.file, self.version = None, None, None, 0
+        self.error, self.trace, self.result, self.file, self.version = None, None, None, None, 0
         self.lock, self.began, self.times = threading.Lock(), time.time(), {}
         self.device = os.environ.get("DRUM_DEVICE", "cpu")
         self.speed, self.move = 1.0, 0
@@ -74,7 +75,10 @@ class Song:
                 self.error, self.state = str(e), "failed"
             except Exception:
                 traceback.print_exc()
+                self.trace = traceback.format_exc()[-1500:]
                 self.error, self.state = "Something went wrong on our side. Please try again.", "failed"
+            if self.after:
+                self.after(self)
 
         threading.Thread(target=run, daemon=True).start()
         return True

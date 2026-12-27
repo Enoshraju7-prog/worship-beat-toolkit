@@ -1,5 +1,6 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { send } from "@/lib/talk.ts";
 import { Icon, Mark } from "./icons.tsx";
 
 /** `every` belongs to the monthly plan, `days` and `upi` to songs that are paid once by UPI */
@@ -9,15 +10,6 @@ type Note = { text: string; good?: boolean };
 type Shared = { me: Me | null; look: () => Promise<Me | null>; signIn: () => Promise<boolean>; leave: () => Promise<void>; use: (code: string) => Promise<Note>; hello: Note | null };
 const Ctx = createContext<Shared>(null!);
 export const useMe = () => useContext(Ctx);
-
-export async function send<T = Record<string, unknown>>(path: string, body: object): Promise<{ ok: boolean; status: number; data: T & { error?: string; plan?: boolean; signin?: boolean } }> {
-  try {
-    const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    return { ok: r.ok, status: r.status, data: await r.json() };
-  } catch {
-    return { ok: false, status: 0, data: { error: "There is no connection to the internet right now." } as T & { error: string } };
-  }
-}
 
 export const script = (src: string) =>
   new Promise<void>((done, no) => {

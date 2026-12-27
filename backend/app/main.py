@@ -8,6 +8,9 @@
 
 Files travel in several parts at the same time, because one connection across the world is slow.
 A part that gets lost is simply sent again.     X-Part: from-to/size
+
+The page may fall asleep or lose its connection at any moment. The work goes on without it, and the finished pads are also
+copied into the store of the website. So they can still be fetched when this server is gone.
 """
 import hmac
 import json
@@ -16,6 +19,8 @@ import re
 import sys
 import tempfile
 import threading
+import time
+import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import quote
 
@@ -27,8 +32,25 @@ import workflow
 TOKEN = os.environ["JOB_TOKEN"]
 PACK = os.environ["PACK_TOKEN"]                         # handed out by the web app once the song has been counted
 ORDER = json.loads(os.environ["JOB"])
+KEEP = os.environ.get("KEEP")                           # a link that can write exactly one file into the store. Not at home
 BIGGEST = 300 * 1024 * 1024
-SONG = workflow.Song(ORDER.get("start", 0), ORDER.get("end"), ORDER.get("name", ""), ORDER.get("link"))
+
+
+def keep(song):
+    """the copy: one line about the song, then the file. A correction that failed does not replace a good one"""
+    for wait in (1, 4, 10, 0):
+        if not KEEP or (song.state != "done" and song.version):
+            return
+        line = json.dumps({**song.status(), "trace": song.trace}).encode() + b"\n"
+        copy = urllib.request.Request(KEEP, line + (song.file[1] if song.file else b""), {"Content-Type": "application/octet-stream"}, method="PUT")
+        try:
+            return urllib.request.urlopen(copy, timeout=60).close()
+        except OSError as e:
+            print("keep:", e, file=sys.stderr, flush=True)
+            time.sleep(wait)
+
+
+SONG = workflow.Song(ORDER.get("start", 0), ORDER.get("end"), ORDER.get("name", ""), ORDER.get("link"), after=keep)
 
 
 class Upload:
@@ -59,6 +81,7 @@ UPLOAD = Upload()
 
 class Page(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
+    heard = time.time()                                 # the last sign of life from the page
 
     def log_message(self, *_):
         pass
@@ -79,9 +102,15 @@ class Page(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def hear(self):
+        """a browser always says where it comes from. The website asks too, but that is no sign of life from the page"""
+        if self.headers.get("Origin"):
+            Page.heard = time.time()
+
     def allowed(self, token=TOKEN):
         given = (self.headers.get("Authorization") or "").removeprefix("Bearer ")
         if hmac.compare_digest(given.encode(), token.encode()):
+            self.hear()
             return True
         self.answer(401, {"error": "not allowed"})
         return False
@@ -104,7 +133,8 @@ class Page(BaseHTTPRequestHandler):
         if not self.allowed(PACK if self.path == "/pack" else TOKEN):
             return
         if self.path == "/status":
-            return self.answer(200, SONG.status())
+            quiet = round(time.time() - Page.heard, 1)
+            return self.answer(200, {**SONG.status(), "quiet": quiet, **({"have": dict(UPLOAD.have)} if SONG.state == "waiting" else {})})
         if self.path == "/pack" and SONG.file:
             name, data = SONG.file
             part = self.part(len(data))
@@ -129,9 +159,10 @@ class Page(BaseHTTPRequestHandler):
             def blocks():
                 nonlocal left
                 while left > 0:
-                    data = self.rfile.read(min(left, 1 << 20))
+                    data = self.rfile.read(min(left, 1 << 16))
                     if not data:
                         return
+                    self.hear()
                     left -= len(data)
                     yield data
 

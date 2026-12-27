@@ -17,7 +17,7 @@ Open **https://worship-beats.vercel.app**. A phone works too.
 | 1. Choose the song | Pick an audio or video file: MP3, M4A, WAV, MP4 and so on, up to 300 MB. | The better the recording, the cleaner the drums. |
 | 2. Choose the part | Type the start and the end, for example `1:55:45` and `1:59:05`, or press **Set to …** while the song plays. | 20 seconds to 12 minutes. Take the whole song: then there are more bars to choose from. |
 | 3. Give it a name | It becomes the name of the project in Remixlive. | The speed is added on its own: `My Song 90`. |
-| 4. Make the pads | Wait about two minutes and keep the page open. | If the page closes by accident, open it again. It finds your song as long as its server runs. |
+| 4. Make the pads | Stay on the page until it says that your song is sent. Then you can use other apps. The pads are ready in about two minutes. | Page closed? Open it again on the same device within a day. It goes on where it was. |
 | 5. Listen | Tap the pads. **Hear the song order** plays them as in the song. | A beat repeats until you tap the next pad. |
 | 6. Correct it | Open **Does the beat feel wrong?** and choose half speed, double speed, or beat 1 earlier or later. | A correction takes about half a minute and costs no extra song. |
 | 7. Save | **Download .rmxl**, or **Send to Remixlive** on an iPhone or iPad. | Next: [play it live](02-play-it-live.md). |

@@ -10,7 +10,7 @@
     "start": "next start",
     "home": "BEATS_AT=home next start --hostname 127.0.0.1 --port 3210",
     "check": "tsc --noEmit",
-    "test": "node --test 'tests/*.test.ts'",
+    "test": "node --test --test-timeout=30000 'tests/*.test.ts'",
     "server-image": "node --env-file=.env.local scripts/server-image.mjs",
     "owner-link": "node --env-file=.env.local scripts/owner-link.mjs"
   },

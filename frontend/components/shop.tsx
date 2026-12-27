@@ -2,7 +2,7 @@
 // The owner's page, made for a phone: a payment came in, so make the code and send it together with the invoice.
 // The price and the number of songs can be changed here at any time. Codes and invoices that exist already stay as they are.
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { send } from "./me.tsx";
+import { send } from "@/lib/talk.ts";
 
 type Settings = { open: boolean; price: number; songs: number; days: number; upi: string; name: string; address: string; phone: string; mail: string; noGst: boolean };
 type Sale = { no: number; number: string; code: string; at: number; buyer: string; ref: string; price: number; songs: number; until: number; stopped?: number; used?: number; invoice: string };

@@ -55,7 +55,7 @@ There are three ways. **New here? Take way A.**
 1. Open **https://worship-beats.vercel.app** on a computer or a phone.
 2. **Choose the song:** an audio or video file, up to 300 MB.
 3. **Choose the part:** type the start and the end, or press **Set to …** while it plays. The whole song works best, up to 12 minutes.
-4. Press **Make the pads** and keep the page open for about two minutes.
+4. Press **Make the pads**. Stay on the page until your song is sent. After that you can use other apps: the pads are ready in about two minutes.
 5. **Tap the pads and listen.** If the count feels wrong, open **Does the beat feel wrong?** and correct it there.
 6. Press **Download .rmxl**, or **Send to Remixlive** on an iPhone or iPad.
 
@@ -166,7 +166,8 @@ Two of the steps use small neural networks that were trained to hear: **Beat Thi
 else is normal Python with fixed rules, so the same song on the same computer always gives the same pads. There is no chat AI in it and no paid service.
 
 **Where it runs.** On the website, every song gets its own server, which is started for this one song and deleted after 12 minutes at the
-latest. On your own computer, the same program runs there. Both use the same code in [`backend/app`](backend/app).
+latest. A copy of the finished pads waits a little longer, one to two days, so a phone that was in another app still gets them.
+On your own computer, the same program runs there. Both use the same code in [`backend/app`](backend/app).
 
 More: [how it works](docs/03-how-it-works.md) · [the website behind the scenes](docs/06-the-website.md).
 
@@ -265,7 +266,8 @@ costs computing time there. If you run your own copy of the website, you can [se
 customer pays you by UPI and gets a code and an invoice.
 
 **Where does my song go?**
-On the website: to a server that works only for you and is deleted after 12 minutes at the latest. On your own computer: nowhere.
+On the website: to a server that works only for you and is deleted after 12 minutes at the latest, with your song on it. The finished
+pads are deleted after two days at the latest. On your own computer: nowhere.
 
 **Do I need to pay for Remixlive?**
 Remixlive is free to download and sells upgrades. Opening your own projects may be part of an upgrade, so check that in the app.
