@@ -48,11 +48,11 @@ test("free song, then the plan, then its songs, then the end", async () => {
   const { subscription } = await ask(plan, { do: "buy" });
   assert.equal(await make(), 402); // ordered, but not paid
   pay(subscription);
-  assert.equal((await ask(me)).left, 3); // the free song from before is not taken off
+  assert.equal((await ask(me)).left.pads, 3); // the free song from before is not taken off
   for (let i = 0; i < 3; i++) assert.equal(await make(), 200);
   assert.equal(await make(), 402);
   Object.assign(subs.get(subscription)!, { current_start: now() + 1, current_end: now() + MONTH + 1 }); // a new month
-  assert.equal((await ask(me)).left, 3);
+  assert.equal((await ask(me)).left.pads, 3);
 });
 
 test("the plan belongs to the account: it works on another phone, and nobody else can use it", async () => {
@@ -84,7 +84,7 @@ test("after cancelling, the paid month still counts, then it is over", async () 
   pay(subscription);
   assert.equal((await ask(plan, { do: "cancel" })).code, 200);
   const m = await ask(me);
-  assert.deepEqual([m.kind, m.ending, m.left], ["plan", true, 3]);
+  assert.deepEqual([m.kind, m.ending, m.left.pads], ["plan", true, 3]);
   subs.get(subscription)!.current_end = now() - 5;
   assert.equal((await ask(me)).kind, "free");
 });

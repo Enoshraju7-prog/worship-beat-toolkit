@@ -26,6 +26,8 @@ globalThis.fetch = (async (url: string, how: RequestInit = {}) => {
   if (state === "answer lost") throw new TypeError("Load failed");
   return answer;
 }) as typeof fetch;
+/** parts of the song that are on their way right now, the most there were, and how long one needs */
+const road = { now: 0, most: 0, ms: 0 };
 globalThis.XMLHttpRequest = class {
   upload = {}; status = 0; url = ""; head: Record<string, string> = {}; onloadend = () => {};
   open(_: string, url: string) { this.url = url; }
@@ -33,12 +35,15 @@ globalThis.XMLHttpRequest = class {
   abort() {}
   async send(body: Blob) {
     calls.push("/audio");
+    road.most = Math.max(road.most, ++road.now);
+    if (road.ms) await new Promise((r) => setTimeout(r, road.ms));
     if (line({ path: "/audio" }) === "ok") this.status = await real(this.url, { method: "POST", headers: this.head, body }).then((r) => r.status, () => 0);
+    road.now--;
     this.onloadend();
   }
 } as unknown as typeof XMLHttpRequest;
 
-const SONG = new Blob([new Uint8Array(2.5 * 2 ** 20)]); // three parts
+const SONG = new Blob([new Uint8Array(0.6 * 2 ** 20)]); // three parts
 const job = () => ({ ask: newAsk(), order: { start: 0, end: 200, name: "Song" }, at: Date.now(), lives: 0 });
 const only = () => { assert.equal(world.machines.size, 1); return [...world.machines][0] as [string, Machine]; };
 const text = (b: Uint8Array) => new TextDecoder().decode(b);
@@ -50,51 +55,33 @@ beforeEach(() => {
   world.jar.clear(), world.files.clear(), world.machines.clear();
   world.ip = "49.37.1.1";
   calls = [], line = () => "ok";
+  Object.assign(road, { now: 0, most: 0, ms: 0 });
 });
 
 describe("what was ordered is what comes", () => {
-  const order = (want?: string) => ({ ...job(), order: { ...job().order, want } }) as ReturnType<typeof job>;
   const steps = async (want?: string) => {
-    const seen: string[] = [], finish = finishAfter(1);
+    const seen: string[] = [], finish = finishAfter(1), j = { ...job(), order: { ...job().order, want } } as ReturnType<typeof job>;
     line = (c) => (finish(c), "ok");
-    const made = await carry(order(want), { file: SONG, pause: 1, say: (n) => seen.push(n.step) });
+    const made = await carry(j, { file: SONG, pause: 1, say: (n) => seen.push(n.step) });
     return { made, seen, asked: JSON.parse(only()[1].env!.JOB).want };
   };
 
-  test("the pads, if nothing else was said", async () => {
-    const { made, asked } = await steps();
-    assert.equal(asked, "pads");
-    assert.equal(text(made.bytes), PADS);
-    assert.equal(made.result.track, null);
+  test("the pads, if nothing else was said, or something that we do not make", async () => {
+    for (const want of [undefined, "a pizza", "both"]) {
+      world.machines.clear(), world.files.clear(), world.jar.clear();
+      const { made, asked } = await steps(want);
+      assert.equal(asked, "pads");
+      assert.equal(text(made.bytes), PADS);
+    }
   });
 
-  test("the music without the voice alone: nobody listens for a beat then", async () => {
+  test("the music without the voice: nobody listens for a beat then", async () => {
     const { made, seen, asked } = await steps("track");
     assert.equal(asked, "track");
     assert.equal(text(made.bytes), TRACK);
-    assert.equal(made.result.size, 0);
+    assert.equal(made.result.size, TRACK.length);
     assert.ok(!seen.includes("listen"));
     assert.equal(songs(), 1);
-  });
-
-  test("both: first the pads, then the music, and it is one song", async () => {
-    const { made } = await steps("both"), { size, track } = made.result;
-    assert.equal(text(made.bytes.subarray(0, size)), PADS);
-    assert.equal(text(made.bytes.subarray(size)), TRACK);
-    assert.equal(track!.size, TRACK.length);
-    assert.equal(songs(), 1);
-  });
-
-  test("something that we do not make: the pads", async () => assert.equal((await steps("a pizza")).asked, "pads"));
-
-  test("a correction brings new pads. The music that is here already does not travel again", async () => {
-    const { made } = await steps("both"), m = only()[1], music = made.bytes.subarray(made.result.size);
-    (m.version = 2), (m.gave = 0);
-    const fixed = await carry(made.job!, { after: 1, pause: 1, track: music });
-    assert.equal(text(fixed.bytes), PADS + TRACK);
-    assert.equal(m.gave, PADS.length);
-    m.version = 3;
-    assert.equal(text((await carry(made.job!, { after: 2, pause: 1 })).bytes), PADS + TRACK); // without it, everything comes
   });
 });
 
@@ -133,6 +120,24 @@ describe("a song reaches the phone", () => {
     const made = await carry(job(), { file: SONG, pause: 1 });
     assert.equal(text(made.bytes), PADS);
     assert.equal(only()[1].size, SONG.size);
+  });
+
+  test("over a slow line: only two parts travel at the same time, so none of them waits for ever", async () => {
+    road.ms = 150;
+    const finish = finishAfter(1), small = SONG.slice(0, 1 << 20);
+    line = (c) => (finish(c), "ok");
+    await carry(job(), { file: small, pause: 1, quick: 100 });
+    assert.equal(road.most, 2);
+    assert.equal(calls.filter((c) => c === "/audio").length, 3, "nothing was sent twice");
+  });
+
+  test("over a quick line: more and more parts together, up to six", async () => {
+    const finish = finishAfter(1);
+    line = (c) => (finish(c), "ok");
+    await carry(job(), { file: new Blob([new Uint8Array(6 << 20)]), pause: 1 });
+    assert.equal(road.most, 6);
+    assert.equal(calls.filter((c) => c === "/audio").length, 24);
+    assert.equal(only()[1].size, 6 << 20);
   });
 
   test("when it sleeps while the server works: nothing is stopped, and it goes on by itself", async () => {

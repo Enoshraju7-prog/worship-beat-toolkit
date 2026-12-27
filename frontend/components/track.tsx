@@ -4,7 +4,7 @@ import { FAR, inKey, inWords } from "@/lib/key.ts";
 import { Player, useSound } from "./sound.tsx";
 import { Take } from "./take.tsx";
 
-/** the music without the voice: choose the key, hear it, take the MP3 */
+/** the music without the voice: hear it, choose the key, take the MP3 */
 export function Track({ file }: { file: File }) {
   const [steps, setSteps] = useState(0), [made, setMade] = useState(new Map<number, File>()), [share, setShare] = useState(0), [bad, setBad] = useState(false);
   const here = steps ? (made.get(steps) ?? null) : file, place = useRef(0);
@@ -26,8 +26,11 @@ export function Track({ file }: { file: File }) {
   return (
     <div className="track">
       {sound.element}
+      {bad ? <p className="bad" role="alert">This device could not change the key. Try it again on a computer. The original key still works here.</p>
+        : !here ? <div className="making"><p className="small" role="status">Changing the key on your device</p><i className={`bar${share ? "" : " wander"}`}><u style={share ? { width: `${share * 100}%` } : undefined} /></i></div>
+        : sound.mute ? <p className="small">Your browser cannot play it here. You can still take the file.</p>
+        : <Player sound={sound} mark={[0, sound.now]} />}
       <div className="row">
-        <h3>Music without the voice</h3>
         <div className="key-row">
           <span id="key">Transpose</span>
           <div className="seg" role="group" aria-labelledby="key">
@@ -36,15 +39,9 @@ export function Track({ file }: { file: File }) {
             <button type="button" aria-label="One half step higher" disabled={steps >= FAR} onClick={() => turn(1)}>+</button>
           </div>
         </div>
-      </div>
-      {bad ? <p className="bad" role="alert">This device could not change the key. Try it again on a computer. The original key still works here.</p>
-        : !here ? <div className="making"><p className="small" role="status">Changing the key on your device</p><i className={`bar${share ? "" : " wander"}`}><u style={share ? { width: `${share * 100}%` } : undefined} /></i></div>
-        : sound.mute ? <p className="small">Your browser cannot play it here. You can still take the file.</p>
-        : <Player sound={sound} mark={[0, sound.now]} />}
-      <div className="row">
-        <p className="small">Listen to it once before you use it. Backing singers go out too, and a little voice can stay in.</p>
         <Take file={here ?? file} wait={!here} send={`Send the MP3${key}`} save={`Download .mp3${key}`} />
       </div>
+      <p className="small">Too high to sing? Tap −. Too low? Tap +. One tap is one half step, the next key on a piano. The speed stays the same.</p>
     </div>
   );
 }

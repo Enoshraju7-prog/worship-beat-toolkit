@@ -98,11 +98,10 @@ Measured on the real server with a song of five minutes:
 | --- | --- | --- | --- |
 | Drum pads | 4.3 minutes | about 60 | about 350 |
 | Music without the voice | about 4 minutes | about 60 | about 350 |
-| Both | 8.2 minutes | about 30 | about 180 |
 
 - **Free:** Vercel gives [5 hours of computing time](https://vercel.com/docs/sandbox/pricing) each month. The website stops a little earlier by itself, after 270 minutes, and says when there is room again. No bill comes.
 - **Pro:** $20 a month, and [$20 of usage are included](https://vercel.com/docs/plans/pro-plan). One song costs at most about 5 cents of it. The numbers in the table count with a limit of 1,500 minutes, so the usage stays below the $20.
-- **Longer songs** need more: 12 minutes with both are about 20 minutes of computing time.
+- **Longer songs** need more: a part of 12 minutes needs about 10 minutes of computing time.
 - **Changing the key costs nothing.** Your own phone does it.
 
 ---

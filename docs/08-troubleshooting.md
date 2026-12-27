@@ -34,13 +34,13 @@ flowchart TD
 | *Choose at least 20 seconds*, *Choose at most 12 minutes* | Change the start or the end. |
 | *This file could not be read* | Save it as MP3, M4A or WAV and try again. Files with copy protection do not work. |
 | *Sign in first*, *Sign in with Google to make your free song* | Press **Sign in with Google**. After that the box for your song appears. |
-| *Your free song is used* | One song is free for every Google account on the website. On [your own computer](01-quick-start.md#b-your-own-mac) there is no limit. |
+| *Your free song is used* | Every Google account gets one song free in each tab of the website. On [your own computer](01-quick-start.md#b-your-own-mac) there is no limit. |
 | *This month's songs have all been made* | The computing time of the month is used up. The message says when there is room again. |
 | *Many songs are being made right now* | Wait two minutes and try again. |
 | *Your song did not arrive completely* | The page was closed while it was sending. Choose the song again, and stay on the page until it says that your song is sent. |
 | *This internet connection does not let you reach our song server*, *Your song cannot be sent over this internet connection* | Some Wi-Fi networks block it. Use mobile data. |
 | *Your song needed more than 12 minutes* | Take an MP3 instead of a WAV or a video, or a faster connection. |
-| *The server for this song has stopped* | It lives 12 minutes. Make the song again. The free song is used up only when you got the pads. |
+| *The server for this song has stopped* | It lives 12 minutes. Make the song again. The free song is used up only when you got the file. |
 
 *There is no connection at the moment* is no error. The page goes on by itself as soon as the internet is back.
 
@@ -85,6 +85,8 @@ Now you can read the message.
 
 **It stopped working after an update.** Install again: `bash scripts/setup.sh`. If that does not help, delete the folders `backend/.venv` and `frontend/node_modules` and
 start `Launch.command` again.
+
+**It stays at “Sending your song” for a long time.** Your internet is slow in this direction. The song travels in small parts, and it goes on by itself. Stay on the page. A test with 60 KB a second needed 50 seconds for a song of 2.9 MB.
 
 **It is very slow.** A Mac with an Apple chip needs less than a minute for a song. An Intel Mac needs many minutes. For single songs the website is faster.
 

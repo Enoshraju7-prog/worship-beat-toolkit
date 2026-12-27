@@ -34,7 +34,7 @@ export async function begin(id: string, order: Order, who: string, net: string):
   const [box, files, keep] = await Promise.all([
     Sandbox.create({
       name: id, region: image.region, source: { type: "snapshot", snapshotId: image.id }, resources: { vcpus: 4 },
-      ports: [PORT], timeout: LIVES, persistent: false, tags: { app: APP, who, net },
+      ports: [PORT], timeout: LIVES, persistent: false, tags: { app: APP, who, net, want: order.want }, // Vercel allows five. The fifth is `done`
     }),
     engine(),
     linkToKeep(id).catch((e) => (console.error("keep", e.message), "")), // without a copy the song still works
@@ -86,7 +86,7 @@ async function ask(box: Sandbox | null, id: string): Promise<Said | "silent" | n
 /** how far is this song? The machine knows, or the copy in the store when the machine is gone */
 export async function ready(id: string): Promise<Ready> {
   const box = await find(id), tags = box?.tags ?? {};
-  const song = { who: tags.who ?? "", counted: tags.done === "1", count: async () => void (await box?.update({ tags: { ...tags, done: "1" } })) };
+  const song = { who: tags.who ?? "", want: tags.want === "track" ? "track" as const : "pads" as const, counted: tags.done === "1", count: async () => void (await box?.update({ tags: { ...tags, done: "1" } })) };
   const said = await ask(box, id);
   if (said === "silent") return { ...song, state: "working" };
   const kept = said ? null : await keptSong<Said>(id), s = said ?? kept;

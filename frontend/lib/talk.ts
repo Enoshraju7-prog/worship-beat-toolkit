@@ -3,20 +3,14 @@
 // ends a song. Only a clear answer does. The song itself goes on without the page.
 import type { Kind } from "./play.ts";
 
-export type Want = "pads" | "track" | "both";
+/** pads = the drums for Remixlive, track = the music without the voice. One order makes one of them */
+export type Want = "pads" | "track";
 export type Order = { start: number; end: number; name: string; want?: Want; link?: string };
 /** stays on this device, so the page can go on after it slept or was loaded again */
 export type Job = { ask: string; order: Order; at: number; lives: number; id?: string; url?: string; key?: string; sent?: boolean; here?: boolean };
 export type PadInfo = { number: number; kind: Kind; bars: number; beats: number; seconds: number; from: number; level: number; word: "full" | "medium" | "soft"; rest: boolean };
-type Song = {
-  name: string; start: number; end: number;
-  /** of the .rmxl file. 0 = this song has no pads */
-  size: number;
-  /** the music without the voice, an MP3 */
-  track?: { name: string; size: number; seconds: number } | null;
-  /** only one of two things worked out. This says why */
-  sorry?: string | null;
-};
+/** size = the bytes of the finished file */
+type Song = { name: string; start: number; end: number; size: number };
 type Drums = {
   bpm: number; pulses: number; pulse_bpm: number; bar: number; columns: number[][]; order: { at: number; until: number; beat: number; fill: number | null }[];
   pads: PadInfo[]; steady: number; speed: number; move: number;
@@ -25,7 +19,7 @@ export type WithPads = Song & Drums;
 export type Result = Song & Partial<Drums>;
 export const hasPads = (r: Result): r is WithPads => !!r.pads;
 export type Status = { state: "waiting" | "working" | "done" | "failed"; step: string; share: number; error: string | null; version: number; result: Result | null; have?: Record<string, number> };
-/** bytes = the files, one after the other: first the .rmxl, then the .mp3 */
+/** bytes = the finished file: an .rmxl with the pads, or an .mp3 */
 export type Made = { result: Result; bytes: Uint8Array; job?: Job };
 export type Now = { step: string; share: number; sent: boolean; lost: boolean };
 
@@ -82,39 +76,47 @@ async function open(job: Job): Promise<Place | "working" | "gone" | null> {
   return null;
 }
 
-/** files travel in parts, several at the same time: one connection across the world is slow. A part that got lost is sent again */
-const PART = 1 << 20, TOGETHER = 6;
-async function inParts(size: number, pause: number, here: (from: number, to: number) => boolean, share: (v: number) => void, one: (from: number, to: number, have: (bytes: number) => void) => Promise<boolean>) {
-  const have = new Map<number, number>(), todo: [number, number][] = [];
-  for (let from = 0; from < size; from += PART) {
-    const to = Math.min(from + PART, size);
+/** Files travel in small parts. Two lanes at first, and every quick part opens one more: across the world several are faster, but on
+    weak mobile data they would only take the line away from each other. A part that got lost is sent again. `quiet` is how long nothing
+    may move until we think so. It doubles every time, because a slow line often looks as if it stood still */
+const LANES = 6, QUIET = 30_000; // after 30 quiet seconds a part is sent again
+/** quick = when a part took less time than this, one more travels at the same time */
+type Pace = { pause: number; quick: number };
+async function inParts(size: number, pace: Pace, here: (from: number, to: number) => boolean, share: (v: number) => void, one: (from: number, to: number, have: (bytes: number) => void, quiet: number) => Promise<boolean>) {
+  const have = new Map<number, number>(), todo: [number, number][] = [], part = size > 32 << 20 ? 1 << 20 : 1 << 18;
+  for (let from = 0; from < size; from += part) {
+    const to = Math.min(from + part, size);
     if (here(from, to)) have.set(from, to - from);
     else todo.push([from, to]);
   }
-  let good = true;
-  const worker = async () => {
+  let good = true, lanes = 0;
+  const lane = async (): Promise<void> => {
+    const more: Promise<void>[] = [];
+    lanes++;
     for (let p = todo.shift(); p && good; p = todo.shift()) {
-      const [from, to] = p, say = (n: number) => (have.set(from, n), share([...have.values()].reduce((a, b) => a + b, 0) / size));
-      for (let turn = 0; !(await one(from, to, say)); turn++) {
+      const [from, to] = p, began = Date.now(), say = (n: number) => (have.set(from, n), share([...have.values()].reduce((a, b) => a + b, 0) / size));
+      for (let turn = 0; !(await one(from, to, say, QUIET * 2 ** turn)); turn++) {
         say(0);
         if (turn === 3 || !good) return void (good = false);
-        await nap(pause * 2 ** turn);
+        await nap(pace.pause * 2 ** turn);
       }
       say(to - from);
+      if (lanes < LANES && Date.now() - began < pace.quick) more.push(lane());
     }
+    await Promise.all(more);
   };
-  await Promise.all(Array.from({ length: TOGETHER }, worker));
+  await Promise.all([lane(), lane()]);
   return good;
 }
 
-function upload(job: Job, file: Blob, have: Record<string, number>, pause: number, share: (v: number) => void, signal?: AbortSignal) {
-  return inParts(file.size, pause, (from, to) => have[from] === to - from, share, (from, to, moved) => new Promise((done, no) => {
+function upload(job: Job, file: Blob, have: Record<string, number>, pace: Pace, share: (v: number) => void, signal?: AbortSignal) {
+  return inParts(file.size, pace, (from, to) => have[from] === to - from, share, (from, to, moved, quiet) => new Promise((done, no) => {
     if (signal?.aborted) return no(new Told(""));
     const x = new XMLHttpRequest(), stop = () => x.abort();
-    let still = setTimeout(stop, 30_000); // nothing moves any more: give this part up and send it again
+    let still = setTimeout(stop, quiet); // nothing moves any more: give this part up and send it again
     x.open("POST", `${job.url}/audio`);
     for (const [k, v] of Object.entries({ ...auth(job.key), "X-Part": `${from}-${to}/${file.size}` })) x.setRequestHeader(k, v);
-    x.upload.onprogress = (e) => (clearTimeout(still), (still = setTimeout(stop, 30_000)), moved(e.loaded));
+    x.upload.onprogress = (e) => (clearTimeout(still), (still = setTimeout(stop, quiet)), moved(e.loaded));
     x.onloadend = () => {
       clearTimeout(still);
       signal?.removeEventListener("abort", stop);
@@ -126,12 +128,12 @@ function upload(job: Job, file: Blob, have: Record<string, number>, pause: numbe
   }));
 }
 
-/** the finished files, from the server that made them */
-async function fromServer(job: Job, key: string, size: number, pause: number, share: (v: number) => void) {
+/** the finished file, from the server that made it */
+async function fromServer(job: Job, key: string, size: number, pace: Pace, share: (v: number) => void) {
   const all = new Uint8Array(size);
-  const good = await inParts(size, pause, () => false, share, async (from, to, moved) => {
+  const good = await inParts(size, pace, () => false, share, async (from, to, moved, quiet) => {
     try {
-      const r = await fetch(`${job.url}/pack`, { headers: { ...auth(key), "X-Part": `${from}-${to}` }, cache: "no-store", signal: AbortSignal.timeout(120_000) });
+      const r = await fetch(`${job.url}/pack`, { headers: { ...auth(key), "X-Part": `${from}-${to}` }, cache: "no-store", signal: AbortSignal.timeout(4 * quiet) });
       let at = from;
       for (const body = r.ok && r.body ? r.body.getReader() : null; body; ) {
         const { done, value } = await body.read();
@@ -147,13 +149,7 @@ async function fromServer(job: Job, key: string, size: number, pause: number, sh
   return good ? all : null;
 }
 
-function joined(a: Uint8Array, b: Uint8Array) {
-  const all = new Uint8Array(a.length + b.length);
-  all.set(a), all.set(b, a.length);
-  return all;
-}
-
-/** the copy in the store: one line about the song, then the files */
+/** the copy in the store: one line about the song, then the file */
 async function fromStore(link: string) {
   try {
     const all = new Uint8Array(await (await fetch(link, { signal: AbortSignal.timeout(120_000) })).arrayBuffer()), cut = all.indexOf(10);
@@ -174,12 +170,10 @@ export async function fix(job: Job, speed: number, move: number) {
 type Way = {
   file?: Blob | null; say?: (now: Now) => void; note?: (job: Job) => void; signal?: AbortSignal;
   /** after a correction: wait for a newer version than this one */
-  after?: number; pause?: number;
-  /** a correction changes only the pads. So the MP3 that is here already does not travel again */
-  track?: Uint8Array;
+  after?: number; pause?: number; quick?: number;
 };
 
-export async function carry(job: Job, { file, say, note, signal, after = 0, pause = 700, track }: Way = {}): Promise<Made> {
+export async function carry(job: Job, { file, say, note, signal, after = 0, pause = 700, quick = 12_000 }: Way = {}): Promise<Made> {
   const byLink = !!job.order.link; // then the server gets the song itself. Only at home
   const first = job.order.want === "track" ? "voice" : "listen";
   let now: Now = { step: job.sent ? first : job.id ? "send" : "start", share: 0, sent: !!job.sent, lost: false };
@@ -194,9 +188,8 @@ export async function carry(job: Job, { file, say, note, signal, after = 0, paus
       return copy && { result: copy.song.result!, bytes: copy.bytes, job };
     }
     if (!at.pack || !s?.result) return null;
-    const { size } = s.result, more = s.result.track?.size ?? 0, here = more > 0 && track?.length === more;
-    const bytes = await fromServer(job, at.pack, size + (here ? 0 : more), pause, (share) => tell({ step: "file", share }));
-    return bytes && { result: s.result, bytes: here ? joined(bytes, track) : bytes, job };
+    const bytes = await fromServer(job, at.pack, s.result.size, { pause, quick }, (share) => tell({ step: "file", share }));
+    return bytes && { result: s.result, bytes, job };
   };
 
   // lost = questions without an answer, up = the server has answered us, seen = when it last did
@@ -221,7 +214,7 @@ export async function carry(job: Job, { file, say, note, signal, after = 0, paus
         if (stuck > 6) throw new Told("Your song cannot be sent over this internet connection. Please try another one, for example mobile data instead of Wi-Fi.");
         arrived = have;
         tell({ step: "send" });
-        await upload(job, file, s.have ?? {}, pause, (share) => ((seen = Date.now()), tell({ step: "send", share })), signal);
+        await upload(job, file, s.have ?? {}, { pause, quick }, (share) => ((seen = Date.now()), tell({ step: "send", share })), signal);
         continue; // the next turn sees whether something is still missing
       }
       if (!job.sent) (job.sent = true), note?.(job);

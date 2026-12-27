@@ -4,23 +4,23 @@ import { LONGEST, linkTime, readTime, showTime, videoId } from "@/lib/time.ts";
 import { Icon } from "./icons.tsx";
 import { Player, useSound } from "./sound.tsx";
 
-export type Part = { from: string; to: string };
 export const BIGGEST = 300 * 1024 * 1024;
+/** link = a YouTube link instead of a file: only when the site runs on your own computer */
+export type Chosen = { file: File | null; part: { from: string; to: string }; name: string; link: string | null };
 
 type Props = {
-  file: File | null; setFile: (f: File | null) => void; part: Part; setPart: (p: Part) => void; bad?: "from" | "to";
-  /** a YouTube link instead of a file: only when the site runs on your own computer */
-  link: string | null; setLink: (l: string | null) => void; home: boolean;
+  song: Chosen; set: (news: Partial<Chosen>) => void; bad?: "from" | "to"; home: boolean;
   /** we do not know yet who is there, so we do not know either whether they have to sign in */
   wait: boolean;
 };
 
 /** listen to the file on this device and mark where the song starts and ends. Nothing is sent yet */
-export function Song({ file, setFile, part, setPart, bad, link, setLink, home, wait }: Props) {
+export function Song({ song: { file, part, link }, set, bad, home, wait }: Props) {
   const input = useRef<HTMLInputElement>(null), [over, setOver] = useState(false);
-  const sound = useSound(file, (d) => setPart({ from: "0:00", to: d <= LONGEST ? showTime(Math.floor(d)) : "" })), { now, long, mute, jump } = sound;
+  const setPart = (part: Chosen["part"]) => set({ part });
+  const sound = useSound(file, (d) => part.to || setPart({ from: "0:00", to: d <= LONGEST ? showTime(Math.floor(d)) : "" })), { now, long, mute, jump } = sound;
 
-  const choose = (f?: File | null) => f && (setFile(f), setPart({ from: "0:00", to: "" }));
+  const choose = (f?: File | null) => f && set({ file: f, part: { from: "0:00", to: "" } });
 
   return (
     <>
@@ -32,13 +32,13 @@ export function Song({ file, setFile, part, setPart, bad, link, setLink, home, w
           <h3>{link !== null ? <label htmlFor="link">Paste the YouTube link</label> : file ? "Your song" : <label htmlFor="file">Choose the song</label>}</h3>
           {home && (
             <div className="seg" role="group" aria-label="Where the song comes from">
-              <button type="button" aria-pressed={link !== null} onClick={() => (setFile(null), setLink(link ?? ""))}>YouTube link</button>
-              <button type="button" aria-pressed={link === null} onClick={() => setLink(null)}>File</button>
+              <button type="button" aria-pressed={link !== null} onClick={() => set({ file: null, link: link ?? "" })}>YouTube link</button>
+              <button type="button" aria-pressed={link === null} onClick={() => set({ link: null })}>File</button>
             </div>
           )}
           {link !== null ? (
             <input id="link" className="field wide" type="url" inputMode="url" autoComplete="off" placeholder="https://youtu.be/…" value={link}
-              onChange={(e) => { const t = linkTime(e.target.value); setLink(e.target.value); if (t && !readTime(part.from)) setPart({ ...part, from: showTime(t) }); }} />
+              onChange={(e) => { const t = linkTime(e.target.value); set({ link: e.target.value, ...(t && !readTime(part.from) && { part: { ...part, from: showTime(t) } }) }); }} />
           ) : wait ? (
             <div className="drop" aria-busy="true"><Icon name="file" size={26} /><b>One moment…</b></div>
           ) : !file ? (

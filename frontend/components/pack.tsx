@@ -6,20 +6,21 @@ import { showTime } from "@/lib/time.ts";
 import { unpack } from "@/lib/unpack.ts";
 import { Icon } from "./icons.tsx";
 import { Pads, two, useLights } from "./pads.tsx";
+import { WANTS } from "./tabs.tsx";
 import { Take } from "./take.tsx";
 import { Track } from "./track.tsx";
 
 const LOUD = { soft: "soft", medium: "medium", full: "full" } as const;
 
-const named = (name: string, end: string) => `${name.replace(/[\\/:*?"<>|]/g, " ").trim()}${end}`;
-
-/** the finished song: the music without the voice, the pads, or both */
-export function Pack({ made, change, again }: { made: Made; change: (m: Made) => void; again: () => void }) {
-  const { result: r, bytes } = made;
+/** the finished song: the pads, or the music without the voice. `too` opens the other tab, where the same song is still chosen */
+export function Pack({ made, change, again, too }: { made: Made; change: (m: Made) => void; again: () => void; too?: () => void }) {
+  const { result: r, bytes } = made, drums = hasPads(r) ? r : null;
   const head = useRef<HTMLHeadingElement>(null), [busy, setBusy] = useState(false);
-  const pads = useMemo(() => new File([bytes.subarray(0, r.size) as BlobPart], named(r.name, ".rmxl"), { type: "application/octet-stream" }), [bytes, r]);
-  const track = useMemo(() => (r.track ? new File([bytes.subarray(r.size) as BlobPart], named(r.track.name, ".mp3"), { type: "audio/mpeg" }) : null), [bytes, r]);
-  const count = (k: Kind, one: string, more: string) => { const n = r.pads!.filter((p) => p.kind === k).length; return n ? `${n} ${n === 1 ? one : more}` : ""; };
+  const file = useMemo(() => {
+    const [end, type] = hasPads(r) ? [".rmxl", "application/octet-stream"] : [".mp3", "audio/mpeg"];
+    return new File([bytes.subarray(0, r.size) as BlobPart], `${r.name.replace(/[\\/:*?"<>|]/g, " ").trim()}${end}`, { type });
+  }, [bytes, r]);
+  const count = (k: Kind, one: string, more: string) => { const n = drums!.pads.filter((p) => p.kind === k).length; return n ? `${n} ${n === 1 ? one : more}` : ""; };
 
   useEffect(() => {
     head.current?.focus({ preventScroll: true });
@@ -31,16 +32,21 @@ export function Pack({ made, change, again }: { made: Made; change: (m: Made) =>
       <div className="row top-row">
         <div className="who">
           <h2 ref={head} tabIndex={-1}>{r.name}</h2>
-          {r.pads && <p className="facts"><span>{r.bpm} BPM</span><span>{count("beat", "beat", "beats")}</span><span>{count("fill", "filler", "fillers")}</span>{r.pads.some((p) => p.kind === "end") && <span>ending</span>}</p>}
+          {drums
+            ? <p className="facts"><span>{drums.bpm} BPM</span><span>{count("beat", "beat", "beats")}</span><span>{count("fill", "filler", "fillers")}</span>{drums.pads.some((p) => p.kind === "end") && <span>ending</span>}</p>
+            : <p className="facts"><span>Music without the voice</span><span>{showTime(r.end - r.start)}</span></p>}
         </div>
-        {r.pads && <Take file={pads} send="Send to Remixlive" save="Download .rmxl" />}
+        {drums && <Take file={file} send="Send to Remixlive" save="Download .rmxl" />}
       </div>
-      {r.sorry && <p className="bad">{r.sorry}</p>}
-      {track && <Track file={track} />}
-      {hasPads(r) && <Drums r={r} made={made} change={change} busy={busy} setBusy={setBusy} />}
+      {drums ? <Drums r={drums} made={made} change={change} busy={busy} setBusy={setBusy} /> : <Track file={file} />}
       <div className="row end">
-        {r.pads && <p className="small how"><b>In Remixlive:</b> on an iPhone or iPad, open the file and choose Remixlive in the share menu. The pads appear in the same places as here.</p>}
-        <button className="btn ghost" onClick={again}>Make another song</button>
+        {drums
+          ? <p className="small how"><b>In Remixlive:</b> on an iPhone or iPad, open the file and choose Remixlive in the share menu. The pads appear in the same places as here.</p>
+          : <p className="small how"><b>Before you use it:</b> listen to it once. Backing singers go out too, and a little voice can stay in. The drums are in it already, so play this MP3 or the pads, not both.</p>}
+        <div className="take">
+          {too && <button className="btn" onClick={too}>{WANTS[drums ? "track" : "pads"].too}</button>}
+          <button className="btn ghost" onClick={again}>Make another song</button>
+        </div>
       </div>
     </section>
   );
@@ -69,7 +75,7 @@ function Drums({ r, made, change, busy, setBusy }: { r: WithPads; made: Made; ch
 
   const ready = () => {
     if (deck) return deck;
-    const sounds = unpack(bytes.subarray(0, r.size)), pads = new Map<number, Pad>();
+    const sounds = unpack(bytes), pads = new Map<number, Pad>();
     for (const p of r.pads) pads.set(p.number, { number: p.number, kind: p.kind, beats: p.beats, sound: sounds.get(p.number)! });
     const d = new Deck(speakers(), pads, r.columns);
     setDeck(d);
@@ -91,7 +97,7 @@ function Drums({ r, made, change, busy, setBusy }: { r: WithPads; made: Made; ch
     try {
       const before = await status(job);
       if (!before || !(await fix(job, speed, move))) throw new Told("The server does not answer right now. Please try again in a moment.");
-      change(await carry(job, { after: before.version, track: bytes.subarray(r.size) }));
+      change(await carry(job, { after: before.version }));
     } catch (e) {
       setError(e instanceof Told ? e.message : "This did not work. Please try again.");
     } finally {

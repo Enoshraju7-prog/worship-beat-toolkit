@@ -77,37 +77,23 @@ def order(song, singer, monkeypatch):
     return make
 
 
-def test_pads_only(order):
+def test_the_pads_and_a_correction(order):
     s, asked = order("pads")
-    assert asked == ["drums"] and s.result["track"] is None and s.result["sorry"] is None
-    assert len(s.files) == s.result["size"] and zipfile.ZipFile(io.BytesIO(s.files)).testzip() is None
-
-
-def test_track_only(order, song):
-    s, asked = order("track")
-    assert asked == ["vocals"] and "bpm" not in s.result and s.result["size"] == 0 and s.result["name"] == "Test song"
-    assert s.result["track"] == {"name": "Test song - no voice", "size": len(s.files), "seconds": round(len(song[0]) / SR, 1)}
-    assert abs(len(heard(s.files)[0]) - len(song[0])) < 0.06 * SR
-
-
-def test_both_and_a_correction(order):
-    s, asked = order("both")
-    size = s.result["size"]
-    pads, sound = s.files[:size], s.files[size:]
-    assert asked == ["drums", "vocals"] and s.version == 1
-    assert zipfile.ZipFile(io.BytesIO(pads)).testzip() is None and len(sound) == s.result["track"]["size"]
+    assert asked == ["drums"] and s.version == 1 and s.result["pads"]
+    assert len(s.file) == s.result["size"] and zipfile.ZipFile(io.BytesIO(s.file)).testzip() is None
     s.fix(1, 1)
-    assert s.version == 2 and s.result["move"] == 1
-    assert s.files[s.result["size"]:] == sound                              # the track has nothing to do with the beat
-    assert asked == ["drums", "vocals"]                                     # and nothing was separated again
+    assert s.version == 2 and s.result["move"] == 1 and asked == ["drums"]  # nothing was separated again
 
 
-def test_what_works_is_given_and_the_other_thing_is_explained(order):
-    s, _ = order("both", drums=0)
-    assert "no drums" in s.result["sorry"] and s.result["track"] and "pads" not in s.result
-    s, _ = order("both", voice=0)
-    assert "Nobody sings" in s.result["sorry"] and s.result["pads"] and s.result["track"] is None
+def test_the_music_without_the_voice(order, song):
+    s, asked = order("track")
+    assert asked == ["vocals"] and s.version == 1                           # nobody looked for a beat
+    assert s.result == {"name": "Test song - no voice", "start": 0, "end": len(song[0]) / SR, "size": len(s.file)}
+    assert abs(len(heard(s.file)[0]) - len(song[0])) < 0.06 * SR
+
+
+def test_when_it_is_not_possible_the_visitor_reads_why(order):
+    with pytest.raises(fetch.Refused, match="no drums"):
+        order("pads", drums=0)
     with pytest.raises(fetch.Refused, match="Nobody sings"):
         order("track", voice=0)
-    with pytest.raises(fetch.Refused, match="no drums.*Nobody sings"):
-        order("both", drums=0, voice=0)

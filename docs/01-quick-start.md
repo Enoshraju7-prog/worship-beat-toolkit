@@ -17,17 +17,17 @@ Open **https://worship-beats.vercel.app**. A phone works too.
 | Sign in | Press **Sign in with Google** and choose your account. | Only then you can choose a song. The website keeps no name and no e-mail address. |
 | 1. Choose the song | Pick an audio or video file: MP3, M4A, WAV, MP4 and so on, up to 300 MB. | The better the recording, the cleaner the drums. |
 | 2. Choose the part | Type the start and the end, for example `1:55:45` and `1:59:05`, or press **Set to …** while the song plays. | 20 seconds to 12 minutes. Take the whole song: then there are more bars to choose from. |
-| 3. What do you want? | **Drum pads**, **Music without the voice**, or **Both**. | Both take about twice as long, and count as one song. |
+| 3. Choose a tab | **Beats** for the drum pads, **Without voice** for the music to sing with. | You want both? Make one first, then press **Take the voice out too**. Your song is still chosen. |
 | 4. Give it a name | It becomes the name of the project in Remixlive and of the MP3. | The speed is added on its own: `My Song 90`. |
-| 5. Make it | Press the button and stay on the page until it says that your song is sent. Then you can use other apps. It is ready in about two minutes, with both in about four. | Page closed? Open it again on the same device within a day. It goes on where it was. |
+| 5. Make it | Press the button and stay on the page until it says that your song is sent. Then you can use other apps. It is ready in about two minutes. | Page closed? Open it again on the same device within a day. It goes on where it was. |
 | 6. Listen | Tap the pads. **Hear the song order** plays them as in the song. | A beat repeats until you tap the next pad. |
 | 7. Correct it | Open **Does the beat feel wrong?** and choose half speed, double speed, or beat 1 earlier or later. | A correction takes about half a minute and costs no extra song. |
 | 8. Save the pads | **Download .rmxl**, or **Send to Remixlive** on an iPhone or iPad. | Next: [play it live](02-play-it-live.md). |
 | 9. Save the music | Find your key with **Transpose − +**, then **Download .mp3** or **Send the MP3**. | Save as many keys as you like. More: [music without the voice](10-music-without-the-voice.md). |
 
-![Three phone screens. One: sign in with Google first. Two: choose drum pads, music without the voice, or both. Three: the finished song with the Transpose buttons at plus two half steps](images/voice-and-key.jpg)
+![Three phone screens. One: sign in with Google first. Two: the tabs Beats and Without voice, with the chosen song below them. Three: the finished music with the Transpose buttons at minus two half steps](images/voice-and-key.jpg)
 
-One song is free for every Google account. How that is counted: [the website](06-the-website.md#one-free-song).
+Every Google account gets one song free in each tab. How that is counted: [the website](06-the-website.md#one-free-song).
 
 **You only have a YouTube link?** The website cannot take it. YouTube's rules do not let other websites download its videos or take the sound
 out of them, and YouTube blocks the servers. You can:
@@ -40,7 +40,7 @@ out of them, and YouTube blocks the servers. You can:
 
 ## B. Your own Mac
 
-It works on a Mac with macOS 14 or newer, best with an Apple chip (M1 or newer). An Intel Mac needs much more time for each song.
+It works on a Mac with macOS 14 or newer, best with an Apple chip (M1 or newer). An Intel Mac needs much more time for each song. Which one do you have? Apple menu, **About This Mac**: it says **Chip** (Apple) or **Processor** (Intel).
 
 ### Install and start it
 
