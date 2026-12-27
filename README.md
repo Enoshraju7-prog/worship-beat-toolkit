@@ -285,3 +285,9 @@ The code and the guides are under the [MIT license](LICENSE). The programs and m
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). This repository contains no songs, no separated drums, no packs and no lyrics.
 
 Worship Beats is an independent project. It is not connected to Remixlive, Mixvibes, Ableton or YouTube.
+
+## About
+
+Worship Beats turns the drums of a song into pads, so worship teams can play them live.
+
+Created by **Enosh RD**.
