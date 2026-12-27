@@ -231,7 +231,7 @@ python3.13 -m venv .venv
 
 ## B. Ask an AI assistant
 
-This repository also holds two **skills** for Claude Code and Codex. They contain every mistake that was made on real songs, and the test that finds it. The assistant reads them first and then does the whole job: from the link to the pack.
+This repository also holds three **skills** for Claude Code and Codex: two for beats, and one that [takes the voice out of a song](skills/remove-voice-track/SKILL.md). They contain every mistake that was made on real songs, and the test that finds it. The assistant reads them first and then does the whole job: from the link to the pack.
 
 The audio is processed on your computer. The assistant only reads the numbers that the scripts print.
 
@@ -485,7 +485,8 @@ The app does not. You give the parts their names. An AI assistant uses the times
 Separation is an estimate. Try another place in the song. If the drums are loops, `loops.py` can wash out most of it.
 
 **Can I keep the music and take out only the voice?**<br>
-Yes, with `--mode instrumental`, or `instrumental` under **Output audio**. All instruments stay together, so you cannot take out only the keyboard. Such pads have chords in them: two pads with the same speed do not always fit together.
+Yes, with `--mode instrumental`, or `instrumental` under **Output audio**. All instruments stay together, so you cannot take out only the keyboard. Such pads have chords in them: two pads with the same speed do not always fit together.<br>
+Do you want the **whole song** without the voice, to sing along, maybe in another key? That is [Take the voice out of a song](skills/remove-voice-track/SKILL.md).
 
 **Can I play the beat faster or slower than the recording?**<br>
 Yes. Change **Project BPM** before you export, for example from 90 to 92. The drums keep their pitch.
@@ -530,7 +531,8 @@ worship-beat-toolkit/
 ├── src/worship_beats/  the program behind the app and the commands
 ├── skills/             what an AI assistant reads and uses
 │   ├── extract-worship-beat-loops/   what a good pack is
-│   └── worship-beat-field-notes/     how not to get it wrong, with wb.py and loops.py
+│   ├── worship-beat-field-notes/     how not to get it wrong, with wb.py and loops.py
+│   └── remove-voice-track/           the whole song without the voice, to sing along, with track.py
 ├── docs/               longer guides
 ├── examples/           what a project file looks like
 ├── requirements/       the exact versions that were tested
@@ -556,6 +558,7 @@ Move or copy the **whole** job folder, because the files belong together.
 | --- | --- |
 | [Process flow](docs/process-flow.md) | you want the whole story from link to pads, in plain words |
 | [Picture-by-picture architecture](docs/architecture.md) | you want to see how a song moves through the program |
+| [Take the voice out of a song](skills/remove-voice-track/SKILL.md) | you want to sing along with the whole song, also in another key |
 | [Musical rules](docs/extraction-rules.md) | you want to know what makes a cut feel right |
 | [All commands](docs/commands.md) | you need an option |
 | [Troubleshooting](docs/troubleshooting.md) | something sounds or looks wrong |

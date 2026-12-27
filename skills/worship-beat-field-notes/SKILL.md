@@ -317,6 +317,19 @@ drum roll in it.
   a pickup, and the rhythm of the sung line showed the real beat 1.
 - 2-bar pattern (Dhootha)? Every beat 2 or 4 bars long, project quantize 8.
 
+### 18. A programmed kick under a real hand drum
+
+In Nannu Viduvaledayya `loops.py repeat` says PLAYED-BACK LOOPS, with 52 exact repeats per bar. Only the kick
+repeats. The tabla on top is played by a person and never comes back the same, except where verse 2
+is a copy of verse 1. Averaging would have kept the kick and washed out the tabla.
+
+- **Test:** take the average of the section away and compare what is left, 1 to 8 bars later. Nothing alike
+  (here 0.0 to 0.2)? Then it is played. Cut the best real takes with `wb.py`.
+- The exact kick still helps: it shows in every bar which beat is playing, and one cut offset fits all pads.
+- A low tone between the kicks can be the bass guitar or the big drum of the tabla. Compare it with the
+  separated bass: here it was the same note in only 5 % of the bars, so it was the drum.
+- A tabla is tuned (here to G). Say so in the guide: in another key its ring can sound a little off.
+
 ## Pack rules this user has confirmed
 
 - **Beats and fills are separate pads.** Beats are Loop, fills are One Shot. Never a
@@ -359,10 +372,9 @@ verify placements, CRC and that embedded WAVs are byte-identical.
 - Drums: `demucs -n htdemucs_ft --shifts 1 --overlap 0.5 --two-stems drums`.
 - Do not pass `--segment`. htdemucs's maximum is 7.8 s, which is also its default, and
   the CLI only accepts integers.
-- Instrumental (voice removed): estimate vocals with `--shifts 2 --two-stems vocals`,
-  then **subtract the vocal stem from the original master**. Demucs's own `no_vocals`
-  is a re-sum of instrument guesses; it removed more voice (0.26 vs 0.47 residue) but
-  lost 2.3 dB of real music even where nobody was singing. Offer both, let ears decide.
+- The song without the voice, to sing along: see [`remove-voice-track`](../remove-voice-track/SKILL.md).
+  An older note here said that Demucs' own `no_vocals` loses 2.3 dB of real music. Most likely Demucs had
+  only turned the file down to stop clipping. Check that every separated file peaks below 0.985.
 - Chords: detect the key first, but **do not restrict the chord vocabulary to that
   key** — borrowed chords become impossible to find. Settle major/minor by comparing
   the two thirds directly over long sustained windows.
@@ -399,3 +411,4 @@ VIRTUAL_ENV=$PWD/venv uv pip install demucs librosa soundfile soxr
 | Bangaram Adugaledu | 137 BPM, no loops | beat 1 sits on another beat in the second half: two grids |
 | Bethlehemulo Sandadi | 150 BPM, played loops | hi-hat and clap ahead of the kick; half a bar of slip in the middle; one pad had caught the next hit at its end |
 | Nazarethu Vaada | 138 BPM, **played loops** | four loops switched on and off, no drum rolls: the fillers are a pickup, a stop, a kick drop and the ending |
+| Nannu Viduvaledayya | 87.000 BPM, 4/4, programmed kick + **played tabla** | the loop test said loops, but only the kick was one; 8 beats and 8 fillers cut as real takes |
