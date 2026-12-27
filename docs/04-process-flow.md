@@ -15,6 +15,7 @@ the mistakes in the packs before them. The exact rules are in the skill
 | One pad is wrong | speed and beat 1 for the whole pack | that one pad |
 
 ```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 460, "rankSpacing": 30}}}%%
 flowchart TD
     A[Link + start and end time] --> B[1 · Get only that part of the audio]
     B --> C[2 · Separate the drums from the voice and keys]

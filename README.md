@@ -148,21 +148,22 @@ An example, song part by song part: [play it live](docs/02-play-it-live.md).
 ## 4. The whole workflow
 
 ```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 560, "rankSpacing": 26}}}%%
 flowchart TD
-  A["Your song<br/>a file, or a link on your own computer"] --> F["1 · fetch.py<br/>reads only the part you chose"]
-  F --> L["2 · Beat This!<br/>listens to the whole recording:<br/>where are the beats and the bar lines?"]
-  L --> S["3 · separate.py + Demucs<br/>takes the drums out"]
-  S --> G["4 · grid.py<br/>exact speed, beat 1, jumps in the song"]
-  G --> P["5 · pads.py<br/>picks beats that repeat well, real fillers, the ending<br/>and puts them into three columns"]
-  P --> C["6 · cut.py<br/>cuts them to the exact length"]
-  C --> K["7 · pack.py<br/>writes the .rmxl file, opens it again and checks it"]
+  A["Your song: a file, or a link on your own computer"] --> F["<b>1 · fetch.py</b> reads only the part you chose"]
+  F --> L["<b>2 · Beat This!</b> hears where the beats and the bar lines are"]
+  L --> S["<b>3 · separate.py</b> takes the drums out, with Demucs"]
+  S --> G["<b>4 · grid.py</b> finds the exact speed, beat 1 and jumps in the song"]
+  G --> P["<b>5 · pads.py</b> picks beats that repeat well, real fillers and the ending,<br/>and puts them into three columns"]
+  P --> C["<b>6 · cut.py</b> cuts them to the exact length"]
+  C --> K["<b>7 · pack.py</b> writes the .rmxl file, opens it again and checks it"]
   K --> Y["You listen on the page"]
   Y -- "the count feels wrong" --> G
   Y -- "good" --> R["Remixlive on your phone"]
 ```
 
 Two of the steps use small neural networks that were trained to hear: **Beat This!** finds beats, **Demucs** takes the drums out. Everything
-else is normal Python with fixed rules, so the same song always gives the same pads. There is no chat AI in it and no paid service.
+else is normal Python with fixed rules, so the same song on the same computer always gives the same pads. There is no chat AI in it and no paid service.
 
 **Where it runs.** On the website, every song gets its own server, which is started for this one song and deleted after 12 minutes at the
 latest. On your own computer, the same program runs there. Both use the same code in [`backend/app`](backend/app).
