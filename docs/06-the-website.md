@@ -4,7 +4,7 @@ How https://worship-beats.vercel.app works behind the page, which rules it has, 
 
 - [What happens to one song](#what-happens-to-one-song)
 - [One free song](#one-free-song)
-- [The plan](#the-plan)
+- [Selling songs](#selling-songs)
 - [What it costs to run](#what-it-costs-to-run)
 - [Why there are no YouTube links](#why-there-are-no-youtube-links)
 - [What is remembered](#what-is-remembered)
@@ -50,7 +50,7 @@ sequenceDiagram
 | **Without sign-in,** the free song belongs to the internet connection, and a cookie remembers it too. | A private window or another browser does not give a second one. |
 | **With Google sign-in,** the free song belongs to the Google account. | It also holds when somebody changes the network. |
 | With sign-in, at most 5 free songs a day from one internet connection. | Many new accounts at one place do not help. |
-| 6 tries a day (40 with the plan), one song at a time. | Nobody can block the site for the others. |
+| 6 tries a day (40 with a code or the plan), one song at a time. | Nobody can block the site for the others. |
 
 What it cannot do: without sign-in, people who share one connection share the free song, and somebody who changes from Wi-Fi to mobile data gets a second one.
 **Switch on Google sign-in** to close that gap:
@@ -60,8 +60,61 @@ What it cannot do: without sign-in, people who share one connection share the fr
 2. Set it in Vercel as `GOOGLE_CLIENT_ID` and deploy again. The page then shows the Google button on its own.
 
 **You are the owner?** `npm run owner-link` writes a private link. Open it once on each of your devices, and there is no limit for you there.
+Never share it: it also opens [your shop](#songs-by-upi).
 
-## The plan
+## Selling songs
+
+One song is free. If you want to sell more, there are two ways, and both are switched off at the start:
+
+| | Songs by UPI | A monthly plan |
+| --- | --- | --- |
+| The customer | pays once, for example ₹250 for 5 songs | is charged every month |
+| The money | goes straight to your UPI ID | goes through Razorpay, which keeps a fee |
+| Your work | you check each payment and send a code | none |
+| You need | a UPI ID and a WhatsApp number or an e-mail address | a Razorpay account and Google sign-in |
+
+If both are switched on, the page offers the songs by UPI.
+
+### Songs by UPI
+
+You do everything on the page **Your shop**, best on your phone. Open your [private link](#put-your-own-copy-online) once, then tap *Your shop* at the top.
+
+![Three phone screens: the customer pays 250 rupees with a QR code, you make the code, the customer gets an invoice](images/shop.jpg)
+
+**Set it up, once**
+
+1. Fill in the settings: price, songs, days, your UPI ID, the name on the invoice, and how customers reach you.
+2. Tick *I am not registered for GST* only if that is true. The invoice then says that no GST is charged.
+3. Tick *Sell songs on the website* and save. From then on, visitors see the price.
+
+**For every sale**
+
+```mermaid
+sequenceDiagram
+  participant C as Customer
+  participant Y as You
+  participant S as Your shop
+  C->>Y: pays by UPI
+  C->>Y: name and reference number, on WhatsApp
+  Y->>Y: is the money in my UPI app?
+  Y->>S: name, amount and reference number
+  S-->>Y: a code and an invoice
+  Y->>C: sends both on WhatsApp
+  C->>C: opens the link, the songs are ready
+```
+
+> **Always look into your own UPI app before you make a code.** A screenshot of a payment can be faked. The website cannot see your bank account.
+
+**Good to know**
+
+- **The code** works on all devices of the customer, and the songs are shared between them. It ends on the last day that the invoice names.
+- **The invoice** has the next number (`WB-0001`, `WB-0002`, …), your details, the customer, the date, the amount and the reference number. The customer opens it with a link and can save it as a PDF.
+- **One payment gives one code.** The same reference number is refused the second time.
+- **Cancel a sale** and its code stops working, and the invoice says so. You send the money back yourself, in your UPI app.
+- **New price or more songs?** Change the settings. Codes and invoices that you already sent stay as they are. If somebody still paid the old price, type the amount that arrived, and the invoice shows it.
+- **UPI apps differ.** Some do not accept a payment that a website has filled in. The page therefore also shows a QR code and the UPI ID itself.
+
+### A monthly plan
 
 The code for a monthly plan with [Razorpay Subscriptions](https://razorpay.com/docs/payments/subscriptions/) is ready and tested against a stand-in, not
 against the real Razorpay. It stays closed until all of these are set: `GOOGLE_CLIENT_ID`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`,
@@ -73,12 +126,14 @@ against the real Razorpay. It stays closed until all of these are set: `GOOGLE_C
 - After **cancelling**, the paid month still counts.
 - On the public site only **live keys** open the plan. Test keys do nothing there.
 
-**Before you take money**
+### Before you take money
 
-- [ ] Vercel's free plan is for [personal or non-commercial use](https://vercel.com/legal/terms). A paid service needs Vercel Pro.
-- [ ] A Razorpay account needs [identity documents](https://razorpay.com/docs/payments/business-types-kyc-documents/), and a site with contact address, terms and refund rules.
-- [ ] [Razorpay's terms](https://razorpay.com/terms/) forbid unauthorized copies of music. Customers need the right to use the songs they choose.
-- [ ] Try one payment and one cancellation yourself, with test keys on your own computer first.
+- [ ] **Vercel Pro.** Vercel's free plan is for [personal or non-commercial use](https://vercel.com/legal/terms). Switch to Pro first, then raise `MONTH_MINUTES`.
+- [ ] **Permission for the songs.** Customers need the right to use the recordings they choose. Say so, as this site does under *Questions*.
+- [ ] **Tax.** The invoice is a simple one, without GST. Are you registered for GST, or not sure? Ask an accountant first.
+- [ ] **A real test.** Buy from yourself once, with another phone, and cancel that sale again.
+- [ ] Only for the monthly plan: a Razorpay account needs [identity documents](https://razorpay.com/docs/payments/business-types-kyc-documents/), and a site with contact address, terms and refund rules.
+      [Its terms](https://razorpay.com/terms/) forbid unauthorized copies of music.
 
 ## What it costs to run
 
@@ -86,6 +141,9 @@ Vercel's free plan includes [5 hours of computing time](https://vercel.com/docs/
 so there is room for **about 70 songs a month**. When the time is used up, Vercel refuses new servers. It does not send a bill.
 
 The site stops a little earlier by itself (`MONTH_MINUTES`) and says when there is room again. When people pay, free songs may use only 60 % of the time.
+
+On Vercel Pro there are [no free hours](https://vercel.com/docs/sandbox/pricing), but the price of the plan includes [$20 of usage each month](https://vercel.com/docs/plans/pro-plan). A song costs less than five cents of it.
+With `MONTH_MINUTES=1500` there is room for about 350 songs, and the usage stays below those $20.
 
 ## Why there are no YouTube links
 
@@ -103,11 +161,12 @@ On [your own computer](01-quick-start.md#b-your-own-mac) a link works, for your 
 | --- | --- | --- |
 | The song and the pads | on the server of this one song | 12 minutes at the latest |
 | A code for the visitor, the times of the songs, the number of the plan | a private file in Vercel Blob | until you delete it |
-| Sign-in and free song | two cookies on the visitor's device | 400 days |
+| Only for buyers: name, reference number, amount and date, for the invoice | a private file in Vercel Blob | until you delete it |
+| Sign-in, free song and bought codes | cookies on the visitor's device | 400 days |
 | The last pads | in the visitor's browser | until the next song |
 
 The code is made from the Google account or the internet address with a secret, and cannot be turned back. No name, no e-mail address and no
-internet address is stored.
+internet address is stored, except the name that a buyer gives for the invoice.
 
 ## All settings
 
@@ -115,12 +174,13 @@ Set them in Vercel under *Settings → Environment Variables*, or in `frontend/.
 
 | Name | Needed? | What it does |
 | --- | --- | --- |
-| `APP_SECRET` | yes | At least 32 random characters. All keys and codes are made with it. If you change it, everybody starts from zero. |
+| `APP_SECRET` | yes | At least 32 random characters. All keys and codes are made with it. If you change it, everybody starts from zero, your private link ends, and links to old invoices stop working. |
 | `BLOB_READ_WRITE_TOKEN` | yes | Opens the private store that counts the songs. Vercel sets it when you connect the store. |
 | `GOOGLE_CLIENT_ID` | no | Switches on sign-in with Google. |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_PLAN_ID` | no | Switch on the plan, together with `PLAN_SONGS` and sign-in. |
 | `PLAN_SONGS` | no | How many songs the plan has in a month. |
 | `MONTH_MINUTES` | no, 270 | Computing time in minutes that all songs together may use in 30 days. |
+| `NOTES_IN` | only for tests | Keeps all notes in a folder of the store, for example `test/`, away from the real customers. |
 | `AT_ONCE` | no, 5 | How many songs can be made at the same time. |
 | `BEATS_AT=home` | never on Vercel | Runs the engine on your own computer. `npm run home` sets it. |
 

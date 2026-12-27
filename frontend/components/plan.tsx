@@ -1,13 +1,50 @@
 "use client";
 import { useState } from "react";
 import { script, send, useMe } from "./me.tsx";
+import { Upi } from "./upi.tsx";
 
 type Checkout = new (o: object) => { open(): void; on(e: string, f: () => void): void };
 
 export function Plan() {
-  const { me, look, signIn } = useMe();
-  const [busy, setBusy] = useState(false), [note, setNote] = useState<{ text: string; good?: boolean } | null>(null), [sure, setSure] = useState(false);
+  const { me } = useMe();
   if (!me || me.kind === "home" || me.kind === "owner") return null;
+  return (
+    <section className="block" id="plan" aria-labelledby="plan-title">
+      <h2 id="plan-title">One song is free</h2>
+      <div className="plans">
+        <div className="card offer">
+          <h3>Free</h3>
+          <p className="price">1 song</p>
+          <p>The whole song, up to 12 minutes, with all its beats and fillers. Corrections are included.</p>
+        </div>
+        <div className="card offer more">{me.code || me.plan?.upi ? <Songs /> : <Monthly />}</div>
+      </div>
+    </section>
+  );
+}
+
+/** a number of songs, paid once by UPI. The customer gets a code */
+function Songs() {
+  const { me } = useMe(), [open, setOpen] = useState<"" | "buy" | "code">("");
+  const { plan, left, songs, until, code } = me!;
+  return (
+    <>
+      <h3>{code ? "Your songs" : "More songs"}</h3>
+      {code ? <p className="price">{left}<small> of {songs} songs left</small></p> : <p className="price">{plan!.price}<small> for {plan!.songs} songs</small></p>}
+      <p>{code ? `Use them until ${new Date(until!).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "Asia/Kolkata" })}, on all your devices.` : `Use them within ${plan!.days} days, on all your devices. You pay once by UPI and get an invoice. Nothing is charged again by itself.`}</p>
+      <div className="row start">
+        {plan?.upi && <button className={code && left ? "btn" : "btn main"} onClick={() => setOpen("buy")}>Get {plan.songs} {code ? "more songs" : "songs"}</button>}
+        <button className="link" onClick={() => setOpen("code")}>I have {code ? "another" : "a"} code</button>
+      </div>
+      {open && <Upi plan={open === "buy" ? plan : null} close={() => setOpen("")} />}
+    </>
+  );
+}
+
+/** the monthly plan of a payment service. The owner has to set its keys first */
+function Monthly() {
+  const { me: visitor, look, signIn } = useMe(), me = visitor!;
+  const [busy, setBusy] = useState(false), [note, setNote] = useState<{ text: string; good?: boolean } | null>(null), [sure, setSure] = useState(false);
   const { plan } = me, mine = me.kind === "plan";
   const day = me.until ? new Date(me.until).toLocaleDateString("en-GB", { day: "numeric", month: "long" }) : "";
 
@@ -47,26 +84,16 @@ export function Plan() {
   };
 
   return (
-    <section className="block" id="plan" aria-labelledby="plan-title">
-      <h2 id="plan-title">One song is free</h2>
-      <div className="plans">
-        <div className="card offer">
-          <h3>Free</h3>
-          <p className="price">1 song</p>
-          <p>The whole song, up to 12 minutes, with all its beats and fillers. Corrections are included.</p>
-        </div>
-        <div className="card offer more">
-          <h3>Plan</h3>
-          {plan ? <p className="price">{plan.price}<small> a {plan.every}</small></p> : <p className="price">Coming soon</p>}
-          <p>{mine ? `${me.left} of ${me.songs} songs left. ${me.ending ? `The plan ends on ${day}.` : `New songs on ${day}.`}` : plan ? `${plan.songs} songs every ${plan.every}. You can cancel at any time.` : "For people who need new songs every week. You will pay monthly and can cancel at any time."}</p>
-          {plan && !mine && <button className="btn main" disabled={busy} onClick={() => void buy()}>Get the plan</button>}
-          {mine && !me.ending && (sure
-            ? <div className="row"><button className="btn small" disabled={busy} onClick={() => void cancel()}>Yes, cancel it</button><button className="btn small ghost" onClick={() => setSure(false)}>Keep it</button></div>
-            : <button className="link" onClick={() => setSure(true)}>Cancel the plan</button>)}
-          {mine && me.ending && plan && <button className="btn" disabled={busy} onClick={() => void buy()}>Start it again</button>}
-          {note && <p className={note.good ? "good" : "bad"} role="status">{note.text}</p>}
-        </div>
-      </div>
-    </section>
+    <>
+      <h3>Plan</h3>
+      {plan ? <p className="price">{plan.price}<small> a {plan.every}</small></p> : <p className="price">Coming soon</p>}
+      <p>{mine ? `${me.left} of ${me.songs} songs left. ${me.ending ? `The plan ends on ${day}.` : `New songs on ${day}.`}` : plan ? `${plan.songs} songs every ${plan.every}. You can cancel at any time.` : "For people who need new songs every week."}</p>
+      {plan && !mine && <button className="btn main" disabled={busy} onClick={() => void buy()}>Get the plan</button>}
+      {mine && !me.ending && (sure
+        ? <div className="row"><button className="btn small" disabled={busy} onClick={() => void cancel()}>Yes, cancel it</button><button className="btn small ghost" onClick={() => setSure(false)}>Keep it</button></div>
+        : <button className="link" onClick={() => setSure(true)}>Cancel the plan</button>)}
+      {mine && me.ending && plan && <button className="btn" disabled={busy} onClick={() => void buy()}>Start it again</button>}
+      {note && <p className={note.good ? "good" : "bad"} role="status">{note.text}</p>}
+    </>
   );
 }

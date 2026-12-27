@@ -206,7 +206,7 @@ export function Maker() {
           </div>
         )}
         {trouble && (
-          <div className="bad" role="alert"><p>{trouble.text}</p>{trouble.plan && <a className="btn small" href="#plan">See the plan</a>}</div>
+          <div className="bad" role="alert"><p>{trouble.text}</p>{trouble.plan && <a className="btn small" href="#plan">{me?.plan ? "Get more songs" : "See the plan"}</a>}</div>
         )}
         <button className="btn main big" disabled={!chosen}>Make the pads{chosen && length >= SHORTEST && length <= LONGEST ? <small>{showLength(length)}</small> : null}</button>
         <p className="small center">{me?.kind === "nobody" ? "One song is free. You sign in with Google first." : me?.kind === "free" && me.left ? "This song is free." : me?.kind === "plan" ? `${me.left} of ${me.songs} songs left.` : " "}</p>

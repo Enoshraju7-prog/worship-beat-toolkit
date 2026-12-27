@@ -1,11 +1,11 @@
-// Who may make a song now? One song is free, more need the plan. The computing time of the whole site is limited too.
+// Who may make a song now? One song is free, more need a code or the plan. The computing time of the whole site is limited too.
 import type { Seen } from "./machine.ts";
 
 export type Visitor =
   | { kind: "owner"; who: string }
   | { kind: "home"; who: string }
   | { kind: "nobody"; who: string }
-  | { kind: "plan"; who: string; plan: string; used: number; songs: number; from: number; until: number; ending: boolean }
+  | { kind: "plan"; who: string; plan: string; used: number; songs: number; from: number; until: number; ending: boolean; code?: boolean }
   | { kind: "free"; who: string; used: number; net: string };
 
 export type No = { status: number; error: string; plan?: boolean; signin?: boolean };
@@ -23,15 +23,17 @@ export function refuse(v: Visitor, seen: Seen[], selling = false, now = Date.now
   if (v.kind === "home") return null;
   if (v.kind === "nobody") return { status: 401, signin: true, error: "Sign in with Google to make your free song." };
   if (left(v) < 1)
-    return v.kind === "plan"
+    return v.kind === "plan" && v.code
+      ? { status: 402, plan: true, error: `All ${v.songs} songs of your code are used.${selling ? " You can buy new ones below." : ""}` }
+      : v.kind === "plan"
       ? { status: 402, error: `You have used all ${v.songs} songs of this month.${v.until > now && !v.ending ? ` New ones start on ${day(v.until)}.` : ""}` }
-      : { status: 402, plan: true, error: "Your free song is used. You need the plan for more songs." };
+      : { status: 402, plan: true, error: "Your free song is used." + (selling ? " You can buy more songs below." : " More songs will come with the plan.") };
   const running = seen.filter((s) => s.running), month = seen.filter((s) => s.at > now - 30 * DAY);
   if (v.kind !== "owner") {
     if (running.some((s) => s.who === v.who && !s.done)) return { status: 409, error: "Your other song is still being made. Wait for it, or cancel it first." };
     if (seen.filter((s) => s.who === v.who && s.at > now - DAY).length >= (v.kind === "free" ? 6 : 40)) return { status: 429, error: "That was a lot of tries for one day. Please come back tomorrow." };
     if (v.kind === "free" && seen.filter((s) => s.net === v.net && s.done && s.at > now - DAY).length >= 5)
-      return { status: 429, plan: true, error: "Your internet connection has used its free songs for today. Come back tomorrow, or get the plan." };
+      return { status: 429, plan: true, error: "Your internet connection has used its free songs for today. Come back tomorrow" + (selling ? ", or buy more songs below." : ".") };
     const used = month.reduce((n, s) => n + s.cpu, 0) / 60_000 + running.length * 4;
     if (used >= minutes * (v.kind === "free" && selling ? 0.6 : 1)) {
       const oldest = Math.min(now, ...month.filter((s) => s.cpu > 0).map((s) => s.at));

@@ -7,6 +7,9 @@ export function foreign(req: Request) {
   return !from || !URL.canParse(from) || new URL(from).host !== here;
 }
 
+/** the same for addresses that only answer. Browsers before iOS 16.4 do not say where a question comes from, so nothing is fine too */
+export const elsewhere = (req: Request) => !["same-origin", null].includes(req.headers.get("sec-fetch-site"));
+
 export async function read(req: Request): Promise<Record<string, unknown>> {
   const text = await req.text();
   if (text.length > 4000) return {};

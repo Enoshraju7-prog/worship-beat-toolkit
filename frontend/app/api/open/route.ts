@@ -15,7 +15,7 @@ export async function POST(req: Request) {
     if (!song.counted) {
       const v = await visitor();
       if (v.kind === "nobody") return reply({ error: "Please sign in again to get your song.", signin: true }, 401);
-      if (!(await count(v, b.id))) return reply({ error: "Your free song is used. You need the plan for more songs.", plan: true }, 402);
+      if (!(await count(v, b.id))) return reply({ error: "You have no song left.", plan: true }, 402);
       await song.count();
     }
     return reply({ pack: packKey(b.id) });

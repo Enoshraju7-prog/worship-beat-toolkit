@@ -1,5 +1,5 @@
 // Who is asking? With Google sign-in the free song belongs to the Google account, so a private window does not give another one.
-// As long as no Google key is set, the free song belongs to the internet connection instead.
+// As long as no Google key is set, the free song belongs to the internet connection instead. A bought code goes before all of that.
 import { cookies, headers } from "next/headers";
 import { clientId } from "./google.ts";
 import { HOME } from "./home.ts";
@@ -8,6 +8,7 @@ import { FREE, type Visitor } from "./limits.ts";
 import { network } from "./network.ts";
 import { SONGS, planOf } from "./pay.ts";
 import { change, forFree, inPlan, person } from "./people.ts";
+import { holder } from "./shop.ts";
 
 const keep = { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 400 * 86400 } as const;
 
@@ -15,6 +16,8 @@ export async function visitor(): Promise<Visitor> {
   if (HOME) return { kind: "home", who: "home" };
   const jar = await cookies(), h = await headers();
   if (unseal("owner", jar.get("owner")?.value)) return { kind: "owner", who: "owner" };
+  const bought = await fromCode(codes(jar.get("codes")?.value));
+  if (bought) return bought;
   const net = network(h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0].trim() ?? "local");
   const me = unseal("me", jar.get("me")?.value);
   if (clientId() && !me) return { kind: "nobody", who: "" };
@@ -27,6 +30,28 @@ export async function visitor(): Promise<Visitor> {
   const here = clientId() ? 0 : Number(unseal("made", jar.get("made")?.value) ?? 0);
   return { kind: "free", who, net, used: Math.max(forFree(p), here) };
 }
+
+const codes = (cookie?: string) => unseal("codes", cookie)?.split("~") ?? [];
+
+/** the codes on this device: first the one with songs left that ends first */
+async function fromCode(all: string[]): Promise<Visitor | null> {
+  const good = [];
+  for (const [code, { code: c, made }] of await Promise.all(all.map(async (code) => [code, await person(holder(code))] as const)))
+    if (c && !c.stopped && c.until > Date.now()) good.push({ kind: "plan" as const, code: true, who: holder(code), plan: code, used: made.length, songs: c.songs, from: 0, until: c.until, ending: true });
+  return good.sort((a, b) => Number(b.used < b.songs) - Number(a.used < a.songs) || a.until - b.until)[0] ?? null;
+}
+
+/** the customer typed a code, or opened the link that came with it. A text back = why it does not work */
+export async function redeem(code: string) {
+  const { code: c } = await person(holder(code)), jar = await cookies();
+  if (!c) return "This code does not exist. Check the letters and numbers.";
+  if (c.stopped) return "This code was cancelled. Please write to us.";
+  if (c.until < Date.now()) return "This code has ended. You can buy new songs below.";
+  jar.set("codes", seal("codes", [code, ...codes(jar.get("codes")?.value).filter((x) => x !== code)].slice(0, 4).join("~")), keep);
+  return null;
+}
+
+export const isOwner = async () => !HOME && !!unseal("owner", (await cookies()).get("owner")?.value);
 
 /** a song is finished: it counts once, however often the page asks. false = this visitor has no song left */
 export async function count(v: Visitor, id: string) {

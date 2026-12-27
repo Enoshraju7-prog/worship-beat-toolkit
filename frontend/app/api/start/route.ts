@@ -1,6 +1,7 @@
 import { refuse } from "@/lib/limits.ts";
 import { begin, seen } from "@/lib/machine.ts";
 import { planOpen } from "@/lib/pay.ts";
+import { settings } from "@/lib/shop.ts";
 import { foreign, read, reply } from "@/lib/reply.ts";
 import { HOME } from "@/lib/home.ts";
 import { LONGEST, SHORTEST, videoId } from "@/lib/time.ts";
@@ -20,7 +21,7 @@ export async function POST(req: Request) {
   if (link && !videoId(link)) return reply({ error: "That does not look like a YouTube link." }, 400);
   try {
     const who = await visitor();
-    const no = refuse(who, await seen(), planOpen());
+    const no = refuse(who, await seen(), planOpen() || (!HOME && (await settings()).open));
     if (no) return reply({ error: no.error, plan: no.plan, signin: no.signin }, no.status);
     return reply(await begin({ start, end, name, link }, who.who, who.kind === "free" ? who.net : "none"));
   } catch (e) {
