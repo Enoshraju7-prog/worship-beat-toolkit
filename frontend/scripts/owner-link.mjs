@@ -10,8 +10,10 @@ if (!site || !URL.canParse(site)) {
   process.exit(1);
 }
 const link = `${new URL(site).origin}/#owner=${encodeURIComponent(seal("owner", "me"))}`;
-writeFileSync("../my-private-link.txt", `Open this link once on every phone or computer that you use. After that, Worship Beats has no limit for you there.
-Do not share it: anyone who has it can use up the songs of your site.
+writeFileSync("../my-private-link.txt", `Open this link once on every phone or computer that you use. After that, Worship Beats has no limit for you there,
+and the button "Your shop" at the top opens the page where you make codes and invoices for your customers.
+
+Never share this link: anyone who has it can make songs and codes, see your customers, and change the UPI ID that gets the money.
 
 ${link}
 `, { mode: 0o600 });

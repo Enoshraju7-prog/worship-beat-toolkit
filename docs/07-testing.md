@@ -13,12 +13,12 @@ DEV=1 bash scripts/setup.sh
 | Tests | Command | What they check |
 | --- | --- | --- |
 | Beat engine, 16 tests | `cd backend && .venv/bin/python -m pytest -q` | From the drums to the finished file, with a made-up song whose speed and beat 1 are known. One test goes the whole way from a sound file, with both listening programs. It runs only with `WHOLE_SONG=1` in front |
-| Website, 31 tests | `cd frontend && npm run check && npm test` | Every rule about the free song, sign-in and the plan, the pads on the page, and typed times and links |
+| Website, 39 tests | `cd frontend && npm run check && npm test` | Every rule about the free song, sign-in, codes, invoices and the plan, the pads on the page, and typed times and links |
 | Skill scripts, 3 tests | `python -m pytest -q tests` in the [environment of the skills](01-quick-start.md#c-an-ai-assistant), with `pytest` added | Loops or live drummer, rebuilding the loops, finding a hidden loop |
 
 They need no song, no key and no internet. GitHub runs them for every change. When something about the installation changes, it also installs everything on an Intel Mac and
 makes a pack there.
-Google and Razorpay are replaced by stand-ins that answer in the same form.
+Google and Razorpay are replaced by stand-ins that answer in the same form. No test sends money.
 
 ## Real songs
 

@@ -2,9 +2,11 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon, Mark } from "./icons.tsx";
 
-export type Offer = { price: string; every: string; songs: number };
-export type Me = { kind: "owner" | "home" | "nobody" | "plan" | "free" | "unknown"; left: number; google: string | null; plan: Offer | null; songs?: number; until?: number; ending?: boolean };
-type Shared = { me: Me | null; look: () => Promise<Me | null>; signIn: () => Promise<boolean>; leave: () => Promise<void> };
+/** `every` belongs to the monthly plan, `days` and `upi` to songs that are paid once by UPI */
+export type Offer = { price: string; songs: number; every?: string; days?: number; upi?: { id: string; name: string; amount: number; phone: string; mail: string } };
+export type Me = { kind: "owner" | "home" | "nobody" | "plan" | "free" | "unknown"; left: number; google: string | null; plan: Offer | null; songs?: number; until?: number; ending?: boolean; code?: boolean };
+type Note = { text: string; good?: boolean };
+type Shared = { me: Me | null; look: () => Promise<Me | null>; signIn: () => Promise<boolean>; leave: () => Promise<void>; use: (code: string) => Promise<Note>; hello: Note | null };
 const Ctx = createContext<Shared>(null!);
 export const useMe = () => useContext(Ctx);
 
@@ -31,7 +33,7 @@ type Google = { accounts: { id: { initialize(o: object): void; renderButton(el: 
 
 export function MeProvider({ children }: { children: ReactNode }) {
   const [me, set] = useState<Me | null>(null);
-  const [note, setNote] = useState("");
+  const [note, setNote] = useState(""), [hello, setHello] = useState<Note | null>(null);
   const dialog = useRef<HTMLDialogElement>(null), spot = useRef<HTMLDivElement>(null), done = useRef<(ok: boolean) => void>(null);
 
   const look = useCallback(async () => {
@@ -44,12 +46,22 @@ export function MeProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  /** a code that was bought. It stays on this device */
+  const use = useCallback(async (code: string): Promise<Note> => {
+    const r = await send("/api/code", { code });
+    if (!r.ok) return { text: r.data.error ?? "Please try again." };
+    const left = (await look())?.left ?? 0;
+    return { text: `Your code works. ${left} ${left === 1 ? "song is" : "songs are"} ready on this device.`, good: true };
+  }, [look]);
+
+  // the owner's private link, or the link that came with a code
   useEffect(() => {
-    const key = location.hash.match(/^#owner=(.+)$/)?.[1];
+    const [, what, key] = location.hash.match(/^#(owner|code)=(.+)$/) ?? [];
     if (!key) return void look();
     history.replaceState(null, "", location.pathname);
-    void send("/api/me", { owner: decodeURIComponent(key) }).then(look);
-  }, [look]);
+    if (what === "owner") void send("/api/me", { owner: decodeURIComponent(key) }).then(look);
+    else void use(key).then((n) => (setHello(n), n.good ? undefined : look()));
+  }, [look, use]);
 
   const signIn = useCallback(async () => {
     const id = me?.google;
@@ -85,7 +97,7 @@ export function MeProvider({ children }: { children: ReactNode }) {
   }, [look]);
 
   return (
-    <Ctx value={{ me, look, signIn, leave }}>
+    <Ctx value={{ me, look, signIn, leave, use, hello }}>
       {children}
       <dialog ref={dialog} className="card sheet" aria-labelledby="signin-title" onClose={() => (done.current?.(false), (done.current = null))}>
         <button className="round x" aria-label="Close" onClick={() => dialog.current?.close()}><Icon name="close" /></button>
@@ -101,22 +113,26 @@ export function MeProvider({ children }: { children: ReactNode }) {
 const count = (n: number) => `${n} ${n === 1 ? "song" : "songs"} left`;
 
 export function Header() {
-  const { me, signIn, leave } = useMe();
+  const { me, signIn, leave, hello } = useMe();
   const flip = () => {
     const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = localStorage.theme = t;
   };
   return (
+    <>
     <header className="top wrap">
       <a href="/" className="brand"><Mark /><b>Worship Beats</b></a>
       <div className="top-r">
-        {me && me.kind !== "nobody" && me.kind !== "unknown" && (
-          <span className="pill">{me.kind === "owner" ? "Owner" : me.kind === "home" ? "On this computer" : me.kind === "plan" ? count(me.left) : me.left ? "1 free song" : "Free song used"}</span>
+        {me?.kind === "owner" && <a className="btn small" href="/shop">Your shop</a>}
+        {me && me.kind !== "owner" && me.kind !== "nobody" && me.kind !== "unknown" && (
+          <span className="pill">{me.kind === "home" ? "On this computer" : me.kind === "plan" ? count(me.left) : me.left ? "1 free song" : "Free song used"}</span>
         )}
         {me?.kind === "nobody" && <button className="btn small" onClick={() => void signIn()}>Sign in</button>}
-        {me && me.google && (me.kind === "plan" || me.kind === "free") && <button className="link hide-s" onClick={() => void leave()}>Sign out</button>}
+        {me && me.google && ((me.kind === "plan" && !me.code) || me.kind === "free") && <button className="link hide-s" onClick={() => void leave()}>Sign out</button>}
         <button className="round" onClick={flip} aria-label="Switch between light and dark"><span className="is-light"><Icon name="moon" /></span><span className="is-dark"><Icon name="sun" /></span></button>
       </div>
     </header>
+    {hello && <div className="wrap"><p className={hello.good ? "good" : "bad"} role="status">{hello.text}</p></div>}
+    </>
   );
 }

@@ -35,6 +35,7 @@ The drum model is checked before it is opened. Its SHA-256 number has to be `ba3
 | [@vercel/sandbox](https://github.com/vercel/sandbox), [@vercel/blob](https://github.com/vercel/storage) | servers for the songs, store for the counter | Apache-2.0 |
 | [jose](https://github.com/panva/jose) | checks the Google sign-in | MIT |
 | [fflate](https://github.com/101arrowz/fflate) | opens the pack in the browser | MIT |
+| [uqr](https://github.com/unjs/uqr) | draws the QR code for a payment | MIT |
 | Space Grotesk, Inter, JetBrains Mono, Manrope, Geist Mono | the fonts, from [Google Fonts](https://fonts.google.com/) | SIL Open Font License |
 
 ## Installing and the skills

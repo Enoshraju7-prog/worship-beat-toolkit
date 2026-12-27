@@ -2,17 +2,21 @@ import { account, clientId } from "@/lib/google.ts";
 import { HOME } from "@/lib/home.ts";
 import { left } from "@/lib/limits.ts";
 import { offer } from "@/lib/pay.ts";
-import { foreign, read, reply } from "@/lib/reply.ts";
+import { elsewhere, foreign, read, reply } from "@/lib/reply.ts";
+import { forSale } from "@/lib/shop.ts";
 import { enter, leave, own, visitor } from "@/lib/visitor.ts";
+
+/** by UPI if the owner opened the shop, else the monthly plan if there is one */
+const selling = async () => (await forSale()) ?? (await offer());
 
 /** what the page shows at the top: who you are, how many songs are left, and what the plan costs if there is one */
 export async function GET(req: Request) {
   const google = clientId();
   if (HOME) return reply({ kind: "home", left: 999, google: null, plan: null });
-  if (req.headers.get("sec-fetch-site") !== "same-origin") return reply({ kind: "unknown", left: 1, google, plan: null });
+  if (elsewhere(req)) return reply({ kind: "unknown", left: 1, google, plan: null });
   try {
-    const [v, plan] = await Promise.all([visitor(), offer().catch(() => null)]);
-    return reply({ kind: v.kind, left: left(v), google, plan, ...(v.kind === "plan" && { songs: v.songs, until: v.until, ending: v.ending }) });
+    const [v, plan] = await Promise.all([visitor(), selling().catch(() => null)]);
+    return reply({ kind: v.kind, left: left(v), google, plan, ...(v.kind === "plan" && { songs: v.songs, until: v.until, ending: v.ending, code: v.code }) });
   } catch (e) {
     console.error("me", e instanceof Error ? e.message : e);
     return reply({ kind: "unknown", left: 1, google, plan: null });

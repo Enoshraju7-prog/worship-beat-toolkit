@@ -9,7 +9,7 @@ const RIGHTS: [string, string] = ["May I use any song?", "Use only recordings th
 const WEBSITE = [
   OPEN, BEST, CLEAN,
   ["Why can’t I paste a YouTube link?", "YouTube does not allow other websites to download its videos or take the sound out of them, and it blocks our server. So choose a file of the song. Is the video on your own channel? Then you can download it in YouTube Studio: open Content, go to the video, open its menu and choose Download."],
-  ["What happens to my song?", "It goes to a server that works only for you. That server is deleted after 12 minutes at the latest, with your song on it. We keep no music, no name and no e-mail, only a code that counts your songs."],
+  ["What happens to my song?", "It goes to a server that works only for you. That server is deleted after 12 minutes at the latest, with your song on it. We keep no music, only a code that counts your songs. If you buy songs, we keep your invoice too."],
   RIGHTS,
 ];
 const HOME = [
