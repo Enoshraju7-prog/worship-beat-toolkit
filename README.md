@@ -3,10 +3,12 @@
 > Choose a song and the part you want. You get **one file for the Remixlive app** with the real drums of that recording:
 > **beats** that keep looping while you sing, and **fillers** that play once at the end of a line.
 > The drums come from the song itself. They are not a computer-made beat at the same speed.
+>
+> **Or take the voice out:** you get the music of the whole song as an MP3, in the key that fits your voice, and sing over it.
 
-**Website:** https://worship-beats.vercel.app (with an audio or video file of the song)  
+**Website:** https://worship-beats.vercel.app (sign in with Google, then choose an audio or video file)  
 **YouTube link instead of a file?** That works [on your own computer](#b-on-your-own-computer-youtube-links-work-here)  
-**All guides:** [quick start](docs/01-quick-start.md) · [play it live](docs/02-play-it-live.md) · [how it works](docs/03-how-it-works.md) · [more](#8-guides)
+**All guides:** [quick start](docs/01-quick-start.md) · [play it live](docs/02-play-it-live.md) · [music without the voice](docs/10-music-without-the-voice.md) · [how it works](docs/03-how-it-works.md) · [more](#8-guides)
 
 [![Tests](https://github.com/Enoshraju7-prog/worship-beat-toolkit/actions/workflows/tests.yml/badge.svg)](https://github.com/Enoshraju7-prog/worship-beat-toolkit/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -28,10 +30,12 @@
 | Real songs tried | 12, from 70 to 150 BPM: live bands and played-back loops |
 | Packs that passed every file check | **12 of 12**, each with three columns |
 | Loops that run on evenly from the end into the start | **62 of 63**, each one played four times to the beat-finding program |
-| Time for a song of 4 minutes 20 | about 2 minutes on the website, longer with slow internet; 18 seconds on a Mac with an M4 chip |
-| What the website costs to run | $0 for about 70 songs of five minutes a month (Vercel's free plan) |
-| Automatic tests | 16 for the beat engine, 31 for the website, 3 for the assistant's scripts |
-| **Not tested** | How it sounds, and the import into Remixlive. No program here can listen or open the app: that part is yours |
+| Music without the voice | what is left of the voice is **30 decibels** softer on average, about 3 % (five tests with a known answer) |
+| Music in another key | every note at most 0.02 of a half step off, the same length, the drum hits stay in place |
+| Time for a song of 4 minutes 20 | pads: about 2 minutes on the website, longer with slow internet; 18 seconds on a Mac with an M4 chip. Pads and music: about twice as long |
+| What the website costs to run | $0 for about 60 songs of five minutes a month, or about 30 with pads and music (Vercel's free plan) |
+| Automatic tests | 26 for the beat engine and the voice, 88 for the website, 3 for the assistant's scripts |
+| **Not tested** | How it sounds, the import into Remixlive, and a real iPhone. No program here can listen or open the app: that part is yours |
 
 <p align="center">
   <img src="docs/images/finished-pads.jpg" width="100%" alt="The website after a song is finished: three columns of numbered pads, blue for beats and yellow for fillers, a table that says which pad to play when, and the button Download .rmxl.">
@@ -52,14 +56,19 @@ There are three ways. **New here? Take way A.**
 
 ### A. On the website: nothing to install
 
-1. Open **https://worship-beats.vercel.app** on a computer or a phone.
+1. Open **https://worship-beats.vercel.app** on a computer or a phone, and **sign in with Google**. After that you can choose a song.
 2. **Choose the song:** an audio or video file, up to 300 MB.
 3. **Choose the part:** type the start and the end, or press **Set to …** while it plays. The whole song works best, up to 12 minutes.
-4. Press **Make the pads**. Stay on the page until your song is sent. After that you can use other apps: the pads are ready in about two minutes.
-5. **Tap the pads and listen.** If the count feels wrong, open **Does the beat feel wrong?** and correct it there.
-6. Press **Download .rmxl**, or **Send to Remixlive** on an iPhone or iPad.
+4. **What do you want?** Drum pads, the music without the voice, or both.
+5. Press **Make the pads** (the button says what you chose). Stay on the page until your song is sent. After that you can use other apps: it is ready
+   in about two minutes, with both in about four.
+6. **The pads:** tap them and listen. If the count feels wrong, open **Does the beat feel wrong?** and correct it there. Then press **Download .rmxl**,
+   or **Send to Remixlive** on an iPhone or iPad.
+7. **The music:** listen, find your key with **Transpose − +**, and press **Download .mp3**.
 
-One song is free for every visitor.
+One song is free for every Google account. Pads and music of the same song count as **one** song.
+
+![Three phone screens. One: sign in with Google first. Two: choose drum pads, music without the voice, or both. Three: the finished song with the Transpose buttons at plus two half steps](docs/images/voice-and-key.jpg)
 
 **Why is there no box for a YouTube link?** [YouTube's rules](https://www.youtube.com/t/terms) do not let other websites
 download its videos, and YouTube blocks the servers. Paying would not change that. If the video is on **your own channel**, you can
@@ -75,11 +84,11 @@ cd worship-beat-toolkit
 bash Launch.command
 ```
 
-The first start installs everything. That takes about ten minutes (600 MB to download, 2 GB on the disk), and then the page opens in your browser.
+The first start installs everything. That takes about ten minutes (700 MB to download, 2 GB on the disk), and then the page opens in your browser.
 After that, a double-click on **Launch.command** is enough.
 
-It is the same page as the website, with three differences: you can paste a **YouTube link**, nothing is counted, and your songs stay on
-your computer. Use it for your own videos and for recordings you have permission to use.
+It is the same page as the website, with three differences: you can paste a **YouTube link**, there is no sign-in and nothing is counted, and
+your songs stay on your computer. Use it for your own videos and for recordings you have permission to use.
 
 Every step with explanations: [quick start](docs/01-quick-start.md).
 
@@ -92,7 +101,7 @@ and the test that finds it. The assistant reads them first and then does the who
 | --- | --- |
 | [`worship-beat-field-notes`](skills/worship-beat-field-notes/SKILL.md) | The whole way from a link to a pack, with two scripts: `wb.py` for a live drummer and `loops.py` for played-back loops |
 | [`extract-worship-beat-loops`](skills/extract-worship-beat-loops/SKILL.md) | What makes a pack good: the opening, the fillers, the layout |
-| [`remove-voice-track`](skills/remove-voice-track/SKILL.md) | The whole song without the voice, to sing along, also in another key |
+| [`remove-voice-track`](skills/remove-voice-track/SKILL.md) | The whole song without the voice, to sing along, also in another key. Slower than the website, and it leaves the drum hits as they are |
 
 You can ask like this:
 
@@ -108,6 +117,8 @@ How to set it up: [quick start, part C](docs/01-quick-start.md#c-an-ai-assistant
 ---
 
 ## 2. What you get
+
+### The drum pads
 
 One file that ends in **`.rmxl`**. Remixlive opens it as a finished project, with every pad in its place and the speed already set.
 
@@ -125,6 +136,20 @@ One file that ends in **`.rmxl`**. Remixlive opens it as a finished project, wit
 <p align="center">
   <img src="docs/images/pads.svg" width="760" alt="An example pack with three columns of six pads. Blue pads are beats that loop, yellow pads are fillers that play once, the violet pad is the ending. The verse and chorus beats come back in other columns.">
 </p>
+
+### The music without the voice
+
+One **MP3** of the part you chose, in the best quality an MP3 can have. The singer is out, the band stays.
+
+<p align="center">
+  <img src="docs/images/voice-out.svg" width="860" alt="The whole song, minus only the voice, gives the music without the voice. On your phone the music then moves up or down.">
+</p>
+
+- **Your key:** tap **−** or **+** under *Transpose*, up to six half steps each way. Your phone makes the new version in seconds, and the speed stays the same.
+- **Backing singers go out too,** and a little of the voice can stay in. Listen to it once before the service.
+- **The drums are in it already.** So play the MP3 **or** the pads, not both at the same time.
+
+All about it, with the reasons and the numbers: [music without the voice](docs/10-music-without-the-voice.md).
 
 ## 3. Put it on your phone and play
 
@@ -151,7 +176,7 @@ An example, song part by song part: [play it live](docs/02-play-it-live.md).
 %%{init: {"flowchart": {"wrappingWidth": 560, "rankSpacing": 26}}}%%
 flowchart TD
   A["Your song: a file, or a link on your own computer"] --> F["<b>1 · fetch.py</b> reads only the part you chose"]
-  F --> L["<b>2 · Beat This!</b> hears where the beats and the bar lines are"]
+  F -- "drum pads" --> L["<b>2 · Beat This!</b> hears where the beats and the bar lines are"]
   L --> S["<b>3 · separate.py</b> takes the drums out, with Demucs"]
   S --> G["<b>4 · grid.py</b> finds the exact speed, beat 1 and jumps in the song"]
   G --> P["<b>5 · pads.py</b> picks beats that repeat well, real fillers and the ending,<br/>and puts them into three columns"]
@@ -160,16 +185,19 @@ flowchart TD
   K --> Y["You listen on the page"]
   Y -- "the count feels wrong" --> G
   Y -- "good" --> R["Remixlive on your phone"]
+  F -- "music without the voice" --> V["<b>8 · track.py</b> song minus voice, as an MP3.<br/>Demucs finds the voice"]
+  V --> T["<b>transpose.ts</b> moves it to your key, on your own phone"]
+  T --> M["Sing over it"]
 ```
 
-Two of the steps use small neural networks that were trained to hear: **Beat This!** finds beats, **Demucs** takes the drums out. Everything
-else is normal Python with fixed rules, so the same song on the same computer always gives the same pads. There is no chat AI in it and no paid service.
+Three of the steps use small neural networks that were trained to hear: **Beat This!** finds beats, one model of **Demucs** takes the drums out and another
+one the voice. Everything else is normal code with fixed rules, so the same song on the same computer always gives the same pads. There is no chat AI in it and no paid service.
 
-**Where it runs.** On the website, every song gets its own server, which is started for this one song and deleted after 12 minutes at the
-latest. A copy of the finished pads waits a little longer, one to two days, so a phone that was in another app still gets them.
-On your own computer, the same program runs there. Both use the same code in [`backend/app`](backend/app).
+**Where it runs.** On the website, every song gets its own rented server. It is started for this one song and deleted after 12 minutes at the
+latest. A copy of the finished files waits a little longer, one to two days, so a phone that was in another app still gets them.
+Another key is made on your own phone or computer. If you install the program at home, everything runs there. Both use the same code in [`backend/app`](backend/app).
 
-More: [how it works](docs/03-how-it-works.md) · [the website behind the scenes](docs/06-the-website.md).
+More: [how it works](docs/03-how-it-works.md) · [the rented servers](docs/11-the-servers.md) · [the website behind the scenes](docs/06-the-website.md).
 
 ## 5. What it can and cannot do
 
@@ -178,9 +206,11 @@ More: [how it works](docs/03-how-it-works.md) · [the website behind the scenes]
 **Know this first**
 
 - **The drums are never perfectly clean.** They are taken out of a finished recording, so a little voice or keyboard stays in.
+- **The voice never goes out completely** either, and backing singers go out together with the lead singer.
+- **A new key sounds best in small steps:** one to three half steps up or down. From four on you hear it.
 - **It can count wrong.** Half or double speed, or a beat 1 that is one beat off, happens. The page has buttons for that, and a new version takes half a minute.
 - **It cannot hear if a beat is beautiful.** It finds the parts that repeat best. You know which one the church remembers.
-- **No steady drums, no pads.** For a prayer with soft cymbals it says so and makes nothing.
+- **No steady drums, no pads.** For a prayer with soft cymbals it says so. The music without the voice works there too.
 - **One song at a time.** For songs that run into each other without a break, make them one by one, or take [way C](#c-with-an-ai-assistant).
 - **Only Remixlive for now.** Ableton Live comes [next](#next-version-ableton-live).
 
@@ -192,20 +222,21 @@ worship-beat-toolkit/
 ├── backend/                the beat engine, in Python
 │   ├── app/
 │   │   ├── main.py         small web server: one song comes in, one file goes out
-│   │   ├── workflow.py     the seven steps in order: start reading here
+│   │   ├── workflow.py     the eight steps in order: start reading here
 │   │   ├── fetch.py        1 · get the chosen part of the song
-│   │   ├── separate.py     3 · take the drums out
+│   │   ├── separate.py     3 and 8 · only the drums, or only the voice
 │   │   ├── grid.py         4 · speed, beat 1, jumps
 │   │   ├── pads.py         5 · choose beats and fillers, three columns
 │   │   ├── cut.py          6 · exact cuts, one volume
 │   │   ├── pack.py         7 · write and check the .rmxl file
+│   │   ├── track.py        8 · song minus voice, as an MP3
 │   │   └── rmxl/           an empty Remixlive project that pack.py fills
 │   ├── tests/
 │   └── requirements.txt
 ├── frontend/               the page, in Next.js
 │   ├── app/                the page, the shop, the invoices, and app/api: seven server routes
-│   ├── components/         the parts of the page: song, pads, plan, questions
-│   ├── lib/                the logic: who may make a song, servers, payment, sound
+│   ├── components/         the parts of the page: song, pads, music, plan, questions
+│   ├── lib/                the logic: who may make a song, servers, payment, sound, another key
 │   ├── scripts/            prepares the server image for the website
 │   └── tests/
 ├── skills/                 instructions and scripts for Claude Code and Codex
@@ -239,7 +270,9 @@ What is tested and what is not: [testing](docs/07-testing.md).
 | [06 · The website](docs/06-the-website.md) | you run your own copy: servers, limits, sign-in, selling songs, invoices, settings |
 | [07 · Testing](docs/07-testing.md) | you change the code, or want to know how far to trust it |
 | [08 · Troubleshooting](docs/08-troubleshooting.md) | something sounds wrong or does not start |
-| [09 · Changing the key](docs/09-changing-the-key.md) | you want to sing the song higher or lower |
+| [09 · Changing the key](docs/09-changing-the-key.md) | you want to sing the song higher or lower, and know what a key is |
+| [10 · Music without the voice](docs/10-music-without-the-voice.md) | you want to sing over the music: how it works, why it is made this way, how good it is |
+| [11 · The rented servers](docs/11-the-servers.md) | you want to know where your song is worked on, how long it takes and what it costs |
 
 ## 9. Words you will see
 
@@ -254,6 +287,10 @@ What is tested and what is not: [testing](docs/07-testing.md).
 | **Bar** | A small group of beats, often four: 1, 2, 3, 4. |
 | **Beat 1** | The first beat of a bar, the one that feels like the start. |
 | **Loop / One Shot** | The two ways a pad can play in Remixlive: again and again, or once. |
+| **Key** | The home note of a song. A song in E ends on E. |
+| **Half step** | The smallest distance between two keys of a piano. |
+| **Transpose** | Move all notes of a song by the same number of half steps. |
+| **Server** | A computer on the internet that works for you. Ours is rented for one song. |
 | **Pallavi, charanam** | The chorus and the verses of a Telugu song. |
 | **Terminal** | The Mac app where you type commands. |
 | **Skill** | Instructions that an AI assistant reads before it starts a task. |
@@ -261,13 +298,20 @@ What is tested and what is not: [testing](docs/07-testing.md).
 ## 10. Questions
 
 **Is it free?**
-The code is free and open. On your own computer you can make as many songs as you like. On the website one song is free, because every song
-costs computing time there. If you run your own copy of the website, you can [sell more songs](docs/06-the-website.md#selling-songs): the
+The code is free and open. On your own computer you can make as many songs as you like. On the website one song is free for every Google account, because every
+song costs computing time there. If you run your own copy of the website, you can [sell more songs](docs/06-the-website.md#selling-songs): the
 customer pays you by UPI and gets a code and an invoice.
 
+**Why do I have to sign in?**
+So that the free song can be shared fairly: one for every Google account. The website keeps no name and no e-mail address, only a code that cannot be turned back.
+On your own computer there is no sign-in.
+
 **Where does my song go?**
-On the website: to a server that works only for you and is deleted after 12 minutes at the latest, with your song on it. The finished
-pads are deleted after two days at the latest. On your own computer: nowhere.
+On the website: to [a server that works only for you](docs/11-the-servers.md) and is deleted after 12 minutes at the latest, with your song on it. The finished
+files are deleted after two days at the latest. On your own computer: nowhere.
+
+**Can I change the key of the drum pads?**
+You do not need to. Drums have no key, so the pads fit every key of the song. Only the music has to move.
 
 **Do I need to pay for Remixlive?**
 Remixlive is free to download and sells upgrades. Opening your own projects may be part of an upgrade, so check that in the app.
@@ -291,6 +335,6 @@ Worship Beats is an independent project. It is not connected to Remixlive, Mixvi
 
 ## About
 
-Worship Beats turns the drums of a song into pads, so worship teams can play them live.
+Worship Beats turns the drums of a song into pads, and takes the voice out of its music, so worship teams can play and sing live.
 
 Created by **Enosh RD**.

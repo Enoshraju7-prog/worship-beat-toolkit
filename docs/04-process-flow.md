@@ -13,6 +13,7 @@ the mistakes in the packs before them. The exact rules are in the skill
 | Several songs without a break | one pack per song | one pack with one column per song |
 | Music made of loops | cuts the cleanest bars | can put all repeats on top of each other, so the voice washes out |
 | One pad is wrong | speed and beat 1 for the whole pack | that one pad |
+| Music without the voice | an MP3 in two to four minutes, every key on your phone | slower, but the drum hits stay untouched in another key |
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 460, "rankSpacing": 30}}}%%
@@ -94,10 +95,19 @@ For a live drummer: [the skill's README](../skills/worship-beat-field-notes/READ
 
 ## The same song without the voice
 
-A singer sometimes needs the whole song and not only its drums. The skill [`remove-voice-track`](../skills/remove-voice-track/SKILL.md) makes a track to sing along to, in the
-original key and in others. Two findings from it:
+A singer sometimes needs the whole song and not only its drums. There are two ways:
 
-- **Take the voice away from the song,** instead of adding up the other instruments. Everything that is not voice then stays as it was.
-- **When you change the key, leave the drum hits where they are.** A pitch shifter makes them soft. But a tabla is tuned to a note, so its ringing has to move with the music.
+- **The website** makes an MP3 without the voice, and your phone moves it to your key: [music without the voice](10-music-without-the-voice.md).
+- **The skill [`remove-voice-track`](../skills/remove-voice-track/SKILL.md)** does it on your computer with more care: it names the key, and in another key it leaves the drum hits as they are.
+
+What we learned on the way:
+
+| Finding | Why it matters |
+| --- | --- |
+| **Take the voice away from the song,** instead of adding up the other instruments. | Everything that is not voice stays as it was. |
+| **Listening more carefully does not help.** Up to three times the work, 0.3 decibels better. | The website listens once, and a song is ready sooner. |
+| **Do not move the notes directly.** The bass was up to a quarter of a half step out of tune. | Stretch the song first, then play it faster. That is exact. |
+| **The pieces of the stretcher must be long enough** for the lowest string of a bass: 140 milliseconds. | With 120 the lowest string was up to 0.7 of a half step wrong. |
+| **A tabla is tuned.** Its ringing has to move with the music. | Leave the drums where they are and the tabla rings beside the chords. |
 
 Use only recordings you have the right to use. This repository holds no audio and no lyrics.

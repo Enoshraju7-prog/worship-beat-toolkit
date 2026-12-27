@@ -14,15 +14,20 @@ Open **https://worship-beats.vercel.app**. A phone works too.
 
 | Step | What to do | Good to know |
 | --- | --- | --- |
+| Sign in | Press **Sign in with Google** and choose your account. | Only then you can choose a song. The website keeps no name and no e-mail address. |
 | 1. Choose the song | Pick an audio or video file: MP3, M4A, WAV, MP4 and so on, up to 300 MB. | The better the recording, the cleaner the drums. |
 | 2. Choose the part | Type the start and the end, for example `1:55:45` and `1:59:05`, or press **Set to …** while the song plays. | 20 seconds to 12 minutes. Take the whole song: then there are more bars to choose from. |
-| 3. Give it a name | It becomes the name of the project in Remixlive. | The speed is added on its own: `My Song 90`. |
-| 4. Make the pads | Stay on the page until it says that your song is sent. Then you can use other apps. The pads are ready in about two minutes. | Page closed? Open it again on the same device within a day. It goes on where it was. |
-| 5. Listen | Tap the pads. **Hear the song order** plays them as in the song. | A beat repeats until you tap the next pad. |
-| 6. Correct it | Open **Does the beat feel wrong?** and choose half speed, double speed, or beat 1 earlier or later. | A correction takes about half a minute and costs no extra song. |
-| 7. Save | **Download .rmxl**, or **Send to Remixlive** on an iPhone or iPad. | Next: [play it live](02-play-it-live.md). |
+| 3. What do you want? | **Drum pads**, **Music without the voice**, or **Both**. | Both take about twice as long, and count as one song. |
+| 4. Give it a name | It becomes the name of the project in Remixlive and of the MP3. | The speed is added on its own: `My Song 90`. |
+| 5. Make it | Press the button and stay on the page until it says that your song is sent. Then you can use other apps. It is ready in about two minutes, with both in about four. | Page closed? Open it again on the same device within a day. It goes on where it was. |
+| 6. Listen | Tap the pads. **Hear the song order** plays them as in the song. | A beat repeats until you tap the next pad. |
+| 7. Correct it | Open **Does the beat feel wrong?** and choose half speed, double speed, or beat 1 earlier or later. | A correction takes about half a minute and costs no extra song. |
+| 8. Save the pads | **Download .rmxl**, or **Send to Remixlive** on an iPhone or iPad. | Next: [play it live](02-play-it-live.md). |
+| 9. Save the music | Find your key with **Transpose − +**, then **Download .mp3** or **Send the MP3**. | Save as many keys as you like. More: [music without the voice](10-music-without-the-voice.md). |
 
-One song is free for every visitor. How that is counted: [the website](06-the-website.md#one-free-song).
+![Three phone screens. One: sign in with Google first. Two: choose drum pads, music without the voice, or both. Three: the finished song with the Transpose buttons at plus two half steps](images/voice-and-key.jpg)
+
+One song is free for every Google account. How that is counted: [the website](06-the-website.md#one-free-song).
 
 **You only have a YouTube link?** The website cannot take it. YouTube's rules do not let other websites download its videos or take the sound
 out of them, and YouTube blocks the servers. You can:
@@ -49,10 +54,10 @@ It works on a Mac with macOS 14 or newer, best with an Apple chip (M1 or newer).
    ```
 
 3. If a window offers the **command line developer tools**, agree, wait until they are installed, and paste the lines again.
-4. Wait about ten minutes. The first start downloads what it needs: about 600 MB, which take 2 GB on the disk. Then the page opens in your browser.
+4. Wait about ten minutes. The first start downloads what it needs: about 700 MB, which take 2 GB on the disk. Then the page opens in your browser.
 
-Everything stays in this one folder: a hidden folder `.tools`, `backend/.venv` and `frontend/node_modules`. Only the two listening programs
-go to the usual place for such files, `~/.cache/torch` (about 170 MB). You do not need Homebrew.
+Everything stays in this one folder: a hidden folder `.tools`, `backend/.venv` and `frontend/node_modules`. Only the three listening programs
+go to the usual place for such files, `~/.cache/torch` (about 240 MB). You do not need Homebrew.
 
 **After that** a double-click on `Launch.command` is enough. Keep its Terminal window open while you work. To stop, press Control + C in it.
 
@@ -66,7 +71,8 @@ It is the same page as the website, with two choices for the song:
 - **YouTube link:** paste the link. Then type the start and the end. Only this part is read, so a three-hour service is no problem.
 - **File:** as on the website.
 
-Nothing is counted here, and your song stays on this computer. A song of four minutes takes about 20 seconds on a new Mac.
+You do not sign in here, nothing is counted, and your song stays on this computer. The pads of a song of four minutes take about 20 seconds on a new Mac,
+pads and music about twice as long.
 
 Use links only for your own videos and for recordings you have permission to use. YouTube's rules do not allow downloads without permission.
 If YouTube refuses a link, the page says so. The tool does not try to get around that.
@@ -79,7 +85,7 @@ git pull
 bash Launch.command
 ```
 
-It notices what is new and installs it. To remove it, delete the folder `worship-beat-toolkit`. The two listening programs in
+It notices what is new and installs it. To remove it, delete the folder `worship-beat-toolkit`. The three listening programs in
 `~/.cache/torch` can go too, if nothing else uses them.
 
 ### Linux

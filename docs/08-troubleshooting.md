@@ -8,6 +8,7 @@ flowchart TD
     B -- "on our page, when I play the pads" --> C["The count or the cut:<br/>It sounds wrong"]
     B -- "only in Remixlive" --> D["Settings or columns:<br/>In Remixlive"]
     B -- "no pads at all" --> E["The song or the file:<br/>No pads"]
+    B -- "in the music without the voice" --> G["The voice or the key:<br/>The music"]
     B -- "the program does not start" --> F["Your own computer"]
 ```
 
@@ -32,7 +33,8 @@ flowchart TD
 | *The drums change all the time here* | No bar comes back often enough. Take a longer part, or another one. |
 | *Choose at least 20 seconds*, *Choose at most 12 minutes* | Change the start or the end. |
 | *This file could not be read* | Save it as MP3, M4A or WAV and try again. Files with copy protection do not work. |
-| *Your free song is used* | One song is free on the website. On [your own computer](01-quick-start.md#b-your-own-mac) there is no limit. |
+| *Sign in first*, *Sign in with Google to make your free song* | Press **Sign in with Google**. After that the box for your song appears. |
+| *Your free song is used* | One song is free for every Google account on the website. On [your own computer](01-quick-start.md#b-your-own-mac) there is no limit. |
 | *This month's songs have all been made* | The computing time of the month is used up. The message says when there is room again. |
 | *Many songs are being made right now* | Wait two minutes and try again. |
 | *Your song did not arrive completely* | The page was closed while it was sending. Choose the song again, and stay on the page until it says that your song is sent. |
@@ -41,6 +43,21 @@ flowchart TD
 | *The server for this song has stopped* | It lives 12 minutes. Make the song again. The free song is used up only when you got the pads. |
 
 *There is no connection at the moment* is no error. The page goes on by itself as soon as the internet is back.
+
+## The music without the voice
+
+| You hear or see | Reason | Do this |
+| --- | --- | --- |
+| *Nobody sings in this part of the song* | The program found almost no voice. | Choose a part with singing. |
+| A little voice is still there | Long echoes and quiet lines are hard to find. | Sing over it: that hides most of it. Or try another recording with less echo. |
+| The choir is gone too | Backing singers are voices. | The program cannot keep them. |
+| A flute or violin sounds thin | It sounds similar to a voice, so a part of it went out. | Try another recording. |
+| It sounds strange in another key | Big steps change the sound. | Stay within three half steps, if your voice allows it. |
+| *This device could not change the key* | It has too little memory free, or the browser is old. | Close other tabs and try again, or do it on a computer. The original key works anyway. |
+| Pads, but no music (or the other way round) | One of the two did not work out. The sentence above it says why. | The file that is there is complete. |
+| Two drums at the same time | The MP3 has the drums in it. | Play the MP3 **or** the pads. |
+
+**The Google window does not open.** Allow pop-up windows for this page, and open it in Safari or Chrome. The small browsers inside apps like WhatsApp or Instagram often block Google.
 
 ## In Remixlive
 
@@ -62,7 +79,7 @@ Now you can read the message.
 
 **`git: command not found`, or a window about developer tools.** Agree to install them, wait, and paste the lines again.
 
-**The first start takes very long.** It downloads about 600 MB. If it stops, start it again. It keeps what it has.
+**The first start takes very long.** It downloads about 700 MB. If it stops, start it again. It keeps what it has.
 
 **`Port 3210 is already in use`.** Worship Beats runs already in another Terminal window. Open http://127.0.0.1:3210, or close that window first.
 
