@@ -11,10 +11,12 @@ type Props = {
   file: File | null; setFile: (f: File | null) => void; part: Part; setPart: (p: Part) => void; bad?: "from" | "to";
   /** a YouTube link instead of a file: only when the site runs on your own computer */
   link: string | null; setLink: (l: string | null) => void; home: boolean;
+  /** we do not know yet who is there, so we do not know either whether they have to sign in */
+  wait: boolean;
 };
 
 /** listen to the file on this device and mark where the song starts and ends. Nothing is sent yet */
-export function Song({ file, setFile, part, setPart, bad, link, setLink, home }: Props) {
+export function Song({ file, setFile, part, setPart, bad, link, setLink, home, wait }: Props) {
   const input = useRef<HTMLInputElement>(null), [over, setOver] = useState(false);
   const sound = useSound(file, (d) => setPart({ from: "0:00", to: d <= LONGEST ? showTime(Math.floor(d)) : "" })), { now, long, mute, jump } = sound;
 
@@ -37,6 +39,8 @@ export function Song({ file, setFile, part, setPart, bad, link, setLink, home }:
           {link !== null ? (
             <input id="link" className="field wide" type="url" inputMode="url" autoComplete="off" placeholder="https://youtu.be/…" value={link}
               onChange={(e) => { const t = linkTime(e.target.value); setLink(e.target.value); if (t && !readTime(part.from)) setPart({ ...part, from: showTime(t) }); }} />
+          ) : wait ? (
+            <div className="drop" aria-busy="true"><Icon name="file" size={26} /><b>One moment…</b></div>
           ) : !file ? (
             <button type="button" className={`drop${over ? " over" : ""}`} onClick={() => input.current?.click()} onDragOver={(e) => (e.preventDefault(), setOver(true))} onDragLeave={() => setOver(false)}
               onDrop={(e) => (e.preventDefault(), setOver(false), choose(e.dataTransfer.files[0]))}>
@@ -45,7 +49,7 @@ export function Song({ file, setFile, part, setPart, bad, link, setLink, home }:
           ) : (
             <div className="chosen"><Icon name="file" /><span className="cut">{file.name}</span><button type="button" className="link" onClick={() => input.current?.click()}>Change</button></div>
           )}
-          {!home && !file && <p className="small only">Only have a YouTube link? <a href="#youtube" onClick={() => document.getElementById("youtube")?.setAttribute("open", "")}>Why it needs a file</a></p>}
+          {!home && !wait && !file && <p className="small only">Only have a YouTube link? <a href="#youtube" onClick={() => document.getElementById("youtube")?.setAttribute("open", "")}>Why it needs a file</a></p>}
         </div>
       </div>
       {(file || (link !== null && videoId(link))) && (

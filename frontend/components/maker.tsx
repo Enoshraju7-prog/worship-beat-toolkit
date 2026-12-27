@@ -10,7 +10,7 @@ import { Choice, WANTS } from "./want.tsx";
 
 const STEPS = [["start", "Starting your server"], ["send", "Sending your song"], ["listen", "Listening to the part you chose"], ["drums", "Separating the drums"], ["beat", "Finding the beat"], ["pads", "Cutting the pads"], ["voice", "Taking the voice out"], ["track", "Writing the MP3"], ["file", "Getting your file"]] as const;
 const NOT: Record<Want, string[]> = { pads: ["voice", "track"], track: ["listen", "drums", "beat", "pads"], both: [] };
-type View = { kind: "form" } | { kind: "busy"; now: Now; link: boolean; want: Want } | { kind: "done"; made: Made };
+type View = { kind: "form" } | { kind: "busy"; now: Now; link: boolean; want: Want; long: number } | { kind: "done"; made: Made };
 type Trouble = { text: string; plan?: boolean; field?: "from" | "to" };
 
 /** the song that is being made. It stays on this device, so a reload goes on with it */
@@ -63,8 +63,8 @@ export function Maker() {
 
   /** a new song, a reload, a phone that slept: it always goes this way */
   const go = useCallback((job: Job, file: Blob | null) => {
-    const halt = new AbortController(), { signal } = halt, { link, want = "pads" } = job.order;
-    const show = (now: Now) => signal.aborted || setView({ kind: "busy", now, link: !!link, want });
+    const halt = new AbortController(), { signal } = halt, { link, want = "pads", start, end } = job.order;
+    const show = (now: Now) => signal.aborted || setView({ kind: "busy", now, link: !!link, want, long: end - start });
     const work = async () => {
       try {
         const made = await carry(job, { file, signal, say: show, note: (j) => (note(j), j.sent && void pocket(null)) });
@@ -128,9 +128,8 @@ export function Maker() {
     if (end === null) return say("Where does the song end? Write it like 4:45.", "to");
     if (end - start < SHORTEST) return say(end <= start ? "The end must come after the start." : `Choose at least ${SHORTEST} seconds. A whole song works best.`, "to");
     if (end - start > LONGEST) return say(`That is ${showLength(end - start)}. Choose at most ${LONGEST / 60} minutes.`, "to");
-    if (me?.kind === "nobody" && !(await signIn())) return;
     window.dispatchEvent(new Event("quiet"));
-    setView({ kind: "busy", now: { step: "start", share: 0, sent: false, lost: false }, link: link !== null, want });
+    setView({ kind: "busy", now: { step: "start", share: 0, sent: false, lost: false }, link: link !== null, want, long: end - start });
     const { over } = run.current; // the song before is put away first
     let off = false;
     run.current = { stop: () => (off = true), over };
@@ -156,12 +155,13 @@ export function Maker() {
 
   if (view.kind === "busy") {
     const { step, share, sent, lost } = view.now, steps = STEPS.filter(([s]) => !NOT[view.want].includes(s)), at = steps.findIndex(([s]) => s === step), moves = share > 0 && share < 1; // sent, but not there yet: the bar wanders
+    const minutes = Math.round((0.5 + view.long / 220) * (view.want === "both" ? 2 : 1)); // measured on the website, with saving the file
     const said = (s: string, text: string) => (s === "send" && view.link ? "Getting the song from YouTube" : s === "start" && home ? "Starting" : text);
     return (
       <div className="card work" ref={card}>
         <h2>{WANTS[view.want].making}</h2>
         {sent || view.link
-          ? <p className="small">{view.link ? "" : "Your song is sent. "}You can use other apps now. Come back in about {view.want === "both" ? "four" : "two"} minutes. Your song will wait here.</p>
+          ? <p className="small">{view.link ? "" : "Your song is sent. "}You can use other apps now. Come back in about {minutes > 1 ? `${minutes} minutes` : "a minute"}. Your song will wait here.</p>
           : <p className="stay">Stay on this page until your song is sent.</p>}
         <ol className="steps">
           {steps.map(([s, text], i) => (
@@ -169,7 +169,7 @@ export function Maker() {
               <span className="dot">{i < at && <Icon name="check" size={13} />}</span>
               <span>{said(s, text)}</span>
               {i === at && moves && <b>{Math.round(share * 100)}%</b>}
-              {i === at && <i className={moves ? "" : "wander"}><u style={moves ? { width: `${share * 100}%` } : undefined} /></i>}
+              {i === at && <i className={`bar${moves ? "" : " wander"}`}><u style={moves ? { width: `${share * 100}%` } : undefined} /></i>}
             </li>
           ))}
         </ol>
@@ -182,16 +182,31 @@ export function Maker() {
 
   const chosen = !!file || (link !== null && !!videoId(link));
   const start = readTime(part.from), end = readTime(part.to), length = start !== null && end !== null ? end - start : 0;
+  const before = last && !file && !link && (
+    <div className="last">
+      <div><b className="cut">{last.result.name}</b><span className="small">Your last song is still on this device.</span></div>
+      <button className="btn small" onClick={() => setView({ kind: "done", made: last })}>Open</button>
+    </div>
+  );
+  if (me?.kind === "nobody") return (
+    <div className="card form" ref={card} id="make">
+      {before}
+      <div className="step">
+        <span className="n">1</span>
+        <div>
+          <h3>Sign in first</h3>
+          <p className="small">Then you can choose your song. Every Google account gets one song free.</p>
+          <button className="btn main big" onClick={() => void signIn()}>Sign in with Google</button>
+        </div>
+      </div>
+      {trouble && <p className="bad" role="alert">{trouble.text}</p>}
+    </div>
+  );
   return (
     <div className="card form" ref={card} id="make">
-      {last && !file && !link && (
-        <div className="last">
-          <div><b className="cut">{last.result.name}</b><span className="small">Your last song is still on this device.</span></div>
-          <button className="btn small" onClick={() => setView({ kind: "done", made: last })}>Open</button>
-        </div>
-      )}
+      {before}
       <form onSubmit={(e) => (e.preventDefault(), void make())} noValidate>
-        <Song file={file} setFile={(f) => (setFile(f), setTrouble(null))} part={part} setPart={setPart} bad={trouble?.field} link={link} setLink={(l) => (setLink(l), setTrouble(null))} home={home} />
+        <Song file={file} setFile={(f) => (setFile(f), setTrouble(null))} part={part} setPart={setPart} bad={trouble?.field} link={link} setLink={(l) => (setLink(l), setTrouble(null))} home={home} wait={!me} />
         {chosen && (
           <div className="step">
             <span className="n">3</span>
@@ -211,7 +226,7 @@ export function Maker() {
           <div className="bad" role="alert"><p>{trouble.text}</p>{trouble.plan && <a className="btn small" href="#plan">{me?.plan ? "Get more songs" : "See the plan"}</a>}</div>
         )}
         <button className="btn main big" disabled={!chosen}>{WANTS[want].make}{chosen && length >= SHORTEST && length <= LONGEST ? <small>{showLength(length)}</small> : null}</button>
-        <p className="small center">{me?.kind === "nobody" ? "One song is free. You sign in with Google first." : me?.kind === "free" && me.left ? "This song is free." : me?.kind === "plan" ? `${me.left} of ${me.songs} songs left.` : " "}</p>
+        <p className="small center">{me?.kind === "free" && me.left ? "This song is free." : me?.kind === "plan" ? `${me.left} of ${me.songs} songs left.` : " "}</p>
       </form>
     </div>
   );

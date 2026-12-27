@@ -138,9 +138,9 @@ h1 em { font-style: normal; display: inline-block; padding: 0 .16em; margin: .14
 .steps .did { color: var(--text); } .steps .did .dot { background: var(--good-t); border-color: var(--good-t); color: var(--card); }
 .steps .now { color: var(--ink); font-weight: 600; } .steps .now .dot { border-color: var(--beat-on); box-shadow: inset 0 0 0 4px var(--card), inset 0 0 0 20px var(--beat-on); }
 .steps b { font: 500 13.5px/1 var(--fm); }
-.steps li > i { grid-column: 2 / -1; height: 7px; border-radius: 9px; background: var(--rule); overflow: hidden; }
-.steps u { display: block; height: 100%; border-radius: 9px; background: var(--beat-on); transition: width .4s; }
-.steps .wander u { width: 28%; animation: wander 1.5s ease-in-out infinite alternate; }
+.bar { display: block; height: 7px; border-radius: 9px; background: var(--rule); overflow: hidden; } .steps .bar { grid-column: 2 / -1; }
+.bar u { display: block; height: 100%; border-radius: 9px; background: var(--beat-on); transition: width .4s; }
+.wander u { width: 28%; animation: wander 1.5s ease-in-out infinite alternate; }
 @keyframes wander { from { transform: translateX(-20%); } to { transform: translateX(280%); } }
 
 /* ---------- pads ---------- */
@@ -168,6 +168,10 @@ h1 em { font-style: normal; display: inline-block; padding: 0 .16em; margin: .14
 .who { min-width: 0; flex: 1 1 260px; } .who h2 { font-size: clamp(26px, 4vw, 36px); overflow-wrap: anywhere; }
 .facts { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 9px; font: 500 13.5px/1.4 var(--fm); color: var(--muted); }
 .take { display: flex; flex-wrap: wrap; gap: 10px; }
+.key-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-weight: 600; font-size: 15px; color: var(--ink); }
+.key-row button { min-width: 46px; font-size: 19px; line-height: 1; } .key-row output { display: grid; place-items: center; min-width: 118px; font-size: 14px; }
+.making { display: grid; align-content: center; gap: 9px; min-height: 44px; }
+.track .row > .small { flex: 1 1 240px; }
 .track { display: grid; gap: 13px; padding: 16px 18px; border: var(--bs) solid var(--line); border-radius: var(--rs); background: var(--hover); }
 .stage { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px; }
 .under { margin-top: 16px; min-height: 38px; }

@@ -15,7 +15,7 @@ export default function Page() {
         <div className="hero">
           <div className="say">
             <h1>Turn a song into <em>live drum pads</em></h1>
-            <p className="lede">Choose a song and the part you want. You get one Remixlive file with the real drums of that song: beats that keep looping, and fillers that play once. Or take the voice out, and sing with the music.</p>
+            <p className="lede">Choose a song and the part you want. You get one Remixlive file with the real drums of that song: beats that keep looping, and fillers that play once. Or take the voice out, and sing with the music in your own key.</p>
           </div>
           <Maker />
           <Demo />

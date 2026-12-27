@@ -34,6 +34,7 @@ export function MeProvider({ children }: { children: ReactNode }) {
       set(m);
       return m;
     } catch {
+      set((m) => m ?? { kind: "unknown", left: 1, google: null, plan: null }); // the server still checks before it starts a song
       return null;
     }
   }, []);

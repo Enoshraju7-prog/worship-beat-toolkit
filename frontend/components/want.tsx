@@ -4,7 +4,7 @@ import type { Want } from "@/lib/talk.ts";
 /** what the visitor can get, and how the page talks about it */
 export const WANTS: Record<Want, { title: string; text: string; make: string; making: string }> = {
   pads: { title: "Drum pads", text: "Beats and fillers for Remixlive", make: "Make the pads", making: "Making your pads" },
-  track: { title: "Music without the voice", text: "An MP3 to sing with", make: "Take the voice out", making: "Taking the voice out" },
+  track: { title: "Music without the voice", text: "An MP3 to sing with, in any key", make: "Take the voice out", making: "Taking the voice out" },
   both: { title: "Both", text: "Needs about twice as long", make: "Make both", making: "Making your pads and your music" },
 };
 

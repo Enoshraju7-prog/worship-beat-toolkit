@@ -37,7 +37,7 @@ export function refuse(v: Visitor, seen: Seen[], selling = false, now = Date.now
     if (today.filter((s) => s.running || s.cpu > WORKED).length >= most || today.length >= 4 * most) return { status: 429, error: "That was a lot of tries for one day. Please come back tomorrow." };
     if (v.kind === "free" && seen.filter((s) => s.net === v.net && s.done && s.at > now - DAY).length >= 5)
       return { status: 429, plan: true, error: "Your internet connection has used its free songs for today. Come back tomorrow" + (selling ? ", or buy more songs below." : ".") };
-    const used = month.reduce((n, s) => n + s.cpu, 0) / 60_000 + running.length * 4;
+    const used = month.reduce((n, s) => n + s.cpu, 0) / 60_000 + running.length * 6; // five minutes of music: 4 for the pads or the music, 8 for both
     if (used >= minutes * (v.kind === "free" && selling ? 0.6 : 1)) {
       const oldest = Math.min(now, ...month.filter((s) => s.cpu > 0).map((s) => s.at));
       return { status: 503, error: `This month's ${v.kind === "free" && selling ? "free songs" : "songs"} have all been made. There is room again from ${day(oldest + 30 * DAY)}.` };
