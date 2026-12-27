@@ -16,18 +16,10 @@ down until it fits your voice, and sing over it.
 
 ## Use it
 
-![Three phone screens. One: sign in with Google first. Two: choose drum pads, music without the voice, or both. Three: the finished song with the Transpose buttons at plus two half steps](images/voice-and-key.jpg)
+![Three phone screens. One: sign in with Google first. Two: the tabs Beats and Without voice, with the chosen song below them. Three: the finished music with the Transpose buttons at minus two half steps](images/voice-and-key.jpg)
 
 1. Open **https://worship-beats.vercel.app** and **sign in with Google**. After that you can choose your song.
-2. Under **What do you want?** take one of three:
-
-   | Choice | You get | Good for |
-   | --- | --- | --- |
-   | **Drum pads** | a `.rmxl` file for Remixlive | a band that needs the drums |
-   | **Music without the voice** | an MP3 of the whole part | singing alone, practising, a church without a band |
-   | **Both** | the pads and the MP3 | all of it, but it takes about twice as long |
-
-   Both together count as **one** song.
+2. Open the tab **Without voice** and choose your song.
 3. Press the button and wait. You can use other apps meanwhile.
 4. **Listen to it once.** Then find your key under **Transpose**: **−** makes it lower, **+** makes it higher, one half step for each tap, up to six each way.
 5. Press **Download .mp3**, or **Send the MP3** on a phone. The new key stands in the name: `My Song - no voice +2.mp3`.
@@ -110,27 +102,22 @@ What a key is, and which one fits you: [changing the key](09-changing-the-key.md
 | Message | Meaning |
 | --- | --- |
 | *Nobody sings in this part of the song, so there is no voice to take out.* | The program found almost no voice. Choose a part with singing. |
-| *No steady drum beat was found in this part.* and the MP3 below it | You asked for both and one of them did not work out. The other file is there. |
 
 ---
 
 ## How long it takes
 
-A song of five minutes on the website, measured with *Both*:
+A song of five minutes on the website:
 
 | Step | Time |
 | --- | --- |
 | Start the server | 5 seconds |
-| Send the song and listen for the beat | 15 seconds |
-| Take the drums out | 65 seconds |
-| Find the beat, cut the pads | 7 seconds |
+| Send the song | 10 seconds, or a minute and more on a slow connection |
 | Take the voice out | 63 seconds |
 | Write the MP3 | 6 seconds |
-| **Work together** | **about 2 minutes 40** |
-| Fetch the files, 24 MB | 85 seconds on a slow connection, a few seconds on a fast one |
+| Fetch the file, 12 MB | a few seconds, or about 45 on a slow connection |
 
-- **Only the pads, or only the music:** about half of the work.
-- **The longest part, 12 minutes, with both:** about 6 minutes of work. The server lives for 12.
+- **The longest part, 12 minutes:** about 3 minutes of work. The server lives for 12.
 - **Another key:** 3 to 4 seconds for two minutes of music on a new Mac, 15 seconds for twelve minutes. An older phone needs longer.
 
 What that costs: [the rented servers](11-the-servers.md#what-it-costs).
@@ -171,7 +158,7 @@ knew the right answer and could compare.
 backend/app/separate.py          only("vocals", …) finds the voice, only("drums", …) the drums
 backend/app/track.py             song minus voice, loudness, MP3
 backend/app/workflow.py          music(): step 8, after or instead of the pads
-frontend/components/want.tsx     the three choices
+frontend/components/tabs.tsx     the two tabs
 frontend/components/track.tsx    the player, Transpose, and the download
 frontend/lib/key.ts              reads the MP3 and gives it to the worker, piece by piece
 frontend/lib/key.worker.ts       its own thread, so the page stays quick

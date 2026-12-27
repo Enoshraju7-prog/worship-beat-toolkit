@@ -15,7 +15,7 @@ flowchart LR
   H --> I[transpose.ts<br/>your key, on your phone]
 ```
 
-**Drum pads** take the upper way, steps 1 to 7. **Music without the voice** takes the lower one, steps 1 and 8. **Both** takes one after the other. If only one of them works
+**Drum pads** take the upper way, steps 1 to 7. **Music without the voice** takes the lower one, steps 1 and 8. Every tab of the website makes one of the two.
 out, you get that one, and a sentence about the other.
 
 ## 1. Get the chosen part: `fetch.py`

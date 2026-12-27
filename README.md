@@ -46,7 +46,7 @@
 
 ## 1. How to use it
 
-There are three ways. **New here? Take way A.**
+There are three ways. **New here? Take way A.** The [small guide (PDF, 8 pages)](https://worship-beats.vercel.app/guide.pdf) shows one song from start to finish. You can send it to your team.
 
 | Way | What you give it | Best for |
 | --- | --- | --- |
@@ -57,18 +57,19 @@ There are three ways. **New here? Take way A.**
 ### A. On the website: nothing to install
 
 1. Open **https://worship-beats.vercel.app** on a computer or a phone, and **sign in with Google**. After that you can choose a song.
-2. **Choose the song:** an audio or video file, up to 300 MB.
-3. **Choose the part:** type the start and the end, or press **Set to …** while it plays. The whole song works best, up to 12 minutes.
-4. **What do you want?** Drum pads, the music without the voice, or both.
-5. Press **Make the pads** (the button says what you chose). Stay on the page until your song is sent. After that you can use other apps: it is ready
-   in about two minutes, with both in about four.
+2. **Choose a tab:** **Beats** makes the drum pads. **Without voice** makes the music to sing with.
+3. **Choose the song:** an audio or video file, up to 300 MB.
+4. **Choose the part:** type the start and the end, or press **Set to …** while it plays. The whole song works best, up to 12 minutes.
+5. Press the blue button. Stay on the page until your song is sent. After that you can use other apps. A song of five minutes is ready in about two minutes.
 6. **The pads:** tap them and listen. If the count feels wrong, open **Does the beat feel wrong?** and correct it there. Then press **Download .rmxl**,
    or **Send to Remixlive** on an iPhone or iPad.
 7. **The music:** listen, find your key with **Transpose − +**, and press **Download .mp3**.
 
-One song is free for every Google account. Pads and music of the same song count as **one** song.
+You want both from the same song? When the first is ready, press **Take the voice out too** or **Make the beats too**. Your song is still chosen.
 
-![Three phone screens. One: sign in with Google first. Two: choose drum pads, music without the voice, or both. Three: the finished song with the Transpose buttons at plus two half steps](docs/images/voice-and-key.jpg)
+Every Google account gets one song free in each tab.
+
+![Three phone screens. One: sign in with Google first. Two: the tabs Beats and Without voice, with the chosen song below them. Three: the finished music with the Transpose buttons at minus two half steps](docs/images/voice-and-key.jpg)
 
 **Why is there no box for a YouTube link?** [YouTube's rules](https://www.youtube.com/t/terms) do not let other websites
 download its videos, and YouTube blocks the servers. Paying would not change that. If the video is on **your own channel**, you can
@@ -241,6 +242,8 @@ worship-beat-toolkit/
 │   └── tests/
 ├── skills/                 instructions and scripts for Claude Code and Codex
 ├── docs/                   the guides, numbered in reading order
+├── .github/workflows/      what GitHub does by itself: the tests, and the installation on Linux and on an Intel Mac
+├── docs/first-song/        the small guide for new users. make.sh prints it as a PDF
 ├── scripts/setup.sh        installs everything into this folder
 └── tests/                  tests for the scripts in skills/
 ```
@@ -254,6 +257,40 @@ cd backend  && .venv/bin/python -m pytest -q             # the beat engine, with
 cd frontend && npm run check && npm test                 # types, and every rule about free songs, sign-in and payment
 cd frontend && npm run home                              # the page on http://127.0.0.1:3210
 ```
+
+### How a change gets online
+
+```mermaid
+flowchart LR
+  A[A change<br/>on its own branch] --> B[Pull request<br/>on GitHub]
+  B --> C[GitHub runs<br/>all tests]
+  C --> D{Did the<br/>installation change?}
+  D -- yes --> E[Install everything<br/>on Linux and on<br/>an Intel Mac]
+  D -- no --> F[Into the<br/>main version]
+  E --> F
+  F --> G[Publish<br/>on Vercel]
+  G --> H[Make one real song<br/>on the website]
+```
+
+### Why is there an Intel Mac in the tests?
+
+Every Mac has one of two kinds of chip inside. Older Macs have a chip from **Intel**, newer ones have **Apple's own** chip (M1, M2, M3, M4 …).
+A program that was made for one kind may not start on the other, just as a diesel car does not run on petrol.
+
+| | Mac with an Intel chip | Mac with an Apple chip |
+| --- | --- | --- |
+| Which Macs | the older ones | [the newer ones, since late 2020](https://support.apple.com/en-us/116943) |
+| How to see it: Apple menu, *About This Mac* | it says **Processor**: Intel | it says **Chip**: Apple |
+| This program on it | works, but slowly, and it needs older packages | works and is quick |
+
+Anybody can download this project and run it on their own Mac, and some of these Macs are Intel ones. We have none to try it on. So GitHub lends us one for a few
+minutes, [free for public projects](https://docs.github.com/en/actions/reference/runners/github-hosted-runners). It installs everything like a new user, runs the tests and makes a pack.
+
+That was worth it: this check showed that the installation stopped with an error on Intel Macs. Now it works.
+
+**You need no Intel Mac, and you don't have to do anything.** The website does not depend on it either, because rented servers do the work there.
+
+### Where to read more
 
 No test needs a song, a key or the internet. To put your own copy online, read [the website](docs/06-the-website.md#put-your-own-copy-online).
 What is tested and what is not: [testing](docs/07-testing.md).
@@ -298,12 +335,12 @@ What is tested and what is not: [testing](docs/07-testing.md).
 ## 10. Questions
 
 **Is it free?**
-The code is free and open. On your own computer you can make as many songs as you like. On the website one song is free for every Google account, because every
+The code is free and open. On your own computer you can make as many songs as you like. On the website every Google account gets one song free in each tab, because every
 song costs computing time there. If you run your own copy of the website, you can [sell more songs](docs/06-the-website.md#selling-songs): the
 customer pays you by UPI and gets a code and an invoice.
 
 **Why do I have to sign in?**
-So that the free song can be shared fairly: one for every Google account. The website keeps no name and no e-mail address, only a code that cannot be turned back.
+So that the free songs are shared fairly: one in each tab for every Google account. The website keeps no name and no e-mail address, only a code that cannot be turned back.
 On your own computer there is no sign-in.
 
 **Where does my song go?**

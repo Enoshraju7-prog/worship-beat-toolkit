@@ -74,9 +74,9 @@ All of this is in one place, [`frontend/lib/talk.ts`](../frontend/lib/talk.ts), 
 | Rule | Why |
 | --- | --- |
 | **Sign in with Google first.** Then you can choose a song. | A private window or another phone does not give a second free song. |
-| Every Google account has **one free song**. | Every song costs computing time. |
+| Every Google account has **one free song in each tab**. | Every song costs computing time. |
 | A song counts **when it is finished**. Failed songs, corrections and new keys are free. | Nobody loses the free song because of an error. |
-| At most 5 free songs a day from one internet connection. | Many new accounts at one place do not help. |
+| At most 10 free songs a day from one internet connection. | Many new accounts at one place do not help. |
 | 6 tries a day (40 with a code or the plan), one song at a time. | Nobody can block the site for the others. |
 
 The rules are checked on the server, not only on the page. Somebody who changes the page in the browser still gets no server without a sign-in.
@@ -97,7 +97,7 @@ Never share it: it also opens [your shop](#songs-by-upi).
 
 ## Selling songs
 
-One song is free. If you want to sell more, there are two ways, and both are switched off at the start:
+One song in each tab is free. If you want to sell more, there are two ways, and both are switched off at the start:
 
 | | Songs by UPI | A monthly plan |
 | --- | --- | --- |
@@ -171,12 +171,12 @@ against the real Razorpay. It stays closed until all of these are set: `GOOGLE_C
 ## What it costs to run
 
 Vercel's free plan includes [5 hours of computing time](https://vercel.com/docs/sandbox/pricing) for such servers each month. A song of five minutes needs about 4 minutes of it for the pads,
-and about 8 for pads and music. So there is room for **about 60 songs a month, or about 30 with both**. When the time is used up, Vercel refuses new servers. It does not send a bill.
+and about 4 for the music without the voice. So there is room for **about 60 songs a month**. When the time is used up, Vercel refuses new servers. It does not send a bill.
 
 The site stops a little earlier by itself (`MONTH_MINUTES`) and says when there is room again. When people pay, free songs may use only 60 % of the time.
 
 On Vercel Pro there are [no free hours](https://vercel.com/docs/sandbox/pricing), but the price of the plan includes [$20 of usage each month](https://vercel.com/docs/plans/pro-plan). A song costs about 5 cents of it at most.
-With `MONTH_MINUTES=1500` there is room for about 350 songs, or about 180 with both, and the usage stays below those $20.
+With `MONTH_MINUTES=1500` there is room for about 350 songs, and the usage stays below those $20.
 
 Where these numbers come from, and why not a server by the month: [the rented servers](11-the-servers.md#what-it-costs).
 

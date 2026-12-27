@@ -123,10 +123,10 @@ describe("a song reaches the phone", () => {
   });
 
   test("over a slow line: only two parts travel at the same time, so none of them waits for ever", async () => {
-    road.ms = 2100;
+    road.ms = 150;
     const finish = finishAfter(1), small = SONG.slice(0, 1 << 20);
     line = (c) => (finish(c), "ok");
-    await carry(job(), { file: small, pause: 1 });
+    await carry(job(), { file: small, pause: 1, quick: 100 });
     assert.equal(road.most, 2);
     assert.equal(calls.filter((c) => c === "/audio").length, 3, "nothing was sent twice");
   });

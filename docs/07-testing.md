@@ -12,13 +12,33 @@ DEV=1 bash scripts/setup.sh
 
 | Tests | Command | What they check |
 | --- | --- | --- |
-| Beat engine and voice, 26 tests | `cd backend && .venv/bin/python -m pytest -q` | From the drums to the finished file, with a made-up song whose speed and beat 1 are known. Song minus voice, the MP3, and what happens when only one of two things works. One test goes the whole way from a sound file, with the real listening programs. It runs only with `WHOLE_SONG=1` in front |
-| Website, 88 tests | `cd frontend && npm run check && npm test` | Every rule about the free song, sign-in, codes, invoices and the plan, the pads on the page, and typed times and links. Another key: right notes, right length, drum hits in place. A pretend phone falls asleep, loses its connection and throws the page away at every step of a song |
+| Beat engine and voice, 25 tests | `cd backend && .venv/bin/python -m pytest -q` | From the drums to the finished file, with a made-up song whose speed and beat 1 are known. Song minus voice, the MP3, and what the visitor reads when there are no drums or nobody sings. One test goes the whole way from a sound file, with the real listening programs. It runs only with `WHOLE_SONG=1` in front |
+| Website, 91 tests | `cd frontend && npm run check && npm test` | Every rule about the free song, sign-in, codes, invoices and the plan, the pads on the page, and typed times and links. Another key: right notes, right length, drum hits in place. A pretend phone falls asleep, loses its connection and throws the page away at every step of a song. Slow lines get few parts at a time, quick lines up to six |
 | Skill scripts, 3 tests | `python -m pytest -q tests` in the [environment of the skills](01-quick-start.md#c-an-ai-assistant), with `pytest` added | Loops or live drummer, rebuilding the loops, finding a hidden loop |
 
 They need no song, no key and no internet. GitHub runs them for every change. When something about the installation changes, it also installs everything on an Intel Mac and
 makes a pack there.
 Google and Razorpay are replaced by stand-ins that answer in the same form. No test sends money.
+
+## Why an Intel Mac?
+
+Every Mac has one of two kinds of chip inside. Older Macs have a chip from **Intel**, newer ones have **Apple's own** chip (M1, M2, M3, M4 …).
+A program that was made for one kind may not start on the other, just as a diesel car does not run on petrol.
+
+| | Mac with an Intel chip | Mac with an Apple chip |
+| --- | --- | --- |
+| Which Macs | the older ones | [the newer ones, since late 2020](https://support.apple.com/en-us/116943) |
+| How to see it: Apple menu, *About This Mac* | it says **Processor**: Intel | it says **Chip**: Apple |
+| This program on it | works, but slowly, and it needs older packages | works and is quick |
+
+Anybody can download this project and run it on their own Mac, and some of these Macs are Intel ones. We have none to try it on. So GitHub lends us one for a few
+minutes, [free for public projects](https://docs.github.com/en/actions/reference/runners/github-hosted-runners). It installs everything like a new user, runs the tests and makes a pack.
+
+That was worth it: this check showed that the installation stopped with an error on Intel Macs. Now it works.
+
+**You need no Intel Mac, and you don't have to do anything.** The website does not depend on it either, because rented servers do the work there.
+
+**What it does:** [`install.yml`](../.github/workflows/install.yml) runs only when the installation changes: the setup script, the list of packages or the file itself. The last run took 11 minutes, the same tests on Linux 2.
 
 ## Real songs
 
