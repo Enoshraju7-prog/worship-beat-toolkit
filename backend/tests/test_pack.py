@@ -62,16 +62,18 @@ def test_names_that_every_phone_can_read():
 @pytest.fixture(scope="module")
 def server():
     port = "8197"
-    env = {**os.environ, "HOST": "127.0.0.1", "LIVES": "40", "JOB": '{"start":0,"end":60}', "JOB_TOKEN": "page", "PACK_TOKEN": "pack"}
+    env = {**os.environ, "HOST": "127.0.0.1", "LIVES": "600", "JOB": '{"start":0,"end":60}', "JOB_TOKEN": "page", "PACK_TOKEN": "pack"}
     p = subprocess.Popen([sys.executable, "main.py", port], cwd=APP, env=env)
-    for _ in range(100):
+    for _ in range(600):                                                    # an old Intel Mac needs its time to start
         try:
             if ask(port, "GET", "/up")[0] == 200:
                 break
         except OSError:
+            assert p.poll() is None, "the server ended by itself"
             time.sleep(0.1)
     yield port
     p.kill()
+    p.wait()
 
 
 def ask(port, how, path, key=None, body=None, part=None):
