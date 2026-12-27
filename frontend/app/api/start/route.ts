@@ -16,6 +16,7 @@ export async function POST(req: Request) {
   if (foreign(req)) return reply({ error: "Please use the page itself." }, 403);
   const b = await read(req);
   const start = Number(b.start), end = Number(b.end), name = String(b.name ?? "").slice(0, 60);
+  const want = (["track", "both"] as const).find((w) => w === b.want) ?? "pads";
   const link = HOME && b.link ? String(b.link).slice(0, 300) : undefined;
   const id = songId(/^[0-9a-f]{32}$/.test(String(b.ask)) ? String(b.ask) : random(16));
   if (!(start >= 0) || !(end > start) || end > 24 * 3600) return reply({ error: "Check the start and end times." }, 400);
@@ -32,7 +33,7 @@ export async function POST(req: Request) {
     const no = refuse(who, all, planOpen() || (!HOME && (await settings()).open));
     if (no) return reply({ error: no.error, plan: no.plan, signin: no.signin }, no.status);
     try {
-      return reply(await begin(id, { start, end, name, link }, who.who, who.kind === "free" ? who.net : "none"));
+      return reply(await begin(id, { start, end, name, want, link }, who.who, who.kind === "free" ? who.net : "none"));
     } catch (e) {
       if (!String(e).includes("already exists")) throw e;
       return await same(); // two questions at the same moment

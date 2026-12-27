@@ -6,21 +6,23 @@ when you install it, and each one keeps its own license.
 **Music has its own rights too.** Making pads from a recording does not give you permission to share the recording, the drums or the pack. This repository
 contains no songs, no separated drums, no sample packs, no models, no lyrics and no keys. The songs in the tests are made up by a program.
 
-## The two listening programs
+## The three listening programs
 
 | Model | What it does | License | Where it comes from |
 | --- | --- | --- | --- |
 | [Beat This!](https://github.com/CPJKU/beat_this), `final0` | hears beats and bar lines | MIT | the server of its authors at Johannes Kepler University Linz |
 | [Demucs](https://github.com/adefossez/demucs), drum model of `htdemucs_ft` | takes the drums out | MIT | `dl.fbaipublicfiles.com/demucs/hybrid_transformer/f7e0c4bc-ba3fe64a.th` |
+| Demucs, voice model of `htdemucs_ft` | takes the voice out | MIT | `dl.fbaipublicfiles.com/demucs/hybrid_transformer/04573f0d-f3cf25b2.th` |
 
-The drum model is checked before it is opened. Its SHA-256 number has to be `ba3fe64ae8ef66ac9a4857222ce48efbdc5eb3ad375cb79dd13debee5aaa4066`. The scripts in `skills/` use the
+The two Demucs models are checked before they are opened. Their SHA-256 numbers have to be `ba3fe64ae8ef66ac9a4857222ce48efbdc5eb3ad375cb79dd13debee5aaa4066` (drums) and
+`f3cf25b222c4eed7cd49dd8b2c9597d50c18bd154090f7b919cfa5f93cf22c49` (voice). The scripts in `skills/` use the
 `htdemucs_ft` models through Demucs itself.
 
 ## The beat engine
 
 | Part | What it does | License |
 | --- | --- | --- |
-| [PyTorch](https://github.com/pytorch/pytorch), [torchaudio](https://github.com/pytorch/audio) | run the two models | BSD-style and others, see the package |
+| [PyTorch](https://github.com/pytorch/pytorch), [torchaudio](https://github.com/pytorch/audio) | run the models | BSD-style and others, see the package |
 | [NumPy](https://numpy.org/), [SciPy](https://scipy.org/) | calculate with sound | BSD |
 | [PyAV](https://github.com/PyAV-Org/PyAV) | opens audio and video files. It brings [FFmpeg](https://ffmpeg.org/legal.html), which has its own licenses (LGPL and GPL) | BSD |
 | [python-soxr](https://github.com/dofuuz/python-soxr) | changes the sample rate | LGPL-2.1 or later |
@@ -35,6 +37,9 @@ The drum model is checked before it is opened. Its SHA-256 number has to be `ba3
 | [@vercel/sandbox](https://github.com/vercel/sandbox), [@vercel/blob](https://github.com/vercel/storage) | servers for the songs, store for the counter | Apache-2.0 |
 | [jose](https://github.com/panva/jose) | checks the Google sign-in | MIT |
 | [fflate](https://github.com/101arrowz/fflate) | opens the pack in the browser | MIT |
+| [Signalsmith Stretch](https://github.com/Signalsmith-Audio/signalsmith-stretch) | makes the music longer or shorter for another key | MIT |
+| [wasm-media-encoders](https://github.com/arseneyr/wasm-media-encoders) | writes the MP3 in another key. Inside is [LAME](https://lame.sourceforge.io/), unchanged | MIT, LAME: LGPL |
+| [mpg123-decoder](https://github.com/eshaz/wasm-audio-decoders) | only for the tests: reads the MP3 again. Inside is [mpg123](https://www.mpg123.de/) | MIT, mpg123: LGPL |
 | [uqr](https://github.com/unjs/uqr) | draws the QR code for a payment | MIT |
 | Space Grotesk, Inter, JetBrains Mono, Manrope, Geist Mono | the fonts, from [Google Fonts](https://fonts.google.com/) | SIL Open Font License |
 

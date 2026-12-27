@@ -12,8 +12,8 @@ DEV=1 bash scripts/setup.sh
 
 | Tests | Command | What they check |
 | --- | --- | --- |
-| Beat engine, 18 tests | `cd backend && .venv/bin/python -m pytest -q` | From the drums to the finished file, with a made-up song whose speed and beat 1 are known. One test goes the whole way from a sound file, with both listening programs. It runs only with `WHOLE_SONG=1` in front |
-| Website, 61 tests | `cd frontend && npm run check && npm test` | Every rule about the free song, sign-in, codes, invoices and the plan, the pads on the page, and typed times and links. A pretend phone falls asleep, loses its connection and throws the page away at every step of a song |
+| Beat engine and voice, 26 tests | `cd backend && .venv/bin/python -m pytest -q` | From the drums to the finished file, with a made-up song whose speed and beat 1 are known. Song minus voice, the MP3, and what happens when only one of two things works. One test goes the whole way from a sound file, with the real listening programs. It runs only with `WHOLE_SONG=1` in front |
+| Website, 88 tests | `cd frontend && npm run check && npm test` | Every rule about the free song, sign-in, codes, invoices and the plan, the pads on the page, and typed times and links. Another key: right notes, right length, drum hits in place. A pretend phone falls asleep, loses its connection and throws the page away at every step of a song |
 | Skill scripts, 3 tests | `python -m pytest -q tests` in the [environment of the skills](01-quick-start.md#c-an-ai-assistant), with `pytest` added | Loops or live drummer, rebuilding the loops, finding a hidden loop |
 
 They need no song, no key and no internet. GitHub runs them for every change. When something about the installation changes, it also installs everything on an Intel Mac and
@@ -45,6 +45,19 @@ Twelve recordings with live bands and with played-back loops. The engine made al
   changed between counting every beat and every second beat, which is even too. In the one bad case, the drummer plays unevenly by 20 thousandths of a second.
 - **3/4 and 6/8:** none of the twelve songs is in three. Five drum recordings in 3/4 and 6/8 were tried as well: the three in 3/4 gave the right speed and bar, and the two in 6/8 gave bars that fit whole 6/8 bars.
 
+## The voice and the key
+
+| Test | Result |
+| --- | --- |
+| Five pieces of music without a singer, a recorded voice on top, and out again | the rest of the voice is 30 decibels softer on average (24 to 41) |
+| The same, listening much more carefully | 0.3 decibels better, up to three times the work |
+| A made-up song and four real pieces, one to five half steps up and down | single notes at most 0.02 of a half step off, drum hits within 2 thousandths of a second |
+| Pads and music of a five-minute song on the real server | about 2 minutes 40 of work, 8.2 minutes of computing time |
+| Pads and music of the longest song, 12 minutes, with 4 processors of a Mac | 4 minutes 36, and 2.4 GB of memory. A server has 8 |
+| Another key in the browser engine of Safari | 2 minutes of music: 3.5 seconds. 12 minutes: 15 seconds and up to 0.9 GB of memory |
+
+All numbers with explanations: [music without the voice](10-music-without-the-voice.md#what-we-measured).
+
 The songs are not in this repository.
 
 ## What was tried by hand
@@ -52,6 +65,7 @@ The songs are not in this repository.
 | What | Result |
 | --- | --- |
 | A song of 4:20 on the real website, from the file to the download, also with the page closed and opened again | works |
+| A visitor without a sign-in | sees the button for Google and no box for a file |
 | A second free song, in the same browser and in a private window | refused |
 | A correction (beat 1 one beat later) on the website | about 25 seconds |
 | A new installation in an empty home folder on a Mac with an Apple chip, start with `Launch.command` | works, about ten minutes |
@@ -64,6 +78,7 @@ The songs are not in this repository.
 
 - **How it sounds.** No program here can listen. A pack that passes every check can still sound wrong. Play every pad yourself.
 - **The import into Remixlive.** The files have the structure of a project that Remixlive exported, but no test opens the app.
-- **The real Google sign-in and a real payment.** Both are switched off until the keys are there.
-- **A real iPhone that falls asleep.** The test above uses the browser engine of Safari on a Mac, and freezes it. A real phone may do more.
+- **A real payment.** Selling is switched off until the owner opens the shop.
+- **The whole way through Google's own window** in an automatic test. The tests use a stand-in for Google.
+- **A real iPhone,** when it falls asleep and when it changes the key of a long song. The tests above use the browser engine of Safari on a Mac. A real phone has less memory.
 - **Remixlive for Android, and Linux as your own computer** with YouTube links.

@@ -40,6 +40,16 @@ Remixlive is free to download and sells upgrades. Opening your own projects may 
 
 Your own pack comes with its own table, **Which pad when**, on the page where you made it. Take a photo of it for the music stand.
 
+## Singing over the MP3
+
+Did you also take the [music without the voice](10-music-without-the-voice.md)? Then you have a whole band for a song that nobody can play that day.
+
+- **The MP3 or the pads, not both.** The drums are in the MP3 already.
+- **Find your key at home,** not on stage. Save the MP3 in that key: its name says which one it is, for example `My Song - no voice +2`.
+- **Tell the others the new key,** if somebody plays along. A song in E with `+2` is in F♯.
+- **Play the file from the phone itself,** not over the internet. Send it to your music app or your Files folder before the service.
+- **You need the start.** Listen to how many bars the band plays before you sing. There is no voice any more that tells you.
+
 ## Before the service
 
 - [ ] The pack was played once from the first pad to the last, on the phone you will use.

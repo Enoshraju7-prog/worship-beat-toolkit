@@ -1,5 +1,5 @@
-// Prepares the machine that makes the beats: Python packages and both models, saved as a snapshot.
-// Run it again only when backend/requirements.txt changes:  npm run server-image
+// Prepares the machine that makes the songs: Python packages and the three models, saved as a snapshot.
+// Run it again only when backend/requirements.txt or a model changes:  npm run server-image
 // The ARM machines in iad1 (USA) need about 30 % less computing time than the Intel ones in all other places, for example
 // bom1 (Mumbai):  npm run server-image -- bom1
 import { Sandbox } from '@vercel/sandbox';
@@ -17,11 +17,11 @@ const run = async (what, cmd) => {
 };
 try {
   await run('folder', 'sudo mkdir -p /beats && sudo chown $(id -u):$(id -g) /beats && mkdir -p /beats/models && uname -m && nproc');
-  await box.writeFiles([{ path: '/beats/packages.txt', content: fs.readFileSync('../backend/requirements.txt') }]);
+  await box.writeFiles([{ path: '/beats/packages.txt', content: fs.readFileSync('../backend/requirements.txt') }, { path: '/beats/separate.py', content: fs.readFileSync('../backend/app/separate.py') }]);
   await run('python', 'cd /beats && uv venv -q --python 3.13 v && v/bin/python --version');
   await run('torch', 'cd /beats && uv pip install -q --python v/bin/python torch==2.16.0 torchaudio==2.11.1 --index-url https://download.pytorch.org/whl/cpu');
   await run('packages', 'cd /beats && uv pip install -q --python v/bin/python -r packages.txt && uv cache clean -q; du -sh v | cut -f1');
-  await run('drum model', 'cd /beats/models && curl -sfL -o drums.th https://dl.fbaipublicfiles.com/demucs/hybrid_transformer/f7e0c4bc-ba3fe64a.th && echo "ba3fe64ae8ef66ac9a4857222ce48efbdc5eb3ad375cb79dd13debee5aaa4066  drums.th" | sha256sum -c');
+  await run('drum and voice model', `cd /beats && PART_MODELS=/beats/models v/bin/python -c "import separate; print([type(separate.model(p)).__name__ for p in separate.MODELS])" && rm separate.py`);
   await run('beat model', `cd /beats && TORCH_HOME=/beats/models v/bin/python -c "
 from beat_this.inference import Audio2Frames
 import numpy as np

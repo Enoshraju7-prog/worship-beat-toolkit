@@ -62,16 +62,18 @@ def test_names_that_every_phone_can_read():
 @pytest.fixture(scope="module")
 def server():
     port = "8197"
-    env = {**os.environ, "HOST": "127.0.0.1", "LIVES": "40", "JOB": '{"start":0,"end":60}', "JOB_TOKEN": "page", "PACK_TOKEN": "pack"}
+    env = {**os.environ, "HOST": "127.0.0.1", "LIVES": "600", "JOB": '{"start":0,"end":60}', "JOB_TOKEN": "page", "PACK_TOKEN": "pack"}
     p = subprocess.Popen([sys.executable, "main.py", port], cwd=APP, env=env)
-    for _ in range(100):
+    for _ in range(600):                                                    # an old Intel Mac needs its time to start
         try:
             if ask(port, "GET", "/up")[0] == 200:
                 break
         except OSError:
+            assert p.poll() is None, "the server ended by itself"
             time.sleep(0.1)
     yield port
     p.kill()
+    p.wait()
 
 
 def ask(port, how, path, key=None, body=None, part=None):
@@ -112,14 +114,14 @@ def test_a_file_in_parts_that_is_no_song_gets_a_clear_answer(server):
     assert s["state"] == "failed" and "could not be read" in s["error"]
 
 
-def test_the_finished_file_can_be_fetched_in_parts(monkeypatch):
+def test_the_finished_files_can_be_fetched_in_parts(monkeypatch):
     import threading
     from http.server import ThreadingHTTPServer
     for k, v in {"JOB": "{}", "JOB_TOKEN": "page", "PACK_TOKEN": "pack"}.items():
         monkeypatch.setenv(k, v)
     import main
     data = os.urandom(250_000)
-    monkeypatch.setattr(main.SONG, "file", ("Song 90", data))
+    monkeypatch.setattr(main.SONG, "files", data)
     web = ThreadingHTTPServer(("127.0.0.1", 0), main.Page)
     threading.Thread(target=web.serve_forever, daemon=True).start()
     port = web.server_address[1]
@@ -153,7 +155,7 @@ def test_a_copy_of_the_finished_song_goes_into_the_store(monkeypatch):
     threading.Thread(target=web.serve_forever, daemon=True).start()
     monkeypatch.setattr(main, "KEEP", f"http://127.0.0.1:{web.server_address[1]}/songs/one")
     monkeypatch.setattr(main.time, "sleep", lambda _: None)
-    song = SimpleNamespace(state="done", version=1, trace=None, file=("Song 90", b"PK\n the pads"), status=lambda: {"state": song.state, "result": {"name": "తెలుగు\n90"}})
+    song = SimpleNamespace(state="done", version=1, trace=None, files=b"PK\n the pads", status=lambda: {"state": song.state, "result": {"name": "తెలుగు\n90"}})
     main.keep(song)
     assert len(came) == 2 and came[0] == came[1]                            # the store did not answer the first time
     line, pads = came[1].split(b"\n", 1)
@@ -161,7 +163,7 @@ def test_a_copy_of_the_finished_song_goes_into_the_store(monkeypatch):
     song.state = "failed"
     main.keep(song)
     assert len(came) == 2                                                   # a correction that failed does not replace the good pads
-    song.version, song.file, song.trace = 0, None, "line 7"
+    song.version, song.files, song.trace = 0, b"", "line 7"
     main.keep(song)
     assert json.loads(came[2]) == {"state": "failed", "result": {"name": "తెలుగు\n90"}, "trace": "line 7"}
     web.shutdown()

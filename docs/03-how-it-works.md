@@ -1,7 +1,7 @@
 # How it works
 
-What happens between "Make the pads" and the finished file, in the order of the files in [`backend/app`](../backend/app). The whole engine is
-about 1,800 lines of Python. Start reading in [`workflow.py`](../backend/app/workflow.py).
+What happens between the button and the finished files, in the order of the files in [`backend/app`](../backend/app). The whole engine is
+about 1,900 lines of Python. Start reading in [`workflow.py`](../backend/app/workflow.py).
 
 ```mermaid
 flowchart LR
@@ -11,7 +11,12 @@ flowchart LR
   D --> E[pads.py<br/>beats, fillers, columns]
   E --> F[cut.py<br/>exact cuts]
   F --> G[pack.py<br/>.rmxl, checked]
+  A --> H[track.py<br/>song minus voice, MP3]
+  H --> I[transpose.ts<br/>your key, on your phone]
 ```
+
+**Drum pads** take the upper way, steps 1 to 7. **Music without the voice** takes the lower one, steps 1 and 8. **Both** takes one after the other. If only one of them works
+out, you get that one, and a sentence about the other.
 
 ## 1. Get the chosen part: `fetch.py`
 
@@ -27,6 +32,8 @@ because the singing and the chords tell where a bar starts. For every fiftieth o
 
 [Demucs](https://github.com/adefossez/demucs), in the version that is specialised on drums, splits the song in pieces of 7.8 seconds and keeps only what sounds
 like drums. A little voice or keyboard always stays in. No separation is perfect.
+
+The same file can also keep **only the voice**, with a second model. Step 8 needs that.
 
 ## 4. Speed and beat 1: `grid.py`
 
@@ -88,6 +95,22 @@ There is no official description of this format. It was read from an empty proje
 
 The program then opens the finished file again and compares it with the plan: every pad in its place, every sound with the exact length, nothing damaged,
 nothing too loud, no pad longer than 20 seconds. Only then can you download it.
+
+## 8. Take the voice out: `track.py`
+
+1. `separate.py` listens once more and gives back only the voice.
+2. **Song minus voice.** The rest is the music, exactly as it was recorded.
+3. A little louder, if there is room, but never more than twice.
+4. Written as an MP3 with 320 kbit/s.
+
+If the "voice" is 30 decibels softer than the song, it is only a trace of the instruments. Then the program says that nobody sings here.
+
+## Another key: `transpose.ts`
+
+This part does not run on the server, but on your phone or computer. It makes the music longer without touching the notes, and then writes an MP3 that plays faster by the same
+amount. The old length is back, and all notes are higher. For a lower key it goes the other way round.
+
+An example with numbers, and why it is made this way: [music without the voice](10-music-without-the-voice.md#how-the-key-changes).
 
 ## Why there is no chat AI in it
 

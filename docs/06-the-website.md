@@ -22,28 +22,33 @@ sequenceDiagram
   participant V as Vercel function
   participant S as Server for this one song
   participant B as Private store
-  P->>V: I have a song of 4 minutes
-  V->>V: Is there a free song left? Is there room?
+  P->>V: who am I? Sign in with Google
+  P->>V: I have a song of 4 minutes and want pads and music
+  V->>V: Signed in? A free song left? Is there room?
   V->>S: start (from a saved image, with backend/app)
   V-->>P: address of the server + a key
   P->>S: the song, in 6 pieces at the same time
-  S->>S: the seven steps
-  S->>B: a copy of the finished pads
+  S->>S: the steps for what was ordered
+  S->>B: a copy of the finished files
   P->>S: how far are you?
   S-->>P: finished
   P->>V: my song is finished
   V->>S: is that true?
   V->>V: count one song
-  V-->>P: the key to the file
-  P->>S: the finished pads
+  V-->>P: the key to the files
+  P->>S: the .rmxl and the MP3, in one piece
+  P->>P: another key? The page does it alone
   Note over S: deleted after 12 minutes at the latest
   Note over B: the copy is deleted after 1 to 2 days
 ```
 
-- **Every song has its own server**, a [Vercel Sandbox](https://vercel.com/docs/sandbox) with four processors. Songs cannot get in each other's way, and the recording is gone together with the server.
+- **First sign in, then choose a song.** Before that the page has no box for a file, and the website starts no server.
+- **Every song has its own server**, a [Vercel Sandbox](https://vercel.com/docs/sandbox) with four processors. Songs cannot get in each other's way, and the recording is gone together with the server. All about them: [the rented servers](11-the-servers.md).
 - **The song never goes through the website itself.** The page talks to the server of the song directly.
-- **There are two keys:** one to ask how far it is, one for the file. The page gets the second one only after the song was counted.
-- **Corrections** (speed, beat 1) run on the same server, as long as it lives. They are not counted.
+- **There are two keys:** one to ask how far it is, one for the files. The page gets the second one only after the song was counted.
+- **Pads and music count as one song.** They come from the same upload.
+- **Corrections** (speed, beat 1) run on the same server, as long as it lives. They are not counted, and the MP3 is not sent again.
+- **Another key** for the music is made by the page itself. It needs no server and is not counted: [how the key changes](10-music-without-the-voice.md#how-the-key-changes).
 
 ## When the phone falls asleep
 
@@ -68,19 +73,24 @@ All of this is in one place, [`frontend/lib/talk.ts`](../frontend/lib/talk.ts), 
 
 | Rule | Why |
 | --- | --- |
-| Every visitor has **one free song**. | Every song costs computing time. |
-| A song counts **when it is finished**. Failed songs and corrections are free. | Nobody loses the free song because of an error. |
-| **Without sign-in,** the free song belongs to the internet connection, and a cookie remembers it too. | A private window or another browser does not give a second one. |
-| **With Google sign-in,** the free song belongs to the Google account. | It also holds when somebody changes the network. |
-| With sign-in, at most 5 free songs a day from one internet connection. | Many new accounts at one place do not help. |
+| **Sign in with Google first.** Then you can choose a song. | A private window or another phone does not give a second free song. |
+| Every Google account has **one free song**. | Every song costs computing time. |
+| A song counts **when it is finished**. Failed songs, corrections and new keys are free. | Nobody loses the free song because of an error. |
+| At most 5 free songs a day from one internet connection. | Many new accounts at one place do not help. |
 | 6 tries a day (40 with a code or the plan), one song at a time. | Nobody can block the site for the others. |
 
-What it cannot do: without sign-in, people who share one connection share the free song, and somebody who changes from Wi-Fi to mobile data gets a second one.
-**Switch on Google sign-in** to close that gap:
+The rules are checked on the server, not only on the page. Somebody who changes the page in the browser still gets no server without a sign-in.
+
+**What the website learns from Google:** only that the sign-in is real, and a number for the account. From this number it makes a code that cannot be turned back. It does not keep your name or e-mail address.
+
+**Your own copy of the website** needs this once:
 
 1. Create a client ID of the type *Web application* in the Google Cloud console, as in
    [Google's guide](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid). As *Authorized JavaScript origin* enter the address of your site.
 2. Set it in Vercel as `GOOGLE_CLIENT_ID` and deploy again. The page then shows the Google button on its own.
+
+Without `GOOGLE_CLIENT_ID` nobody can sign in. Then the free song belongs to the internet connection. That is weaker: people who share one connection share the free song,
+and somebody who changes from Wi-Fi to mobile data gets a second one.
 
 **You are the owner?** `npm run owner-link` writes a private link. Open it once on each of your devices, and there is no limit for you there.
 Never share it: it also opens [your shop](#songs-by-upi).
@@ -160,13 +170,15 @@ against the real Razorpay. It stays closed until all of these are set: `GOOGLE_C
 
 ## What it costs to run
 
-Vercel's free plan includes [5 hours of computing time](https://vercel.com/docs/sandbox/pricing) for such servers each month. A song of five minutes needs about four minutes of it,
-so there is room for **about 70 songs a month**. When the time is used up, Vercel refuses new servers. It does not send a bill.
+Vercel's free plan includes [5 hours of computing time](https://vercel.com/docs/sandbox/pricing) for such servers each month. A song of five minutes needs about 4 minutes of it for the pads,
+and about 8 for pads and music. So there is room for **about 60 songs a month, or about 30 with both**. When the time is used up, Vercel refuses new servers. It does not send a bill.
 
 The site stops a little earlier by itself (`MONTH_MINUTES`) and says when there is room again. When people pay, free songs may use only 60 % of the time.
 
-On Vercel Pro there are [no free hours](https://vercel.com/docs/sandbox/pricing), but the price of the plan includes [$20 of usage each month](https://vercel.com/docs/plans/pro-plan). A song costs less than five cents of it.
-With `MONTH_MINUTES=1500` there is room for about 350 songs, and the usage stays below those $20.
+On Vercel Pro there are [no free hours](https://vercel.com/docs/sandbox/pricing), but the price of the plan includes [$20 of usage each month](https://vercel.com/docs/plans/pro-plan). A song costs about 5 cents of it at most.
+With `MONTH_MINUTES=1500` there is room for about 350 songs, or about 180 with both, and the usage stays below those $20.
+
+Where these numbers come from, and why not a server by the month: [the rented servers](11-the-servers.md#what-it-costs).
 
 ## Why there are no YouTube links
 
@@ -183,13 +195,14 @@ On [your own computer](01-quick-start.md#b-your-own-mac) a link works, for your 
 | What | Where | How long |
 | --- | --- | --- |
 | The song | on the server of this one song | 12 minutes at the latest |
-| The finished pads | on the same server, and a copy in a private store in Vercel Blob | the copy is deleted by itself after one to two days |
+| The finished files: pads and MP3 | on the same server, and a copy in a private store in Vercel Blob | the copy is deleted by itself after one to two days |
 | A code for the visitor, the times of the songs, the number of the plan | a private file in Vercel Blob | until you delete it |
 | Only for buyers: name, reference number, amount and date, for the invoice | a private file in Vercel Blob | until you delete it |
 | Sign-in, free song and bought codes | cookies on the visitor's device | 400 days |
-| The last pads, and a song until it is sent | in the visitor's browser | until the next song |
+| The last pads and MP3, and a song until it is sent | in the visitor's browser | until the next song |
+| The music in another key | only on the visitor's device | until the page is closed |
 
-The code is made from the Google account or the internet address with a secret, and cannot be turned back. No name, no e-mail address and no
+There are two codes for a visitor: one from the Google account, one from the internet address. Both are made with a secret and cannot be turned back. No name, no e-mail address and no
 internet address is stored, except the name that a buyer gives for the invoice.
 
 ## All settings
@@ -199,11 +212,11 @@ Set them in Vercel under *Settings → Environment Variables*, or in `frontend/.
 | Name | Needed? | What it does |
 | --- | --- | --- |
 | `APP_SECRET` | yes | At least 32 random characters. All keys and codes are made with it. If you change it, everybody starts from zero, your private link ends, and links to old invoices stop working. |
-| `BLOB_READ_WRITE_TOKEN` | yes | Opens the private store that counts the songs and keeps finished pads for one to two days. Vercel sets it when you connect the store. |
-| `GOOGLE_CLIENT_ID` | no | Switches on sign-in with Google. |
+| `BLOB_READ_WRITE_TOKEN` | yes | Opens the private store that counts the songs and keeps finished files for one to two days. Vercel sets it when you connect the store. |
+| `GOOGLE_CLIENT_ID` | recommended | Switches on sign-in with Google. From then on, visitors sign in before they choose a song. |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_PLAN_ID` | no | Switch on the plan, together with `PLAN_SONGS` and sign-in. |
 | `PLAN_SONGS` | no | How many songs the plan has in a month. |
-| `MONTH_MINUTES` | no, 270 | Computing time in minutes that all songs together may use in 30 days. |
+| `MONTH_MINUTES` | no, 270 | Computing time in minutes that all songs together may use in 30 days. A song of five minutes: 4 for the pads, 8 with the music. |
 | `NOTES_IN` | only for tests | Keeps everything in a folder of the store, for example `test/`, away from the real customers. |
 | `AT_ONCE` | no, 5 | How many songs can be made at the same time. |
 | `BEATS_AT=home` | never on Vercel | Runs the engine on your own computer. `npm run home` sets it. |
@@ -218,7 +231,7 @@ You need a Vercel account and [part B of the quick start](01-quick-start.md#b-yo
    npx vercel link
    ```
 
-2. **Create the private store** that counts the songs and keeps finished pads, and connect it to the project:
+2. **Create the private store** that counts the songs and keeps finished files, and connect it to the project:
 
    ```bash
    npx vercel blob create-store my-worship-beats --access private
@@ -232,8 +245,8 @@ You need a Vercel account and [part B of the quick start](01-quick-start.md#b-yo
    grep '^APP_SECRET=' frontend/.env.local | tail -1 | cut -d= -f2 | tr -d '\n' | npx vercel env add APP_SECRET production
    ```
 
-4. **Prepare the server image.** This saves a server with all Python packages and both listening programs in your own Vercel account. It takes about
-   a minute. Do it again only when `backend/requirements.txt` changes.
+4. **Prepare the server image.** This saves a server with all Python packages and the three listening programs in your own Vercel account. It takes
+   one or two minutes. Do it again only when `backend/requirements.txt` or a model changes.
 
    ```bash
    cd frontend && npm run server-image && cd ..
