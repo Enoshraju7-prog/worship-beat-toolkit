@@ -1,39 +1,54 @@
-# Code, models and media have different rights
+# What this project uses, and who made it
 
-The MIT license in this repository covers original toolkit code and documentation. Dependencies, external tools, model checkpoints, music, performances and lyrics retain their respective rights. Processing a recording does not grant permission to distribute it or its stems.
+The [MIT license](LICENSE) covers the code and the guides in this repository. The programs, models and fonts below are **not** in the repository. They are downloaded
+when you install it, and each one keeps its own license.
 
-No song audio, stock sample pack, model checkpoint, cookie file, credential or virtual environment is shipped in this repository. Generated software fixtures are explicitly labeled and do not represent any song.
+**Music has its own rights too.** Making pads from a recording does not give you permission to share the recording, the drums or the pack. This repository
+contains no songs, no separated drums, no sample packs, no models, no lyrics and no keys. The songs in the tests are made up by a program.
 
-## Separation
+## The two listening programs
 
-[Demucs](https://github.com/facebookresearch/demucs) provides the separation architecture and official checkpoints. Its upstream source repository includes its license and model information. Consult those terms for the version/model you use; this repository's MIT license does not relicense weights. Torch checkpoints are downloaded from the upstream `dl.fbaipublicfiles.com/demucs/hybrid_transformer/` location and checked against full SHA-256 digests before loading.
-
-| Toolkit mode | htdemucs_ft specialist | Filename | SHA-256 |
+| Model | What it does | License | Where it comes from |
 | --- | --- | --- | --- |
-| Drums | Drum-specialist model | `f7e0c4bc-ba3fe64a.th` | `ba3fe64ae8ef66ac9a4857222ce48efbdc5eb3ad375cb79dd13debee5aaa4066` |
-| Accompaniment | Vocal-specialist model, then subtract estimated vocals | `04573f0d-f3cf25b2.th` | `f3cf25b222c4eed7cd49dd8b2c9597d50c18bd154090f7b919cfa5f93cf22c49` |
+| [Beat This!](https://github.com/CPJKU/beat_this), `final0` | hears beats and bar lines | MIT | the server of its authors at Johannes Kepler University Linz |
+| [Demucs](https://github.com/adefossez/demucs), drum model of `htdemucs_ft` | takes the drums out | MIT | `dl.fbaipublicfiles.com/demucs/hybrid_transformer/f7e0c4bc-ba3fe64a.th` |
 
-Loading the verified legacy checkpoint uses Python/PyTorch serialization. The loader's compatibility setting is scoped to this operation; do not adapt it to accept arbitrary unverified checkpoint files.
+The drum model is checked before it is opened. Its SHA-256 number has to be `ba3fe64ae8ef66ac9a4857222ce48efbdc5eb3ad375cb79dd13debee5aaa4066`. The scripts in `skills/` use the
+`htdemucs_ft` models through Demucs itself.
 
-## Runtime dependencies
+## The beat engine
 
-| Component | Role | Upstream |
+| Part | What it does | License |
 | --- | --- | --- |
-| FFmpeg | Decode and time-stretch | [FFmpeg legal information](https://ffmpeg.org/legal.html); obligations depend on the installed build |
-| yt-dlp | Optional source download | [yt-dlp licensing](https://github.com/yt-dlp/yt-dlp#license) |
-| yt-dlp-ejs | Scripts that yt-dlp needs for YouTube | [yt-dlp-ejs](https://github.com/yt-dlp/ejs), Unlicense and MIT and ISC |
-| Deno | Runs those scripts | [Deno](https://github.com/denoland/deno), MIT |
-| PyTorch / torchaudio | Local model runtime | [PyTorch](https://github.com/pytorch/pytorch), [torchaudio](https://github.com/pytorch/audio) |
-| NumPy / SciPy | Signal and array operations | [NumPy](https://numpy.org/), [SciPy](https://scipy.org/) |
-| librosa | Spectral features | [librosa](https://github.com/librosa/librosa) |
-| SoundFile / libsndfile | PCM read/write | [SoundFile](https://github.com/bastibe/python-soundfile) |
-| soxr / libsoxr | Resampling | [python-soxr](https://github.com/dofuuz/python-soxr) |
-| Streamlit / pandas | Local review app | [Streamlit](https://github.com/streamlit/streamlit), [pandas](https://github.com/pandas-dev/pandas) |
-| python-build-standalone | Only on Intel Macs: a ready-made Python | [python-build-standalone](https://github.com/astral-sh/python-build-standalone), MPL-2.0; Python and the libraries inside have their own licenses |
-| imageio-ffmpeg | Only on Intel Macs: brings a ready-made FFmpeg | [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg), BSD-2-Clause; the FFmpeg program inside is GPL version 3 or later |
+| [PyTorch](https://github.com/pytorch/pytorch), [torchaudio](https://github.com/pytorch/audio) | run the two models | BSD-style and others, see the package |
+| [NumPy](https://numpy.org/), [SciPy](https://scipy.org/) | calculate with sound | BSD |
+| [PyAV](https://github.com/PyAV-Org/PyAV) | opens audio and video files. It brings [FFmpeg](https://ffmpeg.org/legal.html), which has its own licenses (LGPL and GPL) | BSD |
+| [python-soxr](https://github.com/dofuuz/python-soxr) | changes the sample rate | LGPL-2.1 or later |
+| [yt-dlp](https://github.com/yt-dlp/yt-dlp), [yt-dlp-ejs](https://github.com/yt-dlp/ejs), [Deno](https://github.com/denoland/deno) | read a YouTube link on your own computer | Unlicense, MIT, ISC |
+| [Requests](https://github.com/psf/requests) | gets files from the internet | Apache-2.0 |
 
-Each dependency is installed separately with its own license metadata. Transitive dependencies have their own notices too. Consult installed package metadata for exact versions. The version lists in `requirements/` record the tested versions; they do not bundle the dependencies.
+## The page
 
-## Remixlive
+| Part | What it does | License |
+| --- | --- | --- |
+| [Next.js](https://github.com/vercel/next.js), [React](https://github.com/facebook/react) | the page | MIT |
+| [@vercel/sandbox](https://github.com/vercel/sandbox), [@vercel/blob](https://github.com/vercel/storage) | servers for the songs, store for the counter | Apache-2.0 |
+| [jose](https://github.com/panva/jose) | checks the Google sign-in | MIT |
+| [fflate](https://github.com/101arrowz/fflate) | opens the pack in the browser | MIT |
+| Space Grotesk, Inter, JetBrains Mono, Manrope, Geist Mono | the fonts, from [Google Fonts](https://fonts.google.com/) | SIL Open Font License |
 
-Remixlive is a Mixvibes product and trademark. This is an independent toolkit, not an official Mixvibes integration. The adapter writes a minimal JSON/ZIP structure based on observation of an empty Remixlive 8.7.0 export; it includes an empty Song asset and generated metadata, with no proprietary stock audio/template. Compatibility must be checked in the actual app version and on the intended device.
+## Installing and the skills
+
+| Part | What it does | License |
+| --- | --- | --- |
+| [uv](https://github.com/astral-sh/uv) | installs Python and its packages | MIT or Apache-2.0 |
+| [Python](https://docs.python.org/3/license.html), ready-made by [python-build-standalone](https://github.com/astral-sh/python-build-standalone) | runs the beat engine | PSF License; the parts inside have their own |
+| [Node.js](https://github.com/nodejs/node) | runs the page | MIT; the parts inside have their own |
+| [librosa](https://github.com/librosa/librosa), [SoundFile](https://github.com/bastibe/python-soundfile) | used by the scripts in `skills/` | ISC, BSD |
+
+The exact versions are in [`backend/requirements.txt`](backend/requirements.txt) and [`frontend/package-lock.json`](frontend/package-lock.json).
+
+## Names
+
+Remixlive is a product and trademark of Mixvibes, Ableton Live of Ableton, YouTube of Google. This is an independent project and not connected to any of them. The
+`.rmxl` files are written after the structure of an empty project that Remixlive 8.7.0 exported. No sounds or templates of Mixvibes are included.

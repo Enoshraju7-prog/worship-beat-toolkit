@@ -1,0 +1,95 @@
+# How it works
+
+What happens between "Make the pads" and the finished file, in the order of the files in [`backend/app`](../backend/app). The whole engine is
+about 1,800 lines of Python. Start reading in [`workflow.py`](../backend/app/workflow.py).
+
+```mermaid
+flowchart LR
+  A[fetch.py<br/>the chosen part] --> B[Beat This!<br/>beats and bar lines]
+  B --> C[separate.py<br/>drums only]
+  C --> D[grid.py<br/>speed and beat 1]
+  D --> E[pads.py<br/>beats, fillers, columns]
+  E --> F[cut.py<br/>exact cuts]
+  F --> G[pack.py<br/>.rmxl, checked]
+```
+
+## 1. Get the chosen part: `fetch.py`
+
+A file is opened with PyAV and only the chosen minutes are decoded, as stereo sound with 44,100 values per second. On your own computer a
+YouTube link works too: the program reads only the pieces of the video that hold your part.
+
+## 2. Listen for the beat: Beat This!
+
+[Beat This!](https://github.com/CPJKU/beat_this) is a small neural network that was trained on thousands of songs. It listens to the **full recording**,
+because the singing and the chords tell where a bar starts. For every fiftieth of a second it says how likely a beat is, and how likely a bar line is.
+
+## 3. Take the drums out: `separate.py`
+
+[Demucs](https://github.com/adefossez/demucs), in the version that is specialised on drums, splits the song in pieces of 7.8 seconds and keeps only what sounds
+like drums. A little voice or keyboard always stays in. No separation is perfect.
+
+## 4. Speed and beat 1: `grid.py`
+
+This is where packs go wrong if it is done carelessly, so it takes the most code.
+
+| Question | How the program answers it |
+| --- | --- |
+| **How fast is the song?** | It looks for the slowest steady pulse that explains the beats. Then it follows this pulse through the whole song and corrects the speed until nothing drifts. |
+| **Is there a click track?** | Songs made with a click have a whole number as speed. If the hits fit such a number, it is taken exactly. If a live drummer moves, the grid bends with the drummer. |
+| **Three or four beats in a bar?** | The drum pattern tells: it comes back after four beats, or after three or six. |
+| **Where is beat 1?** | The network votes, and bars with the same drum pattern vote for each other. So one unsure bar cannot move the whole song. |
+| **Does the song jump?** | In a live recording a bar can be a beat longer. There the grid is split, and no pad is cut across the place. |
+| **Where do the hits really begin?** | The drum track corrects the grid by a few thousandths of a second. |
+
+The buttons under **Does the beat feel wrong?** start again here, with your correction. The slow steps 1 to 3 are not repeated.
+
+## 5. Choose the pads: `pads.py`
+
+1. **A picture of every bar.** Six groups of drum sounds in 48 places. Now bars can be compared.
+2. **Split the song where the beat changes.** Verse, chorus and interlude often have different beats.
+3. **One or two bars?** If every second bar is the same, the pattern is two bars long, and a loop must start on the first of them.
+4. **The best loop of each part.** Bars that are close to the usual beat, and whose end is followed by what the loop starts with.
+5. **Choose up to seven beats** that together describe most of the song. A beat that is nearly the same as another one gets no pad.
+6. **Real fillers.** Bars that leave the beat for a moment and lead back to it. A crash on beat 1 alone is not a filler.
+7. **The ending**, if the song really ends inside your part.
+8. **Three columns in the order of the song:** beat, filler, beat, filler. The main beat comes back in every column.
+
+If no part repeats well enough, the program says so instead of making a bad pack.
+
+## 6. Cut: `cut.py`
+
+- Every pad has the exact length of its bars, to one sample (a 44,100th of a second). A bar of a song with 90 BPM is always 117,600 samples long.
+- A pad starts 14 thousandths of a second before the beat, so the first hit is complete.
+- The last 10 thousandths of a loop flow into its own beginning. That is why you hear no click.
+- **One volume for the whole pack.** Soft parts stay softer than loud ones.
+- Music with a click is never stretched. A live drummer who moves is fitted to the bar, usually by less than one percent.
+
+## 7. Write the file: `pack.py`
+
+A `.rmxl` file is a ZIP file with a fixed content:
+
+```text
+My Song 90.json        name, speed, and "change pads every 4 beats"
+8x6.json               which pad is where, Loop or One Shot, how many beats
+samples/01.wav …       the sounds: 44.1 kHz, 16 bit, stereo
+samples/01.json …      length and speed of each sound
+samples/Song_8x6.song  an empty file that the app expects
+```
+
+| Setting in the file | Value | Why |
+| --- | --- | --- |
+| `playMode` | 0 for beats, 1 for fillers | Loop or One Shot |
+| `beatsOverrided` | the beats of the pad | so the app does not guess the length |
+| `quantize` of a pad | -1 | the pad follows the project |
+| `quantize` of the project | 4 | a change waits for the next bar |
+| file names | `01.wav`, `02.wav` … | the app prints them on the pads |
+
+There is no official description of this format. It was read from an empty project that Remixlive itself exported.
+
+The program then opens the finished file again and compares it with the plan: every pad in its place, every sound with the exact length, nothing damaged,
+nothing too loud, no pad longer than 20 seconds. Only then can you download it.
+
+## Why there is no chat AI in it
+
+The beat of a song is something you can measure. Fixed rules give the same result every time, cost nothing per song, and can be tested. A chat AI is useful
+for the special jobs, and for that there are the [skills](04-process-flow.md).

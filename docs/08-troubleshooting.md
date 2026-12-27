@@ -1,0 +1,88 @@
+# Troubleshooting
+
+Start with what you hear or see.
+
+```mermaid
+flowchart TD
+    A["Something is wrong"] --> B{"Where does it happen?"}
+    B -- "on our page, when I play the pads" --> C["The count or the cut:<br/>It sounds wrong"]
+    B -- "only in Remixlive" --> D["Settings or columns:<br/>In Remixlive"]
+    B -- "no pads at all" --> E["The song or the file:<br/>No pads"]
+    B -- "the program does not start" --> F["Your own computer"]
+```
+
+## It sounds wrong
+
+| You hear | Reason | Do this |
+| --- | --- | --- |
+| Every pad feels too slow or too fast | It counted half or double speed. | *Does the beat feel wrong?* → Speed: **Half** or **Double** |
+| Every pad starts on the wrong beat | Beat 1 was heard at the wrong place. | *Does the beat feel wrong?* → **One beat later** or **One beat earlier** |
+| Only some pads start on the wrong beat | The song changes its count in the middle. | Make the song in two parts, before and after that place. |
+| Voice or keyboard in the drums | The drums are taken out of a finished recording. Some rest always stays. | Try another recording of the song, best one with loud drums. |
+| A beat you know is missing | It repeats too little, or it is nearly the same as another one. | Make only that part of the song, for example 30 seconds around it. |
+| A filler sounds like a normal bar | Small changes count as fillers when the song has no big ones. | Leave it out, or use a filler of another column. |
+| It gets slowly out of time | The band changes the speed a lot. | Take a shorter part. |
+| The start of a pad sounds cut | The hit comes earlier than the beat. | Tell us with the pad number, or let [an AI assistant](01-quick-start.md#c-an-ai-assistant) cut that pad again. |
+
+## No pads
+
+| Message | Do this |
+| --- | --- |
+| *No steady drum beat was found*, *There are no drums* | The part has no drums or only soft ones. Take the whole song. |
+| *The drums change all the time here* | No bar comes back often enough. Take a longer part, or another one. |
+| *Choose at least 20 seconds*, *Choose at most 12 minutes* | Change the start or the end. |
+| *This file could not be read* | Save it as MP3, M4A or WAV and try again. Files with copy protection do not work. |
+| *Your free song is used* | One song is free on the website. On [your own computer](01-quick-start.md#b-your-own-mac) there is no limit. |
+| *This month's songs have all been made* | The computing time of the month is used up. The message says when there is room again. |
+| *Many songs are being made right now* | Wait two minutes and try again. |
+| *The server for this song has stopped* | It lives 12 minutes. Make the song again. |
+
+## In Remixlive
+
+**Two drums play at the same time.** Pads in different columns play together. Stop the old one, or stay in one column. Check that *Multiple Mode* is off.
+
+**Silence after a filler.** A filler plays once and does not bring the beat back. Tap the next beat while the filler is still playing.
+
+**The change comes too late.** Remixlive waits for the next bar. Tap a little earlier.
+
+**The pads have another speed.** The BPM of the project has to be the one in the name of the file, for example 90 in `My Song 90`.
+
+**The file does not open.** Send the file itself and not its content: some programs open it as a ZIP file and rename it. The name must end in `.rmxl`. If Remixlive then
+asks for an upgrade, opening your own projects is part of that upgrade.
+
+## Your own computer
+
+**Nothing happens after a double-click on `Launch.command`.** Open Terminal, type `bash ` with a space at the end, drag the file into the window and press Return.
+Now you can read the message.
+
+**`git: command not found`, or a window about developer tools.** Agree to install them, wait, and paste the lines again.
+
+**The first start takes very long.** It downloads about 600 MB. If it stops, start it again. It keeps what it has.
+
+**`Port 3210 is already in use`.** Worship Beats runs already in another Terminal window. Open http://127.0.0.1:3210, or close that window first.
+
+**It stopped working after an update.** Install again: `bash scripts/setup.sh`. If that does not help, delete the folders `backend/.venv` and `frontend/node_modules` and
+start `Launch.command` again.
+
+**It is very slow.** A Mac with an Apple chip needs less than a minute for a song. An Intel Mac needs many minutes. For single songs the website is faster.
+
+### YouTube links
+
+**YouTube refuses the link.** The message says why. Wait a little and try again. Some videos are private, need an age check, or are not open in your country: take a file instead.
+This tool does not use your browser's sign-in and does not get around such blocks.
+
+**It worked last month and does not work now.** YouTube changes often. Get the newest version of the downloader:
+
+```bash
+.tools/uv pip install --python backend/.venv/bin/python -U 'yt-dlp[default,deno]'
+```
+
+If you had `uv` before, use `uv` instead of `.tools/uv`.
+
+## The packs of an AI assistant
+
+The skills have their own list with every mistake so far and the test for it: [process flow](04-process-flow.md#the-mistakes-so-nobody-repeats-them).
+
+## Tell us about a problem
+
+Open an [issue](https://github.com/Enoshraju7-prog/worship-beat-toolkit/issues) with: website or own computer, the message, the pad number, and what you hear. Please do not attach songs or private links.

@@ -33,7 +33,7 @@ flowchart LR
     D --> E
 ```
 
-The simple version of the whole flow is in [`docs/process-flow.md`](../../docs/process-flow.md).
+The simple version of the whole flow is in [`docs/04-process-flow.md`](../../docs/04-process-flow.md).
 
 ## Live drummer: five steps
 

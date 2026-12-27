@@ -1,0 +1,34 @@
+# Installs everything like a new user and makes a pack from a made-up song. The Intel Mac is the difficult one: new PyTorch
+# versions do not run there. GitHub removes this machine on 29 November 2027. Then use macos-26-intel or take it out.
+name: Installation
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/install.yml, scripts/setup.sh, backend/requirements*.txt, frontend/package-lock.json]
+  pull_request:
+    paths: [.github/workflows/install.yml, scripts/setup.sh, backend/requirements*.txt, frontend/package-lock.json]
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Intel Mac, machine: macos-15-intel }
+          - { name: Linux, machine: ubuntu-latest }
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - run: DEV=1 bash scripts/setup.sh
+      - run: WHOLE_SONG=1 .venv/bin/python -m pytest -q
+        working-directory: backend
+      - name: The page starts and answers
+        run: |
+          (bash Launch.command > launch.log 2>&1 &)
+          for i in $(seq 1 60); do curl -s http://127.0.0.1:3210/api/me && break; sleep 1; done
+          curl -s http://127.0.0.1:3210/api/me | grep '"kind":"home"' || { cat launch.log; exit 1; }

@@ -1,0 +1,24 @@
+import type { Metadata } from "next";
+import { Mark } from "@/components/icons.tsx";
+
+export const metadata: Metadata = { title: "Privacy: Worship Beats", description: "What this site does with your song and what it remembers." };
+
+export default function Privacy() {
+  return (
+    <>
+      <header className="top wrap"><a href="/" className="brand"><Mark /><b>Worship Beats</b></a></header>
+      <main className="wrap text">
+        <h1>Privacy</h1>
+        <h2>Your song</h2>
+        <p>Your file goes to a server that is started only for this one song. It makes the pads and is deleted after 12 minutes at the latest, with your file and the pads on it. We keep no copy.</p>
+        <h2>What we remember</h2>
+        <p>We have to count songs, so we keep a code for every visitor, the time of each song and, if you buy the plan, the number of that plan. If you sign in with Google, the code is made from your Google account. If not, it is made from your internet connection. Nobody can turn the code back into your account or your address. We do not keep your name, your e-mail address or your picture.</p>
+        <h2>On your device</h2>
+        <p>Two small cookies remember your sign-in and your free song. Your browser also keeps your last pads and your choice of light or dark. There are no advertisements and no trackers.</p>
+        <h2>Who helps us</h2>
+        <p>Vercel runs this site and its servers, in the United States. Google confirms who you are when you sign in. If you buy the plan, Razorpay takes the payment, and we never see your card or bank details.</p>
+        <p><a href="/">Back to the tool</a></p>
+      </main>
+    </>
+  );
+}
