@@ -62,7 +62,7 @@ test("a payment becomes a code: five songs, on every device, and the free song s
   assert.equal((await ask(code, { code: ` ${sale.code.slice(0, 5).toLowerCase()}-${sale.code.slice(5)} ` })).code, 200);
   for (let left = 5; left > 0; left--) {
     const m = await ask(me);
-    assert.deepEqual([m.kind, m.left, m.songs], ["plan", left, 5]);
+    assert.deepEqual([m.kind, m.left.pads, m.songs], ["plan", left, 5]);
     if (left === 3) world.jar.clear(), (world.ip = "106.51.7.7"), await ask(code, { code: sale.code }); // another phone
     assert.equal((await make()).code, 200);
   }
@@ -75,7 +75,7 @@ test("wrong, ended and cancelled codes do not work", async () => {
   for (const [typed, answer] of [["", 400], ["ABC", 400], ["0000000000", 400], ["ABCDEFGHJK", 404]] as const) assert.equal((await ask(code, { code: typed })).code, answer, typed);
   const { sale } = await sell("Ravi", "412345678901");
   await ask(code, { code: sale.code });
-  assert.equal((await ask(me)).left, 5);
+  assert.equal((await ask(me)).left.pads, 5);
   assert.equal((await owner({ do: "stop", no: 1 })).code, 200);
   assert.equal((await ask(me)).kind, "free");
   assert.equal((await ask(code, { code: sale.code })).code, 404);
@@ -112,7 +112,7 @@ test("two codes on one device: the one that ends first goes first", async () => 
   await ask(code, { code: soon.code }), await ask(code, { code: late.code });
   assert.equal((await ask(me)).until, soon.until);
   await make(), await make();
-  assert.deepEqual([(await ask(me)).until, (await ask(me)).left], [late.until, 1]);
+  assert.deepEqual([(await ask(me)).until, (await ask(me)).left.pads], [late.until, 1]);
   await make();
   assert.equal((await make()).code, 402);
 });
@@ -139,5 +139,5 @@ test("a closed shop still honours its codes, and paid songs have room when the f
   assert.equal((await make()).code, 200);
   await owner({ do: "save", ...SHOP, open: false });
   const m = await ask(me);
-  assert.deepEqual([m.plan, m.kind, m.left], [null, "plan", 4]);
+  assert.deepEqual([m.plan, m.kind, m.left.pads], [null, "plan", 4]);
 });

@@ -9,17 +9,20 @@ import { enter, leave, own, visitor } from "@/lib/visitor.ts";
 /** by UPI if the owner opened the shop, else the monthly plan if there is one */
 const selling = async () => (await forSale()) ?? (await offer());
 
-/** what the page shows at the top: who you are, how many songs are left, and what the plan costs if there is one */
+/** the same number in both tabs */
+const each = (n: number) => ({ pads: n, track: n });
+
+/** what the page shows at the top: who you are, how many songs are left in each tab, and what the plan costs if there is one */
 export async function GET(req: Request) {
   const google = clientId();
-  if (HOME) return reply({ kind: "home", left: 999, google: null, plan: null });
-  if (elsewhere(req)) return reply({ kind: "unknown", left: 1, google, plan: null });
+  if (HOME) return reply({ kind: "home", left: each(999), google: null, plan: null });
+  if (elsewhere(req)) return reply({ kind: "unknown", left: each(1), google, plan: null });
   try {
     const [v, plan] = await Promise.all([visitor(), selling().catch(() => null)]);
-    return reply({ kind: v.kind, left: left(v), google, plan, ...(v.kind === "plan" && { songs: v.songs, until: v.until, ending: v.ending, code: v.code }) });
+    return reply({ kind: v.kind, left: { pads: left(v, "pads"), track: left(v, "track") }, google, plan, ...(v.kind === "plan" && { songs: v.songs, until: v.until, ending: v.ending, code: v.code }) });
   } catch (e) {
     console.error("me", e instanceof Error ? e.message : e);
-    return reply({ kind: "unknown", left: 1, google, plan: null });
+    return reply({ kind: "unknown", left: each(1), google, plan: null });
   }
 }
 

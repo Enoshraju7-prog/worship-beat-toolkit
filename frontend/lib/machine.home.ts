@@ -7,7 +7,7 @@ import { packKey, statusKey } from "./keys.ts";
 import type { Order, Ready, Seen, Started } from "./machine.ts";
 
 const LIVES = 60 * 60_000;
-type Engine = { program: ChildProcess; url: string; at: number };
+type Engine = { program: ChildProcess; url: string; at: number; want: Order["want"] };
 const engines = ((globalThis as { engines?: Map<string, Engine> }).engines ??= new Map<string, Engine>());
 
 const freePort = () =>
@@ -22,7 +22,7 @@ const freePort = () =>
 const started = (id: string, e: Engine): Started => ({ id, url: e.url, key: statusKey(id), lives: LIVES - (Date.now() - e.at) });
 
 export async function begin(id: string, order: Order, _who?: string, _net?: string): Promise<Started> {
-  for (const old of engines.keys()) if (await idle(old)) await end(old);
+  for (const [old, e] of engines) if (e.want === order.want && (await idle(old))) await end(old); // the song in the other tab can still be corrected
   const app = path.resolve(process.cwd(), "../backend/app"), bin = path.resolve(process.cwd(), "../backend/.venv/bin");
   if (!existsSync(path.join(bin, "python"))) throw new Error("backend/.venv is missing. Run scripts/setup.sh first.");
   const port = await freePort();
@@ -33,7 +33,7 @@ export async function begin(id: string, order: Order, _who?: string, _net?: stri
       JOB_TOKEN: statusKey(id), PACK_TOKEN: packKey(id), DRUM_DEVICE: process.platform === "darwin" && process.arch === "arm64" ? "mps" : "cpu",
     },
   });
-  const engine = { program, url: `http://127.0.0.1:${port}`, at: Date.now() };
+  const engine = { program, url: `http://127.0.0.1:${port}`, at: Date.now(), want: order.want };
   engines.set(id, engine);
   program.once("exit", () => engines.delete(id));
   return started(id, engine);
@@ -59,7 +59,7 @@ async function ask(id: string) {
 }
 
 export async function ready(id: string): Promise<Ready> {
-  const s = await ask(id), song = { who: "home", counted: true, count: async () => {} };
+  const s = await ask(id), song = { who: "home", want: engines.get(id)?.want ?? "pads", counted: true, count: async () => {} };
   if (!s) return { ...song, state: "gone" };
   if (s === "silent") return { ...song, state: "working" };
   return { ...song, state: s.version > 0 ? "done" : s.state === "failed" ? "failed" : "working", error: s.error };

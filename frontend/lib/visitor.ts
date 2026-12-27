@@ -9,6 +9,7 @@ import { network } from "./network.ts";
 import { SONGS, planOf } from "./pay.ts";
 import { change, forFree, inPlan, person } from "./people.ts";
 import { holder } from "./shop.ts";
+import type { Want } from "./talk.ts";
 
 const keep = { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 400 * 86400 } as const;
 
@@ -27,9 +28,12 @@ export async function visitor(): Promise<Visitor> {
     if (s.paid && s.who === who)
       return { kind: "plan", who, plan, from: s.from, until: s.until, songs: SONGS, ending: s.ending || p.ending === plan, used: inPlan(p, plan, s.from) };
   }
-  const here = clientId() ? 0 : Number(unseal("made", jar.get("made")?.value) ?? 0);
-  return { kind: "free", who, net, used: Math.max(forFree(p), here) };
+  const here = clientId() ? [] : madeHere(jar.get("made")?.value), used = (want: Want) => Math.max(forFree(p, want), here.includes(want) ? 1 : 0);
+  return { kind: "free", who, net, used: { pads: used("pads"), track: used("track") } };
 }
+
+/** without Google sign-in this device remembers its free songs too */
+const madeHere = (cookie?: string) => unseal("made", cookie)?.split(" ") ?? [];
 
 const codes = (cookie?: string) => unseal("codes", cookie)?.split("~") ?? [];
 
@@ -54,16 +58,19 @@ export async function redeem(code: string) {
 export const isOwner = async () => !HOME && !!unseal("owner", (await cookies()).get("owner")?.value);
 
 /** a song is finished: it counts once, however often the page asks. false = this visitor has no song left */
-export async function count(v: Visitor, id: string) {
+export async function count(v: Visitor, id: string, want: Want) {
   if (v.kind === "owner" || v.kind === "home") return true;
   if (v.kind === "nobody") return false;
   const ok = await change(v.who, (p) => {
     if (p.made.some((m) => m.id === id)) return "same";
-    if (v.kind === "plan" ? inPlan(p, v.plan, v.from) >= v.songs : forFree(p) >= FREE) return "no";
-    p.made.push({ id, at: Date.now(), ...(v.kind === "plan" && { plan: v.plan }) });
+    if (v.kind === "plan" ? inPlan(p, v.plan, v.from) >= v.songs : forFree(p, want) >= FREE) return "no";
+    p.made.push({ id, at: Date.now(), want, ...(v.kind === "plan" && { plan: v.plan }) });
     return "write";
   });
-  if (ok && !clientId()) (await cookies()).set("made", seal("made", "1"), keep);
+  if (ok && !clientId()) {
+    const jar = await cookies();
+    jar.set("made", seal("made", [...new Set([...madeHere(jar.get("made")?.value), want])].join(" ")), keep);
+  }
   return ok;
 }
 

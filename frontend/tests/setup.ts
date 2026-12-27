@@ -8,16 +8,14 @@ import { fileURLToPath } from "node:url";
 process.env.APP_SECRET = "only-for-the-tests-0123456789-0123456789";
 
 /** a rented machine. done = its song is finished, counted = and was given to the visitor, state = what it says before that */
-export type Machine = { alive?: boolean; done: boolean; counted: boolean; who: string; net: string; cpu: number; at: number; state?: string; error?: string; quiet?: number; version?: number; dead?: boolean; have?: Record<string, number>; size?: number; env?: Record<string, string>; gave?: number };
+export type Machine = { alive?: boolean; done: boolean; counted: boolean; who: string; net: string; want?: string; cpu: number; at: number; state?: string; error?: string; quiet?: number; version?: number; dead?: boolean; have?: Record<string, number>; size?: number; env?: Record<string, string>; gave?: number };
 type World = { jar: Map<string, string>; ip: string; files: Map<string, { text: string; etag: string }>; machines: Map<string, Machine>; web: string; put?: () => Promise<void> };
 export const world: World = ((globalThis as unknown as { world: World }).world = { jar: new Map(), ip: "49.37.1.1", files: new Map(), machines: new Map(), web: "" });
 export const PADS = "the finished pads", TRACK = "the music without the voice";
 export const result = { name: "Song 90", bpm: 90, size: PADS.length };
-/** what a machine makes depends on what was ordered */
-const wanted = (m: Machine) => {
-  const { want } = JSON.parse(m.env?.JOB ?? "{}"), pads = want === "track" ? "" : PADS, track = want === "track" || want === "both" ? TRACK : "";
-  return { files: pads + track, result: { ...result, size: pads.length, track: track ? { name: "Song - no voice", size: track.length, seconds: 200 } : null } };
-};
+/** what a machine makes depends on the tab */
+const wanted = (m: Machine) =>
+  JSON.parse(m.env?.JOB ?? "{}").want === "track" ? { file: TRACK, result: { name: "Song - no voice", start: 0, end: 200, size: TRACK.length } } : { file: PADS, result };
 /** what the machine leaves in the store when its song is over */
 export const keep = (id: string, song: object = { state: "done", version: 1, error: null, result }) => world.files.set(`songs/${id}`, { text: `${JSON.stringify(song)}\n${PADS}`, etag: "kept" });
 
@@ -40,7 +38,7 @@ const PRETEND: Record<string, string> = {
       constructor(name, m) { Object.assign(this, { name, m }); }
       get status() { return this.m.alive ? "running" : "stopped"; }
       get createdAt() { return new Date(this.m.at); }
-      get tags() { return { who: this.m.who, net: this.m.net, ...(this.m.counted && { done: "1" }) }; }
+      get tags() { return { who: this.m.who, net: this.m.net, want: this.m.want, ...(this.m.counted && { done: "1" }) }; }
       domain() { return w.web + "/" + this.name; }
       async writeFiles() {}
       async runCommand(c) { this.m.env = c.env; }
@@ -48,7 +46,8 @@ const PRETEND: Record<string, string> = {
       async update({ tags }) { this.m.counted = tags.done === "1"; }
       static async create({ name, tags }) {
         if (w.machines.has(name)) throw new Error("Status code 400 is not ok: A sandbox with the name '" + name + "' already exists for this project.");
-        const m = { alive: true, done: false, counted: false, who: tags.who, net: tags.net, cpu: 60000, at: Date.now() };
+        if (Object.keys(tags).length > 4) throw new Error("Vercel allows five tags, and the fifth one comes later: done");
+        const m = { alive: true, done: false, counted: false, who: tags.who, net: tags.net, want: tags.want, cpu: 60000, at: Date.now() };
         w.machines.set(name, m);
         return new Sandbox(name, m);
       }
@@ -87,7 +86,7 @@ world.web = await pretend((q, r) => {
   if (what === "pack") {
     const [from, to] = String(q.headers["x-part"]).split("-").map(Number);
     m.gave = (m.gave ?? 0) + to - from;
-    return say(200, wanted(m).files.slice(from, to));
+    return say(200, wanted(m).file.slice(from, to));
   }
   if (what === "audio") {
     const [from, to, size] = String(q.headers["x-part"]).split(/[-/]/).map(Number);

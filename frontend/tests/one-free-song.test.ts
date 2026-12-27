@@ -1,4 +1,5 @@
-// One song is free. A private window, a cleared browser, two tabs at once or a forged cookie must not give a second one.
+// One song is free with pads, and one without the voice. A private window, a cleared browser, two windows at once or a forged cookie
+// must not give another one.
 import { ask, google, world } from "./setup.ts";
 import assert from "node:assert/strict";
 import { beforeEach, describe, test } from "node:test";
@@ -9,8 +10,8 @@ const { seal, statusKey } = await import("../lib/keys.ts");
 const SONG = { start: 0, end: 200, name: "Song" };
 
 /** a whole song: start the machine, let it finish, fetch the key of the file */
-async function make() {
-  const s = await ask(start, SONG);
+async function make(want = "pads") {
+  const s = await ask(start, { ...SONG, want });
   if (s.code !== 200) return s;
   world.machines.get(s.id)!.done = true;
   return { ...(await ask(open, { id: s.id, key: s.key })), id: s.id, key: s.key };
@@ -29,13 +30,21 @@ describe("without Google sign-in: one song for one internet connection", () => {
     const first = await make();
     assert.equal(first.code, 200);
     assert.ok(first.pack);
-    assert.equal((await ask(me)).left, 0);
+    assert.equal((await ask(me)).left.pads, 0);
     const again = await make();
     assert.equal(again.code, 402);
     assert.equal(again.plan, true);
     privateWindow();
-    assert.equal((await ask(me)).left, 0);
+    assert.equal((await ask(me)).left.pads, 0);
     assert.equal((await make()).code, 402);
+  });
+  test("the other tab has its own free song, and the device remembers both", async () => {
+    await make("track");
+    assert.deepEqual((await ask(me)).left, { pads: 1, track: 0 });
+    assert.equal((await make()).code, 200);
+    world.ip = "106.51.7.7"; // only the cookie is left now
+    assert.deepEqual((await ask(me)).left, { pads: 0, track: 0 });
+    for (const want of ["pads", "track"]) assert.equal((await make(want)).code, 402);
   });
   test("another connection with the same browser does not help either, a new person there gets a song", async () => {
     await make();
@@ -53,7 +62,7 @@ describe("without Google sign-in: one song for one internet connection", () => {
   });
 });
 
-describe("with Google sign-in: one song for one account", () => {
+describe("with Google sign-in: one song in each tab for one account", () => {
   const signIn = async (who: string, change = {}) => ask(me, { credential: await card(who, change) });
   beforeEach(() => void (process.env.GOOGLE_CLIENT_ID = "our-site"));
 
@@ -69,8 +78,34 @@ describe("with Google sign-in: one song for one account", () => {
     world.ip = "106.51.7.7";
     assert.equal((await make()).code, 401);
     await signIn("111");
-    assert.equal((await ask(me)).left, 0);
+    assert.equal((await ask(me)).left.pads, 0);
     assert.equal((await make()).code, 402);
+  });
+  test("one song in each tab, and not one more", async () => {
+    await signIn("111");
+    assert.deepEqual((await ask(me)).left, { pads: 1, track: 1 });
+    assert.equal((await make("track")).code, 200);
+    const again = await make("track");
+    assert.equal(again.code, 402);
+    assert.match(again.error, /without the voice is used/);
+    assert.equal((await make("pads")).code, 200);
+    assert.match((await make("pads")).error, /with pads is used/);
+    assert.deepEqual((await ask(me)).left, { pads: 0, track: 0 });
+  });
+  test("the server says which tab a song belongs to, not the page", async () => {
+    await signIn("111");
+    const s = await ask(start, { ...SONG, want: "track" });
+    world.machines.get(s.id)!.done = true;
+    await ask(open, { id: s.id, key: s.key, want: "pads" });
+    assert.deepEqual((await ask(me)).left, { pads: 1, track: 0 });
+  });
+  test("songs from the time before the tabs were pads", async () => {
+    await signIn("111");
+    await make();
+    const [file, note] = [...world.files][0], old = JSON.parse(note.text);
+    delete old.made[0].want;
+    world.files.set(file, { ...note, text: JSON.stringify(old) });
+    assert.deepEqual((await ask(me)).left, { pads: 0, track: 1 });
   });
   test("two people in one home each get their song", async () => {
     await signIn("111");
@@ -80,11 +115,13 @@ describe("with Google sign-in: one song for one account", () => {
   });
   test("one connection cannot use up endless accounts in a day", async () => {
     const codes = [];
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < 12; i++) {
       await signIn(`account-${i}`);
-      codes.push((await make()).code);
+      const song = await make();
+      codes.push(song.code);
+      if (song.id) world.machines.get(song.id)!.alive = false; // else all the servers would be taken
     }
-    assert.deepEqual(codes, [200, 200, 200, 200, 200, 429, 429]);
+    assert.deepEqual(codes, [...Array(10).fill(200), 429, 429]);
   });
   test("a forged, old or foreign Google answer is refused", async () => {
     const old = Math.floor(Date.now() / 1000) - 7200;
@@ -122,7 +159,7 @@ describe("tricks", () => {
     const s = await ask(start, SONG);
     assert.equal((await ask(open, { id: s.id, key: s.key })).code, 409);
     await ask(stop, { id: s.id, key: s.key });
-    assert.equal((await ask(me)).left, 1);
+    assert.equal((await ask(me)).left.pads, 1);
     assert.equal((await make()).code, 200);
   });
   test("asking twice for the same song counts it once, and a correction is free", async () => {

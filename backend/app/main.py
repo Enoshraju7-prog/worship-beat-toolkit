@@ -3,14 +3,14 @@
     GET  /up       is the server there?
     POST /audio    the song file (not needed when the order has a link)
     GET  /status   how far is it, and the result
-    GET  /pack     the finished files, one after the other: the .rmxl, then the .mp3 (needs the second key)
+    GET  /pack     the finished file, an .rmxl or an .mp3 (needs the second key)
     POST /fix      other speed, or beat 1 somewhere else
 
 Files travel in several parts at the same time, because one connection across the world is slow.
 A part that gets lost is simply sent again.     X-Part: from-to/size
 
-The page may fall asleep or lose its connection at any moment. The work goes on without it, and the finished files are also
-copied into the store of the website. So they can still be fetched when this server is gone.
+The page may fall asleep or lose its connection at any moment. The work goes on without it, and the finished file is also
+copied into the store of the website. So it can still be fetched when this server is gone.
 """
 import hmac
 import json
@@ -36,12 +36,12 @@ BIGGEST = 300 * 1024 * 1024
 
 
 def keep(song):
-    """the copy: one line about the song, then the files. A correction that failed does not replace a good one"""
+    """the copy: one line about the song, then the file. A correction that failed does not replace a good one"""
     for wait in (1, 4, 10, 0):
         if not KEEP or (song.state != "done" and song.version):
             return
         line = json.dumps({**song.status(), "trace": song.trace}).encode() + b"\n"
-        copy = urllib.request.Request(KEEP, line + song.files, {"Content-Type": "application/octet-stream"}, method="PUT")
+        copy = urllib.request.Request(KEEP, line + song.file, {"Content-Type": "application/octet-stream"}, method="PUT")
         try:
             return urllib.request.urlopen(copy, timeout=60).close()
         except OSError as e:
@@ -132,11 +132,11 @@ class Page(BaseHTTPRequestHandler):
         if self.path == "/status":
             quiet = round(time.time() - Page.heard, 1)
             return self.answer(200, {**SONG.status(), "quiet": quiet, **({"have": dict(UPLOAD.have)} if SONG.state == "waiting" else {})})
-        if self.path == "/pack" and SONG.files:
-            part = self.part(len(SONG.files))
+        if self.path == "/pack" and SONG.file:
+            part = self.part(len(SONG.file))
             if part is None:
                 return self.answer(416, {"error": "There is no such part."})
-            return self.answer(200, SONG.files[part[0]:part[1]], "application/octet-stream")
+            return self.answer(200, SONG.file[part[0]:part[1]], "application/octet-stream")
         self.answer(404, {"error": "not found"})
 
     def do_POST(self):
@@ -176,7 +176,7 @@ class Page(BaseHTTPRequestHandler):
         if self.path == "/fix" and size < 1000:
             want = json.loads(self.rfile.read(size) or b"{}")
             speed, move = float(want.get("speed", 1)), int(want.get("move", 0))
-            if speed not in (0.5, 1, 2) or not -6 < move < 6 or not SONG.pads:
+            if speed not in (0.5, 1, 2) or not -6 < move < 6 or SONG.want == "track" or not SONG.file:
                 return self.answer(400, {"error": "That is not possible."})
             SONG.go(SONG.fix, speed, move)
             return self.answer(200, SONG.status())

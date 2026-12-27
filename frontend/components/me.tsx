@@ -1,11 +1,12 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { send } from "@/lib/talk.ts";
+import { send, type Want } from "@/lib/talk.ts";
 import { Icon, Mark } from "./icons.tsx";
 
 /** `every` belongs to the monthly plan, `days` and `upi` to songs that are paid once by UPI */
 export type Offer = { price: string; songs: number; every?: string; days?: number; upi?: { id: string; name: string; amount: number; phone: string; mail: string } };
-export type Me = { kind: "owner" | "home" | "nobody" | "plan" | "free" | "unknown"; left: number; google: string | null; plan: Offer | null; songs?: number; until?: number; ending?: boolean; code?: boolean };
+/** left = the songs you can still make, in each tab */
+export type Me = { kind: "owner" | "home" | "nobody" | "plan" | "free" | "unknown"; left: Record<Want, number>; google: string | null; plan: Offer | null; songs?: number; until?: number; ending?: boolean; code?: boolean };
 type Note = { text: string; good?: boolean };
 type Shared = { me: Me | null; look: () => Promise<Me | null>; signIn: () => Promise<boolean>; leave: () => Promise<void>; use: (code: string) => Promise<Note>; hello: Note | null };
 const Ctx = createContext<Shared>(null!);
@@ -34,7 +35,7 @@ export function MeProvider({ children }: { children: ReactNode }) {
       set(m);
       return m;
     } catch {
-      set((m) => m ?? { kind: "unknown", left: 1, google: null, plan: null }); // the server still checks before it starts a song
+      set((m) => m ?? { kind: "unknown", left: { pads: 1, track: 1 }, google: null, plan: null }); // the server still checks before it starts a song
       return null;
     }
   }, []);
@@ -43,17 +44,23 @@ export function MeProvider({ children }: { children: ReactNode }) {
   const use = useCallback(async (code: string): Promise<Note> => {
     const r = await send("/api/code", { code });
     if (!r.ok) return { text: r.data.error ?? "Please try again." };
-    const left = (await look())?.left ?? 0;
+    const left = (await look())?.left.pads ?? 0;
     return { text: `Your code works. ${left} ${left === 1 ? "song is" : "songs are"} ready on this device.`, good: true };
   }, [look]);
 
-  // the owner's private link, or the link that came with a code
+  // the owner's private link, or the link that came with a code. If the page is open already, the browser does not load it again
   useEffect(() => {
-    const [, what, key] = location.hash.match(/^#(owner|code)=(.+)$/) ?? [];
-    if (!key) return void look();
-    history.replaceState(null, "", location.pathname);
-    if (what === "owner") void send("/api/me", { owner: decodeURIComponent(key) }).then(look);
-    else void use(key).then((n) => (setHello(n), n.good ? undefined : look()));
+    const read = () => {
+      const [, what, key] = location.hash.match(/^#(owner|code)=(.+)$/) ?? [];
+      if (!key) return false;
+      history.replaceState(null, "", location.pathname);
+      if (what === "owner") void send("/api/me", { owner: decodeURIComponent(key) }).then(look);
+      else void use(key).then((n) => (setHello(n), n.good ? undefined : look()));
+      return true;
+    };
+    if (!read()) void look();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
   }, [look, use]);
 
   const signIn = useCallback(async () => {
@@ -95,7 +102,7 @@ export function MeProvider({ children }: { children: ReactNode }) {
       <dialog ref={dialog} className="card sheet" aria-labelledby="signin-title" onClose={() => (done.current?.(false), (done.current = null))}>
         <button className="round x" aria-label="Close" onClick={() => dialog.current?.close()}><Icon name="close" /></button>
         <h2 id="signin-title">Sign in to make your free song</h2>
-        <p>Every Google account gets one song free. We use the sign-in only to count songs. We don’t keep your name or e-mail.</p>
+        <p>Every Google account gets one song free in each tab. We use the sign-in only to count songs. We don’t keep your name or e-mail.</p>
         <div ref={spot} className="google" />
         {note && <p className="bad" role="alert">{note}</p>}
       </dialog>
@@ -103,10 +110,10 @@ export function MeProvider({ children }: { children: ReactNode }) {
   );
 }
 
-const count = (n: number) => `${n} ${n === 1 ? "song" : "songs"} left`;
+const count = (n: number, kind = "") => `${n} ${kind}${n === 1 ? "song" : "songs"} left`;
 
 export function Header() {
-  const { me, signIn, leave, hello } = useMe();
+  const { me, signIn, leave, hello } = useMe(), free = me ? me.left.pads + me.left.track : 0;
   const flip = () => {
     const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = localStorage.theme = t;
@@ -118,7 +125,7 @@ export function Header() {
       <div className="top-r">
         {me?.kind === "owner" && <a className="btn small" href="/shop">Your shop</a>}
         {me && me.kind !== "owner" && me.kind !== "nobody" && me.kind !== "unknown" && (
-          <span className="pill">{me.kind === "home" ? "On this computer" : me.kind === "plan" ? count(me.left) : me.left ? "1 free song" : "Free song used"}</span>
+          <span className="pill">{me.kind === "home" ? "On this computer" : me.kind === "plan" ? count(me.left.pads) : free ? count(free, "free ") : "Free songs used"}</span>
         )}
         {me?.kind === "nobody" && <button className="btn small" onClick={() => void signIn()}>Sign in</button>}
         {me && me.google && ((me.kind === "plan" && !me.code) || me.kind === "free") && <button className="link hide-s" onClick={() => void leave()}>Sign out</button>}

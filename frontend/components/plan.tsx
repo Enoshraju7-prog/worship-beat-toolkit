@@ -11,12 +11,12 @@ export function Plan() {
   if (!me || me.kind === "home" || me.kind === "owner") return null;
   return (
     <section className="block" id="plan" aria-labelledby="plan-title">
-      <h2 id="plan-title">One song is free</h2>
+      <h2 id="plan-title">One song is free in each tab</h2>
       <div className="plans">
         <div className="card offer">
           <h3>Free</h3>
-          <p className="price">1 song</p>
-          <p>The whole song, up to 12 minutes: its drum pads, the music without the voice, or both. Corrections are included.</p>
+          <p className="price">1 song<small> in each tab</small></p>
+          <p>One song as drum pads, and one without the voice. It can be the same song. Up to 12 minutes long, corrections are included.</p>
         </div>
         <div className="card offer more">{me.code || me.plan?.upi ? <Songs /> : <Monthly />}</div>
       </div>
@@ -31,10 +31,10 @@ function Songs() {
   return (
     <>
       <h3>{code ? "Your songs" : "More songs"}</h3>
-      {code ? <p className="price">{left}<small> of {songs} songs left</small></p> : <p className="price">{plan!.price}<small> for {plan!.songs} songs</small></p>}
-      <p>{code ? `Use them until ${new Date(until!).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "Asia/Kolkata" })}, on all your devices.` : `Use them within ${plan!.days} days, on all your devices. You pay once by UPI and get an invoice. Nothing is charged again by itself.`}</p>
+      {code ? <p className="price">{left.pads}<small> of {songs} songs left</small></p> : <p className="price">{plan!.price}<small> for {plan!.songs} songs</small></p>}
+      <p>{code ? `Use them until ${new Date(until!).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "Asia/Kolkata" })}, on all your devices.` : `Use them in both tabs, within ${plan!.days} days, on all your devices. You pay once by UPI and get an invoice. Nothing is charged again by itself.`}</p>
       <div className="row start">
-        {plan?.upi && <button className={code && left ? "btn" : "btn main"} onClick={() => setOpen("buy")}>Get {plan.songs} {code ? "more songs" : "songs"}</button>}
+        {plan?.upi && <button className={code && left.pads ? "btn" : "btn main"} onClick={() => setOpen("buy")}>Get {plan.songs} {code ? "more songs" : "songs"}</button>}
         <button className="link" onClick={() => setOpen("code")}>I have {code ? "another" : "a"} code</button>
       </div>
       {open && <Upi plan={open === "buy" ? plan : null} close={() => setOpen("")} />}
@@ -88,7 +88,7 @@ function Monthly() {
     <>
       <h3>Plan</h3>
       {plan ? <p className="price">{plan.price}<small> a {plan.every}</small></p> : <p className="price">Coming soon</p>}
-      <p>{mine ? `${me.left} of ${me.songs} songs left. ${me.ending ? `The plan ends on ${day}.` : `New songs on ${day}.`}` : plan ? `${plan.songs} songs every ${plan.every}. You can cancel at any time.` : "For people who need new songs every week."}</p>
+      <p>{mine ? `${me.left.pads} of ${me.songs} songs left. ${me.ending ? `The plan ends on ${day}.` : `New songs on ${day}.`}` : plan ? `${plan.songs} songs every ${plan.every}. You can cancel at any time.` : "For people who need new songs every week."}</p>
       {plan && !mine && <button className="btn main" disabled={busy} onClick={() => void buy()}>Get the plan</button>}
       {mine && !me.ending && (sure
         ? <div className="row"><button className="btn small" disabled={busy} onClick={() => void cancel()}>Yes, cancel it</button><button className="btn small ghost" onClick={() => setSure(false)}>Keep it</button></div>
