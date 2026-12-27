@@ -57,7 +57,7 @@ The songs are not in this repository.
 | A new installation in an empty home folder on a Mac with an Apple chip, start with `Launch.command` | works, about ten minutes |
 | A YouTube link in the version for your own computer (3:20 out of a stream of three hours) | works, the link is read in 14 seconds |
 | The same song made twice on the same Mac | exactly the same pads, bit for bit. Another kind of computer can choose a few other bars |
-| A song of 4:20 from a file | 18 seconds on a Mac with an M4 chip, 91 seconds on the website plus the time to save the file |
+| A song of 4:20 from a file | 18 seconds on a Mac with an M4 chip. On the website about 70 seconds of work, plus sending the song and saving the file: about 2 minutes together, longer with slow internet |
 | The page in the light and the dark look, and in the size of a phone | works |
 
 ## What is not tested

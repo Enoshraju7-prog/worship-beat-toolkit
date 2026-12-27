@@ -28,7 +28,7 @@
 | Real songs tried | 12, from 70 to 150 BPM: live bands and played-back loops |
 | Packs that passed every file check | **12 of 12**, each with three columns |
 | Loops that run on evenly from the end into the start | **62 of 63**, each one played four times to the beat-finding program |
-| Time for a song of 4 minutes 20 | under 2 minutes on the website, sending and saving included; 18 seconds on a Mac with an M4 chip |
+| Time for a song of 4 minutes 20 | about 2 minutes on the website, longer with slow internet; 18 seconds on a Mac with an M4 chip |
 | What the website costs to run | $0 for about 70 songs of five minutes a month (Vercel's free plan) |
 | Automatic tests | 16 for the beat engine, 31 for the website, 3 for the assistant's scripts |
 | **Not tested** | How it sounds, and the import into Remixlive. No program here can listen or open the app: that part is yours |
