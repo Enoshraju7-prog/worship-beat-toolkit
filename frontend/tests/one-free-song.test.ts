@@ -6,7 +6,7 @@ import { beforeEach, describe, test } from "node:test";
 
 const card = await google("our-site"); // before the routes, they read the address of Google's keys once
 const start = await import("../app/api/start/route.ts"), open = await import("../app/api/open/route.ts"), me = await import("../app/api/me/route.ts"), stop = await import("../app/api/stop/route.ts");
-const { seal, statusKey } = await import("../lib/keys.ts");
+const { seal, statusKey } = await import("../lib/keys.ts"), { mailCode } = await import("../lib/google.ts");
 const SONG = { start: 0, end: 200, name: "Song" };
 
 /** a whole song: start the machine, let it finish, fetch the key of the file */
@@ -22,7 +22,7 @@ beforeEach(() => {
   world.jar.clear(), world.files.clear(), world.machines.clear();
   world.ip = "49.37.1.1";
   world.put = undefined;
-  delete process.env.GOOGLE_CLIENT_ID;
+  delete process.env.GOOGLE_CLIENT_ID, delete process.env.OWNER_ACCOUNTS;
 });
 
 describe("without Google sign-in: one song for one internet connection", () => {
@@ -129,6 +129,32 @@ describe("with Google sign-in: one song in each tab for one account", () => {
       assert.equal((await signIn("111", change)).code, 401, JSON.stringify(change));
     assert.equal((await ask(me, { credential: "nonsense" })).code, 401);
     assert.equal(world.jar.size, 0);
+  });
+  test("the owner's account has no limit on any device, and nobody else gets that", async () => {
+    process.env.OWNER_ACCOUNTS = `some-other-code, ${mailCode(" Owner@Site.test")}`;
+    const owner = { mail: "owner@site.test" };
+    await signIn("111");
+    assert.equal((await ask(me)).kind, "free");
+    for (const wrong of [{ ...owner, forged: true }, { ...owner, verified: false }]) assert.equal((await signIn("222", wrong)).code, 401);
+    world.jar.set("me", `g-1~${mailCode(owner.mail)}.forged-forged-forged-forged-forged`);
+    assert.equal((await ask(me)).kind, "nobody");
+    for (const device of ["phone", "tablet"]) {
+      privateWindow();
+      await signIn("333", owner);
+      const { kind, account } = await ask(me);
+      assert.deepEqual([device, kind, account], [device, "owner", true]);
+      for (const want of ["pads", "track", "pads"]) assert.equal((await make(want)).code, 200);
+    }
+    assert.equal(world.files.size, 0); // nothing was counted
+    delete process.env.OWNER_ACCOUNTS; // taken away again: it works at once, without a new sign-in
+    assert.equal((await ask(me)).kind, "free");
+    await ask(me, { do: "leave" });
+    assert.equal((await ask(me)).kind, "nobody");
+  });
+  test("a sign-in from before the owner's account was known is asked for once more", async () => {
+    world.jar.set("me", seal("me", "g-from-yesterday"));
+    assert.equal((await ask(me)).kind, "nobody");
+    assert.equal((await ask(start, SONG)).code, 401);
   });
   test("signing out and in again changes nothing", async () => {
     await signIn("111");

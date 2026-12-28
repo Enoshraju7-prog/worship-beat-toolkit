@@ -16,13 +16,13 @@ const keep = { httpOnly: true, secure: process.env.NODE_ENV === "production", sa
 export async function visitor(): Promise<Visitor> {
   if (HOME) return { kind: "home", who: "home" };
   const jar = await cookies(), h = await headers();
-  if (unseal("owner", jar.get("owner")?.value)) return { kind: "owner", who: "owner" };
+  if (await isOwner()) return { kind: "owner", who: "owner" };
   const bought = await fromCode(codes(jar.get("codes")?.value));
   if (bought) return bought;
   const net = network(h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0].trim() ?? "local");
-  const me = unseal("me", jar.get("me")?.value);
+  const me = (await signedIn())?.who;
   if (clientId() && !me) return { kind: "nobody", who: "" };
-  const who = clientId() ? me! : `n-${net}`, p = await person(who);
+  const who = me ?? `n-${net}`, p = await person(who);
   for (const plan of p.plans) {
     const s = await planOf(plan);
     if (s.paid && s.who === who)
@@ -55,7 +55,18 @@ export async function redeem(code: string) {
   return null;
 }
 
-export const isOwner = async () => !HOME && !!unseal("owner", (await cookies()).get("owner")?.value);
+/** the Google account of this visitor. A sign-in from before 28 December 2026 has no second code: the page asks them to sign in again */
+export async function signedIn() {
+  const [who, mail] = (clientId() && unseal("me", (await cookies()).get("me")?.value)?.split("~")) || [];
+  return who && mail ? { who, mail } : null;
+}
+
+/** no limit: on a device that opened the private link, and for the accounts in OWNER_ACCOUNTS (npm run owner-account) */
+export async function isOwner() {
+  if (HOME) return false;
+  const mail = (await signedIn())?.mail, accounts = (process.env.OWNER_ACCOUNTS ?? "").split(",").map((s) => s.trim());
+  return !!unseal("owner", (await cookies()).get("owner")?.value) || (!!mail && accounts.includes(mail));
+}
 
 /** a song is finished: it counts once, however often the page asks. false = this visitor has no song left */
 export async function count(v: Visitor, id: string, want: Want) {
@@ -74,7 +85,7 @@ export async function count(v: Visitor, id: string, want: Want) {
   return ok;
 }
 
-export const enter = async (who: string) => void (await cookies()).set("me", seal("me", who), keep);
+export const enter = async ({ who, mail }: { who: string; mail: string }) => void (await cookies()).set("me", seal("me", `${who}~${mail}`), keep);
 export const leave = async () => void (await cookies()).delete("me");
 
 /** the private link of the owner of this site */

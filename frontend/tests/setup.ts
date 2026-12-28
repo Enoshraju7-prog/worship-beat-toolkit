@@ -102,8 +102,8 @@ export async function google(clientId: string) {
   const real = await generateKeyPair("RS256"), forged = await generateKeyPair("RS256");
   const keys = { keys: [{ ...(await exportJWK(real.publicKey)), kid: "k1", alg: "RS256", use: "sig" }] };
   process.env.GOOGLE_KEYS = await pretend((_, r) => r.setHeader("Content-Type", "application/json").end(JSON.stringify(keys)));
-  return (person: string, change: { audience?: string; issuer?: string; at?: number; verified?: boolean; forged?: boolean } = {}) =>
-    new SignJWT({ email_verified: change.verified ?? true }).setProtectedHeader({ alg: "RS256", kid: "k1" }).setSubject(person)
+  return (person: string, change: { audience?: string; issuer?: string; at?: number; verified?: boolean; forged?: boolean; mail?: string } = {}) =>
+    new SignJWT({ email: change.mail ?? `${person}@visitor.test`, email_verified: change.verified ?? true }).setProtectedHeader({ alg: "RS256", kid: "k1" }).setSubject(person)
       .setIssuer(change.issuer ?? "https://accounts.google.com").setAudience(change.audience ?? clientId)
       .setIssuedAt(change.at ?? Math.floor(Date.now() / 1000)).setExpirationTime((change.at ?? Math.floor(Date.now() / 1000)) + 3600)
       .sign((change.forged ? forged : real).privateKey);

@@ -64,7 +64,7 @@ test("the plan belongs to the account: it works on another phone, and nobody els
   assert.equal((await ask(me)).kind, "plan");
   world.jar.clear();
   await signIn("222");
-  const mine = [...world.files.keys()][0], other = `people/${world.jar.get("me")!.split(".")[0]}.json`;
+  const mine = [...world.files.keys()][0], other = `people/${world.jar.get("me")!.split("~")[0]}.json`;
   world.files.set(other, { text: world.files.get(mine)!.text, etag: "x" }); // even with a copied note
   assert.equal((await ask(me)).kind, "free");
 });

@@ -21,7 +21,7 @@ type Props = {
 
 /** one tab: a song on its way from the form to the finished file. The work goes on while the other tab is open */
 export function Tab({ want, open, song, set, clear, say, waits, too }: Props) {
-  const { me, look, signIn } = useMe(), home = me?.kind === "home", { file, part, name, link } = song;
+  const { me, look, signIn, leave } = useMe(), home = me?.kind === "home", { file, part, name, link } = song;
   const [view, setView] = useState<View>({ kind: "form" }), [trouble, setTrouble] = useState<Trouble | null>(null), [last, setLast] = useState<Made | null>(null);
   const run = useRef({ stop: (): unknown => null, over: Promise.resolve() }), panel = useRef<HTMLDivElement>(null);
   useEffect(() => say(want, view.kind), [say, want, view.kind]);
@@ -159,7 +159,7 @@ export function Tab({ want, open, song, set, clear, say, waits, too }: Props) {
               <div className="bad" role="alert"><p>{trouble.text}</p>{trouble.plan && <a className="btn small" href="#plan">{me?.plan ? "Get more songs" : "See the plan"}</a>}</div>
             )}
             <button className="btn main big" disabled={!chosen || waits}>{WANTS[want].make}{chosen && length >= SHORTEST && length <= LONGEST ? <small>{showLength(length)}</small> : null}</button>
-            <p className="small center">{waits ? "Your song in the other tab is still being made. You can start here when it is ready." : me?.kind === "free" ? (me.left[want] ? "This song is free." : "Your free song in this tab is used.") : me?.kind === "plan" ? `${me.left[want]} of ${me.songs} songs left.` : " "}</p>
+            <p className="small center">{waits ? "Your song in the other tab is still being made. You can start here when it is ready." : me?.kind === "owner" ? "No limit for you." : me?.kind === "free" ? (me.left[want] ? "This song is free." : "Your free song in this tab is used.") : me?.kind === "plan" ? `${me.left[want]} of ${me.songs} songs left.` : " "}{me?.account && <button type="button" className="link show-s" onClick={() => void leave()}>Sign out</button>}</p>
           </form>
         )}
       </div>
