@@ -228,13 +228,13 @@ function Row({ s, awake, tell, open }: { s: Song; awake: boolean; tell: (what: o
   };
   /** the finished file goes into the share menu. It stays here, so a second time is quick. "tap" = the device wants one more tap */
   const [gives, setGives] = useState<number | "tap" | null>(null), [said, setSaid] = useState(""), ready = useRef<{ at: number; file: File } | null>(null);
-  const pass = async () => {
+  const pass = async (again = false) => {
     setBad(""), setSaid("");
     try {
       if (ready.current?.at !== s.made?.at || !ready.current) setGives(0), (ready.current = { at: s.made?.at ?? 0, file: fileOf(await bring(s.id, setGives)) });
-      const { file } = ready.current, done = await give(file);
+      const { file } = ready.current, done = await give(file, again);
       if (done === "tap") return setGives("tap");
-      if (done === "none") save(file), setSaid("Saved on this device. Now you can send the file to anybody.");
+      if (done === "none") save(file), setSaid(matchMedia("(pointer: fine)").matches ? "This browser cannot send the file by itself. It is in your Downloads now: drag it into WhatsApp, a mail or AirDrop." : "This browser cannot send the file by itself. It is saved on your phone now: attach it in WhatsApp or a mail.");
     } catch (e) {
       setBad((e as Error).message);
     }
@@ -263,7 +263,7 @@ function Row({ s, awake, tell, open }: { s: Song; awake: boolean; tell: (what: o
       {sure ? <div className="row start"><button type="button" className="btn tiny" onClick={() => void tell({ do: "drop", id: s.id })}>Yes, delete it</button><button type="button" className="btn tiny ghost" onClick={() => setSure(false)}>Keep it</button></div>
         : (
           <div className="row start acts">
-            {s.state === "ready" && (gives === "tap" ? <button type="button" className="btn tiny main" onClick={() => void pass()}><Icon name="share" size={14} />Ready. Send it</button>
+            {s.state === "ready" && (gives === "tap" ? <button type="button" className="btn tiny main" onClick={() => void pass(true)}><Icon name="share" size={14} />Ready. Send it</button>
               : <button type="button" className="link quiet share" disabled={gives !== null} onClick={() => void pass()}><Icon name="share" size={15} />{gives === null ? "Share" : gives ? `${Math.round(gives * 100)}%` : "Getting it…"}<span className="off"> {s.name}</span></button>)}
             <button type="button" className="link quiet" onClick={() => setSure(true)}>{atWork(s) ? "Cancel" : "Delete"}<span className="off"> {s.name}</span></button>
           </div>

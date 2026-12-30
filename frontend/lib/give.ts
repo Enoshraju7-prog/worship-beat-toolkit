@@ -8,15 +8,18 @@ export function save(file: File) {
 
 /** what became of it. "tap" = the device wants a fresh tap first, because fetching the file took too long. "none" = this device cannot share such a file */
 export type Given = "sent" | "stopped" | "tap" | "none";
-type Device = { canShare?: (d: ShareData) => boolean; share?: (d: ShareData) => Promise<void> };
+type Device = { canShare?: (d: ShareData) => boolean; share?: (d: ShareData) => Promise<void>; userActivation?: { isActive: boolean }; userAgentData?: unknown };
 
-export async function give(file: File, device: Device = navigator): Promise<Given> {
+/** again = this is the extra tap already. Chrome says that it can share an .rmxl and then refuses it with the same mistake as for a tap that is too old */
+export async function give(file: File, again = false, device: Device = navigator): Promise<Given> {
   if (!device.share || !device.canShare?.({ files: [file] })) return "none";
+  if (device.userAgentData && file.name.endsWith(".rmxl")) return "none"; // Chrome and its relatives never pass it on
+  const fresh = again || device.userActivation?.isActive === true;
   try {
     await device.share({ files: [file] });
     return "sent";
   } catch (e) {
     const { name } = e as Error;
-    return name === "AbortError" ? "stopped" : name === "NotAllowedError" ? "tap" : "none";
+    return name === "AbortError" ? "stopped" : name === "NotAllowedError" && !fresh ? "tap" : "none";
   }
 }

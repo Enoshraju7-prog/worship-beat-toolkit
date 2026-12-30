@@ -87,7 +87,7 @@ You need [your own copy of the website](06-the-website.md#put-your-own-copy-onli
 2. Write where the song **starts** and **ends**, give it a name, and choose **Beats** or **Without voice**.
 3. Press the blue button. The song appears in the list below, and you see what the Mac is doing.
 4. When it is ready, press **Open**. You can play the pads there, send them to Remixlive, or correct the beat as on the first page.
-5. **Share** gives the finished file itself (`.rmxl` or MP3) to the share menu of your phone, for example for WhatsApp or AirDrop. Where a device has no such menu for this file, it is saved.
+5. **Share** gives the finished file itself (`.rmxl` or MP3) to the share menu of your phone, for example for WhatsApp or AirDrop. Chrome does not pass on `.rmxl` files, so there the file is saved, and you attach it yourself.
 
 **Good to know**
 
