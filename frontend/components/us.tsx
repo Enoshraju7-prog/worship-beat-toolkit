@@ -109,7 +109,7 @@ function Room() {
           <h2 id="list-title">Our songs</h2>
           {now && <span className={`pill mac${awake ? " on" : ""}`}><i />{awake ? "The Mac is awake" : "The Mac is asleep"}</span>}
         </div>
-        {now && !awake && <p className={waits ? "bad" : "small"} role="status">{now.helper === null ? "The helper is not running yet. On the Mac, double-click Helper.command." : "Songs wait here. They start by themselves when the Mac is open and the helper runs."}{waits && <> In a hurry? <a href="/">The first page</a> makes a song from a file without the Mac.</>}</p>}
+        {now && !awake && <p className={waits ? "bad" : "small"} role="status">{now.helper === null ? "The helper is not set up yet. On the Mac, double-click Helper.command once." : "You can still add songs. They wait here and start by themselves as soon as the Mac is on and has internet."}{waits && <> In a hurry? <a href="/">The first page</a> makes a song from a file without the Mac.</>}</p>}
         {bad && <p className="bad" role="alert">{bad}</p>}
         {!now ? !bad && <p>One moment…</p> : now.songs.length ? <ul className="songs">{now.songs.map((s) => <Row key={s.id} s={s} awake={awake} tell={tell} open={(made) => open(s.id, made)} />)}</ul> : <p className="small">Nothing here yet. Your first song will appear here.</p>}
       </section>

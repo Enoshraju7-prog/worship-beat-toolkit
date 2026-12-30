@@ -99,7 +99,7 @@ All of this is in one place, [`frontend/lib/talk.ts`](../frontend/lib/talk.ts), 
 | Rule | Why |
 | --- | --- |
 | **Sign in with Google first.** Then you can choose a song. | A private window or another phone does not give a second free song. |
-| Every Google account has **one free song in each tab**. | Every song costs computing time. |
+| Every Google account has **two free songs**: one with beats, and one without the voice. | Every song costs computing time. |
 | A song counts **when it is finished**. Failed songs, corrections and new keys are free. | Nobody loses the free song because of an error. |
 | At most 10 free songs a day from one internet connection. | Many new accounts at one place do not help. |
 | 6 tries a day (40 with a code or the plan), one song at a time. | Nobody can block the site for the others. |
@@ -113,6 +113,9 @@ The rules are checked on the server, not only on the page. Somebody who changes 
 1. Create a client ID of the type *Web application* in the Google Cloud console, as in
    [Google's guide](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid). As *Authorized JavaScript origin* enter the address of your site.
 2. Set it in Vercel as `GOOGLE_CLIENT_ID` and deploy again. The page then shows the Google button on its own.
+
+**When a blocker takes the pop-ups away:** some ad and pop-up blockers remove the browser's command for new windows from every `*.vercel.app` page. Google's button then
+crashes without a word. The page notices this and lets Chrome ask in its own window instead ([`signin.ts`](../frontend/lib/signin.ts)). If nothing comes back after 12 seconds, it says what to do.
 
 Without `GOOGLE_CLIENT_ID` nobody can sign in. Then the free song belongs to the internet connection. That is weaker: people who share one connection share the free song,
 and somebody who changes from Wi-Fi to mobile data gets a second one.
@@ -138,7 +141,7 @@ Make a code for their Google account in the same way, and put it into `FRIEND_AC
 
 | | You, the owner | A friend | Everybody else |
 | --- | --- | --- | --- |
-| Songs | no limit | no limit | one free song in each tab |
+| Songs | no limit | no limit | two free songs: one with beats, one without the voice |
 | [The private page](13-your-private-page.md) with YouTube links | yes | yes | no |
 | Your shop and the reports | yes | no | no |
 
@@ -147,11 +150,11 @@ It says *No limit for you* when the account is the right one.
 
 ## Selling songs
 
-One song in each tab is free. If you want to sell more, there are two ways, and both are switched off at the start:
+One song with beats and one without the voice are free. If you want to sell more, there are two ways, and both are switched off at the start:
 
 | | Songs by UPI | A monthly plan |
 | --- | --- | --- |
-| The customer | pays once, for example ₹1,000 for 8 songs | is charged every month |
+| The customer | pays once, for example ₹1,200 for 8 songs with beats and 4 without the voice | is charged every month |
 | The money | goes straight to your UPI ID | goes through Razorpay, which keeps a fee |
 | Your work | you check each payment and send a code | none |
 | You need | a UPI ID and a WhatsApp number or an e-mail address | a Razorpay account and Google sign-in |
@@ -162,13 +165,13 @@ If both are switched on, the page offers the songs by UPI.
 
 You do everything on the page **Your shop**, best on your phone. Sign in as [the owner](#you-are-the-owner), then tap *Your shop* at the top.
 
-![Three phone screens: the customer pays 1,000 rupees with a QR code, you make the code, the customer gets an invoice](images/shop.jpg)
+![Three phone screens: the customer pays 1,200 rupees with a QR code, you make the code, the customer gets an invoice](images/shop.jpg)
 
 **Set it up, once**
 
-1. Fill in the settings: price, songs, days, your UPI ID, the name on the invoice, and how customers reach you.
+1. Fill in the settings: price, songs with beats, songs without the voice, days, your UPI ID, the name on the invoice, and how customers reach you.
 2. Tick *I am not registered for GST* only if that is true. The invoice then says that no GST is charged.
-3. Tick *Sell songs on the website* and save. From then on, visitors see the price.
+3. Tick *Sell songs on the website* and save. From then on, visitors can buy. Before that they see the price with the words *Coming soon*.
 
 **For every sale**
 
@@ -277,7 +280,7 @@ Set them in Vercel under *Settings → Environment Variables*, or in `frontend/.
 | `FRIEND_ACCOUNTS` | no | The codes of friends and family. No limit, and they can use [the private page](13-your-private-page.md). |
 | `HELPER_KEY_NUMBER` | no, 1 | Another number makes the key of [the helper](13-your-private-page.md#is-that-safe) useless, for example when it was lost. |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_PLAN_ID` | no | Switch on the plan, together with `PLAN_SONGS` and sign-in. |
-| `PLAN_SONGS` | no | How many songs the plan has in a month. |
+| `PLAN_SONGS`, `PLAN_TRACKS` | no | How many songs with beats, and how many without the voice, the plan has in a month. |
 | `MONTH_MINUTES` | no, 270 | Computing time in minutes that all songs together may use in 30 days. A song of five minutes: 4 for the pads, 8 with the music. |
 | `NOTES_IN` | only for tests | Keeps everything in a folder of the store, for example `test/`, away from the real customers. |
 | `AT_ONCE` | no, 5 | How many songs can be made at the same time. |

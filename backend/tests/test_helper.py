@@ -228,3 +228,30 @@ def test_a_slow_upload_says_how_far_it_is(web, monkeypatch):
 
 def test_no_answer_is_not_an_accident():
     assert helper.Website("http://127.0.0.1:9", "the-key").tell(first=True) is None
+
+
+def test_the_diary_does_not_grow_for_ever(monkeypatch, tmp_path):
+    monkeypatch.setattr(helper, "HOME", tmp_path)
+    monkeypatch.setattr(helper, "ALONE", True)
+    log = tmp_path / "log.txt"
+    for size, stays in ((1000, 1000), ((1 << 20) + 1, 0)):
+        log.write_bytes(b"x" * size)
+        helper.tidy()
+        assert log.stat().st_size == stays
+
+
+def test_the_processor_goes_on_when_the_graphics_chip_stops(monkeypatch):
+    import separate
+    used = []
+
+    def take(part, x, overlap, say, device):
+        used.append(device)
+        if device == "mps":
+            raise RuntimeError("out of memory")
+        return x
+
+    monkeypatch.setattr(separate, "take", take)
+    assert separate.only("drums", "the song", device="mps") == "the song" and used == ["mps", "cpu"]
+    monkeypatch.setattr(separate, "take", lambda *a: 1 / 0)
+    with pytest.raises(ZeroDivisionError):
+        separate.only("drums", "the song")

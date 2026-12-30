@@ -13,4 +13,4 @@ if (!URL.canParse(site)) {
 const file = path.resolve(import.meta.dirname, "../../.helper/key.json");
 mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
 writeFileSync(file, JSON.stringify({ site: new URL(site).origin, key: seal("helper", process.env.HELPER_KEY_NUMBER ?? "1") }) + "\n", { mode: 0o600 });
-console.log(`The key is in ${file}\nNow double-click Helper.command, and keep its window open.`);
+console.log(`The key is in ${file}\nNow double-click Helper.command.`);
