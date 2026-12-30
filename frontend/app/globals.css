@@ -185,8 +185,8 @@ h1 em { font-style: normal; display: inline-block; padding: 0 .16em; margin: .14
 .track { display: grid; gap: 15px; padding: 18px 20px; border: var(--bs) solid var(--line); border-radius: var(--rs); background: var(--hover); }
 .stage { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px; }
 .under { margin-top: 16px; min-height: 38px; }
-.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 7px; font-size: 13.5px; color: var(--muted); }
-.legend i { width: 13px; height: 13px; border-radius: 4px; background: var(--beat-on); } .legend i:not(:first-child) { margin-left: 9px; }
+.legend { display: flex; flex-wrap: wrap; gap: 5px 16px; font-size: 13.5px; color: var(--muted); } .legend span { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.legend i { width: 13px; height: 13px; border-radius: 4px; background: var(--beat-on); }
 .legend .fill { background: var(--fill-on); } .legend .end { background: var(--end-on); }
 .map { display: grid; gap: 10px; align-content: start; }
 .scroll { max-height: 372px; overflow: auto; border-radius: var(--rs); background: var(--hover); scrollbar-width: thin; }
