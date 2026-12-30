@@ -424,10 +424,11 @@ Use only recordings that you have permission to use. This tool does not give you
 The code and the guides are under the [MIT license](LICENSE). The programs and models it uses have their own licenses: see
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). This repository contains no songs, no separated drums, no packs and no lyrics.
 
-Worship Beats is an independent project. It is not connected to Remixlive, Mixvibes, Ableton or YouTube.
+Worship Beats is an independent project. It is not connected to Remixlive, Mixvibes, Ableton, YouTube or Anthropic.
 
 ## About
 
 Worship Beats turns the drums of a song into pads, and takes the voice out of its music, so worship teams can play and sing live.
 
-Created by **Enosh RD**.
+Created by **Enosh RD**, who had the idea, chose the songs, tried the pads and decided what was good enough.
+Most of the code and the guides were written by **Claude**, an AI from Anthropic.

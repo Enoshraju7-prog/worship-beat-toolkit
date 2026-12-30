@@ -33,7 +33,7 @@ export default function Page() {
           <Mark />
           <div>
             <h2 id="about-title">About</h2>
-            <p>Worship Beats turns the drums of a song into pads, so worship teams can play them live. It can also take the voice out of a song, so you can sing with the music. Created by <b>Enosh RD</b>.</p>
+            <p>Worship Beats turns the drums of a song into pads, so worship teams can play them live. It can also take the voice out of a song, so you can sing with the music. Created by <b>Enosh RD</b>. Most of the code was written by <b>Claude</b>, an AI.</p>
           </div>
         </section>
         <Beat />
