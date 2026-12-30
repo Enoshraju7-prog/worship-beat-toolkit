@@ -93,6 +93,8 @@ You need [your own copy of the website](06-the-website.md#put-your-own-copy-onli
 
 **Good to know**
 
+- **Every song has its own picture,** and no two songs in the list have the same one. So you find a song with one look, on every device. While a song waits, its picture is grey.
+  It fills with colour while the Mac makes the song. A word in the name can choose the picture: *Priyathama* gets the heart, *Raja* the crown, *velugu* the candle.
 - **More songs from the same video?** Write the end of the first one. Then the link stays in the box, and the next start is already there: the end of the song before. Write only the new end.
 - **The list is sorted by day.** It shows the newest three songs and every song that is still being made. *Show all* opens the rest, up to 60 songs.
 - **You can close the page.** The Mac goes on without it. The song is in the list when you come back, for 14 days.

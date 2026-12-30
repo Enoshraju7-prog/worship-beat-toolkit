@@ -15,6 +15,7 @@ import { DotFigure } from "./dots.tsx";
 import { noLimit, useMe } from "./me.tsx";
 import { Icon } from "./icons.tsx";
 import { Pack, fileOf } from "./pack.tsx";
+import { Glass, Sign, done } from "./sign.tsx";
 import { Song as Choose, type Chosen } from "./song.tsx";
 import { useAwake, useStay } from "./stay.ts";
 import { TABS, WANTS } from "./tabs.tsx";
@@ -119,6 +120,7 @@ function Room({ old }: { old: Song[] | null }) {
   }, [opened]);
   return (
     <>
+    <Glass />
     {opened && <Finished key={opened.song.id} {...opened} close={close} again={() => open(opened.song)} redo={(speed, move) => redo(opened.song.id, speed, move)} />}
     <div className="room" hidden={!!opened}>{/* a file is still being sent while somebody looks at another song */}
       <Order tell={tell} />
@@ -147,10 +149,10 @@ function Finished({ song, way, close, again, redo }: { song: Song; way: Way; clo
       <i className={`bar${result ? "" : " wander"}`}><u style={result ? { width: `${share}%` } : undefined} /></i>
     </div>
   );
-  if (result) return <Pack made={{ result, bytes: coming.bytes, coming }} again={close} redo={redo} note={note} />;
+  if (result) return <Pack made={{ result, bytes: coming.bytes, coming }} again={close} redo={redo} note={note} sign={<Sign name={song.sign} />} />;
   return (
     <section className="card pack">
-      <div className="who"><h2>{song.made?.name}</h2></div>
+      <div className="who"><Sign name={song.sign} /><h2>{song.made?.name}</h2></div>
       {note}
       <div className="row end"><button type="button" className="btn ghost" onClick={close}>Back to the list</button></div>
     </section>
@@ -272,7 +274,7 @@ function Row({ s, awake, tell, open }: { s: Song; awake: boolean; tell: (what: o
   return (
     <li>
       <div className="row">
-        <DotFigure key={s.state} name={s.want === "pads" ? "pads" : "note"} rest={s.state !== "working"} />
+        <Sign name={s.sign} done={s.state === "ready" ? 1 : s.state === "working" ? done(s.want, s.now) : 0} />
         <div className="what">
           <b className="cut">{s.made?.name || s.name || s.now?.title || (s.video ? "A song from YouTube" : "A song from a file")}</b>
           <span className="small">{WANTS[s.want].title}, {s.video ? <a href={`https://youtu.be/${s.video}?t=${Math.floor(s.start)}`} target="_blank" rel="noreferrer">{times}</a> : times}, {new Date(s.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</span>
