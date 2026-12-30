@@ -11,18 +11,22 @@ export function Plan() {
   if (!me || me.kind === "home" || noLimit(me)) return null;
   return (
     <section className="block" id="plan" aria-labelledby="plan-title">
-      <h2 id="plan-title">One song is free in each tab</h2>
+      <h2 id="plan-title">What it costs</h2>
       <div className="plans">
         <div className="card offer">
           <h3>Free</h3>
-          <p className="price">1 song<small> in each tab</small></p>
-          <p>One song as drum pads, and one without the voice. It can be the same song. Up to 15 minutes long, corrections are included.</p>
+          <p className="price">₹0<small> for 2 songs</small></p>
+          <p>One with beats, and one without the voice. It can be the same song.</p>
+          <p className="small">Up to 15 minutes each. Corrections are included.</p>
         </div>
         <div className="card offer more">{me.code || me.plan?.upi ? <Songs /> : <Monthly />}</div>
       </div>
     </section>
   );
 }
+
+/** the same number for both kinds of songs. People asked whether they pay twice */
+const total = (songs: number) => `${songs} songs in total. For each one you choose: beats or without voice.${songs === 8 ? " For example, 5 with beats and 3 without voice." : ""}`;
 
 /** a number of songs, paid once by UPI. The customer gets a code */
 function Songs() {
@@ -32,7 +36,8 @@ function Songs() {
     <>
       <h3>{code ? "Your songs" : "More songs"}</h3>
       {code ? <p className="price">{left.pads}<small> of {songs} songs left</small></p> : <p className="price">{plan!.price}<small> for {plan!.songs} songs</small></p>}
-      <p>{code ? `Use them until ${new Date(until!).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "Asia/Kolkata" })}, on all your devices.` : `Use them in both tabs, within ${plan!.days} days, on all your devices. You pay once by UPI and get an invoice. Nothing is charged again by itself.`}</p>
+      <p>{code ? `Use them until ${new Date(until!).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "Asia/Kolkata" })}, on all your devices.` : total(plan!.songs)}</p>
+      {!code && <p className="small">You pay once by UPI and get an invoice. Use them within {plan!.days} days, on all your devices.</p>}
       <div className="row start">
         {plan?.upi && <button className={code && left.pads ? "btn" : "btn main"} onClick={() => setOpen("buy")}>Get {plan.songs} {code ? "more songs" : "songs"}</button>}
         <button className="link" onClick={() => setOpen("code")}>I have {code ? "another" : "a"} code</button>
@@ -86,9 +91,10 @@ function Monthly() {
 
   return (
     <>
-      <h3>Plan</h3>
+      <h3>{soon ? "More songs" : "Plan"}</h3>
       {plan ? <p className="price">{plan.price}<small> a {plan.every}</small></p> : <p className="price">{soon ? <>{soon.price}<small> for {soon.songs} songs</small></> : "Coming soon"}</p>}
-      <p>{mine ? `${me.left.pads} of ${me.songs} songs left. ${me.ending ? `The plan ends on ${day}.` : `New songs on ${day}.`}` : plan ? `${plan.songs} songs every ${plan.every}. You can cancel at any time.` : soon ? `Coming soon, for people who need new songs every week. Use them in both tabs, within ${soon.days} days. You pay once, and nothing is charged again by itself.` : "For people who need new songs every week."}</p>
+      <p>{mine ? `${me.left.pads} of ${me.songs} songs left. ${me.ending ? `The plan ends on ${day}.` : `New songs on ${day}.`}` : plan ? `${plan.songs} songs every ${plan.every}. You can cancel at any time.` : soon ? total(soon.songs) : "For people who need new songs every week."}</p>
+      {soon && <p className="small">Coming soon. You pay once and use them within {soon.days} days.</p>}
       {plan && !mine && <button className="btn main" disabled={busy} onClick={() => void buy()}>Get the plan</button>}
       {mine && !me.ending && (sure
         ? <div className="row"><button className="btn small" disabled={busy} onClick={() => void cancel()}>Yes, cancel it</button><button className="btn small ghost" onClick={() => setSure(false)}>Keep it</button></div>

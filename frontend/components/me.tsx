@@ -104,7 +104,7 @@ export function MeProvider({ children }: { children: ReactNode }) {
       <dialog ref={dialog} className="card sheet" aria-labelledby="signin-title" onClose={() => (done.current?.(false), (done.current = null))}>
         <button className="round x" aria-label="Close" onClick={() => dialog.current?.close()}><Icon name="close" /></button>
         <h2 id="signin-title">Sign in to make your free song</h2>
-        <p>Every Google account gets one song free in each tab. We use the sign-in only to count songs. We don’t keep your name or e-mail.</p>
+        <p>Every Google account gets two free songs: one with beats, and one without the voice. We use the sign-in only to count songs. We don’t keep your name or e-mail.</p>
         <div ref={spot} className="google" />
         {note && <p className="bad" role="alert">{note}</p>}
       </dialog>

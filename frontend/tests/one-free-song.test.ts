@@ -89,7 +89,7 @@ describe("with Google sign-in: one song in each tab for one account", () => {
     assert.equal(again.code, 402);
     assert.match(again.error, /without the voice is used/);
     assert.equal((await make("pads")).code, 200);
-    assert.match((await make("pads")).error, /with pads is used/);
+    assert.match((await make("pads")).error, /with beats is used/);
     assert.deepEqual((await ask(me)).left, { pads: 0, track: 0 });
   });
   test("the server says which tab a song belongs to, not the page", async () => {

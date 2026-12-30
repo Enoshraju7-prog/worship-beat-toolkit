@@ -32,7 +32,7 @@ export function refuse(v: Visitor, want: Want, seen: Seen[], selling = false, no
       ? { status: 402, plan: true, error: `All ${v.songs} songs of your code are used.${selling ? " You can buy new ones below." : ""}` }
       : v.kind === "plan"
       ? { status: 402, error: `You have used all ${v.songs} songs of this month.${v.until > now && !v.ending ? ` New ones start on ${day(v.until)}.` : ""}` }
-      : { status: 402, plan: true, error: (want === "pads" ? "Your free song with pads is used." : "Your free song without the voice is used.") + (selling ? " You can buy more songs below." : " More songs will come with the plan.") };
+      : { status: 402, plan: true, error: (want === "pads" ? "Your free song with beats is used." : "Your free song without the voice is used.") + (selling ? " You can buy more songs below." : " You can buy more songs soon.") };
   const running = seen.filter((s) => s.running), month = seen.filter((s) => s.at > now - 30 * DAY);
   if (!noLimit(v)) {
     if (running.some((s) => s.who === v.who && !s.done)) return { status: 409, error: "Your other song is still being made. Wait for it, or cancel it first." };
