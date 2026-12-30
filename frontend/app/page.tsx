@@ -1,12 +1,10 @@
 import { Demo } from "@/components/demo.tsx";
 import { Mark } from "@/components/icons.tsx";
-import { Kit } from "@/components/kit.tsx";
 import { Maker } from "@/components/maker.tsx";
 import { Header, MeProvider } from "@/components/me.tsx";
 import { NextVersion } from "@/components/next-version.tsx";
 import { Plan } from "@/components/plan.tsx";
 import { Questions } from "@/components/questions.tsx";
-import { Sticker } from "@/components/sticker.tsx";
 
 export default function Page() {
   return (
@@ -21,12 +19,11 @@ export default function Page() {
             <p className="first">First time here? <a href="/guide.pdf">Read the small guide</a>: 8 pages with pictures and an example.</p>
           </div>
           <Maker />
-          <Kit />
           <Demo />
         </div>
         <NextVersion />
         <Plan />
-        <div className="stuck side"><Questions /><Sticker name="hihat" /><Sticker name="phones" /><Sticker name="key" /><Sticker name="stool" /><Sticker name="count" /></div>
+        <Questions />
         <section className="card about" aria-labelledby="about-title">
           <Mark />
           <div>
