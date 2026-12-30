@@ -183,6 +183,9 @@ If you have only one minute, spend it on **number 5**. Nobody expects it, and ev
 **"So the AI does it all?"**
 No. The models say *"here is probably a beat"* and *"this is probably the drums"*. A pad needs an exact length, the right beat 1, no filler inside and a clean join. That is our own code.
 
+**"Did you write all this code yourself?"**
+No, and it is good to say so at once. Most of it was written by Claude, an AI. The idea, the songs, the rules for a good pack and the last word came from Enosh RD. What counts in the talk is that you can explain how it works, and why it was built like this.
+
 **"What was the hardest part?"**
 Beat 1, and knowing when two bars are really the same. If beat 1 is wrong, every number looks fine and every pad starts at the wrong place. And if two bars only look the same, laying them together makes the drums dull.
 
