@@ -11,7 +11,8 @@ type Note = { text: string; good?: boolean } | null;
 
 const day = (t: number) => new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "Asia/Kolkata" });
 const shown = (code: string) => `${code.slice(0, 5)}-${code.slice(5)}`;
-const message = (s: Sale) => `Thank you, ${s.buyer}! Your payment of ₹${s.price} has arrived.
+const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+const message = (s: Sale) => `Thank you, ${s.buyer}! Your payment of ${rupees(s.price)} has arrived.
 
 Your code: ${shown(s.code)}
 It gives you ${s.songs} songs until ${day(s.until)}.
@@ -46,7 +47,7 @@ function Row({ s, again }: { s: Sale; again: () => Promise<void> }) {
   const state = s.stopped ? `Cancelled on ${day(s.stopped)}` : s.until < Date.now() ? `Ended on ${day(s.until)}` : `${s.used === undefined ? "" : `${s.used} of ${s.songs} songs used, `}until ${day(s.until)}`;
   return (
     <details>
-      <summary><b>{s.buyer}</b><span>₹{s.price}, {day(s.at)}</span><small>{state}</small></summary>
+      <summary><b>{s.buyer}</b><span>{rupees(s.price)}, {day(s.at)}</span><small>{state}</small></summary>
       <p>{s.number}. Code {shown(s.code)}. Reference {s.ref}.</p>
       {s.stopped ? <a className="link" href={s.invoice} target="_blank" rel="noopener">See the invoice</a> : <Send s={s} />}
       {!s.stopped && (sure

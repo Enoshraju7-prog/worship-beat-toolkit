@@ -7,6 +7,8 @@ How https://worship-beats.vercel.app works behind the page, which rules it has, 
 - [When the phone falls asleep](#when-the-phone-falls-asleep)
 - [One free song](#one-free-song)
 - [You are the owner](#you-are-the-owner)
+- [Friends and family without a limit](#friends-and-family-without-a-limit)
+- [A private page: your own Mac makes the songs](13-your-private-page.md)
 - [Selling songs](#selling-songs)
 - [What it costs to run](#what-it-costs-to-run)
 - [Why there are no YouTube links](#why-there-are-no-youtube-links)
@@ -122,13 +124,26 @@ On your own website there is no limit for you. The page then says **No limit for
 
 | Way | How | Best for |
 | --- | --- | --- |
-| **Your Google account** | `cd frontend && npm run owner-account` asks for your address and prints a code. Put it into `OWNER_ACCOUNTS` in Vercel and deploy again. Then sign in on the page as everybody does | every phone and computer you use |
+| **Your Google account** | `cd frontend && npm run -s account-code` asks for your address and prints a code. Put it into `OWNER_ACCOUNTS` in Vercel and deploy again. Then sign in on the page as everybody does | every phone and computer you use |
 | **A private link** | `npm run owner-link` writes it to a file. Open it once on each device | a website without Google sign-in |
 
 - **Your address is not saved.** The code is made from the address and your `APP_SECRET`, and cannot be turned back.
 - Several owners? Put a comma between the codes.
 - **Never share the private link.** Whoever has it is the owner too.
-- Vercel's own limit still counts for you: [the computing time of the month](#what-it-costs-to-run).
+- Vercel's own limit still counts for you: [the computing time of the month](#what-it-costs-to-run). Songs from [your private page](13-your-private-page.md) do not use any of it.
+
+## Friends and family without a limit
+
+Make a code for their Google account in the same way, and put it into `FRIEND_ACCOUNTS` instead. Then deploy again.
+
+| | You, the owner | A friend | Everybody else |
+| --- | --- | --- | --- |
+| Songs | no limit | no limit | one free song in each tab |
+| [The private page](13-your-private-page.md) with YouTube links | yes | yes | no |
+| Your shop and the reports | yes | no | no |
+
+**A friend made a song before, but you do not know with which account?** The website cannot tell you: it keeps no addresses, only codes. Let your friend sign in and look at the line below the button.
+It says *No limit for you* when the account is the right one.
 
 ## Selling songs
 
@@ -136,7 +151,7 @@ One song in each tab is free. If you want to sell more, there are two ways, and 
 
 | | Songs by UPI | A monthly plan |
 | --- | --- | --- |
-| The customer | pays once, for example ₹250 for 5 songs | is charged every month |
+| The customer | pays once, for example ₹1,000 for 8 songs | is charged every month |
 | The money | goes straight to your UPI ID | goes through Razorpay, which keeps a fee |
 | Your work | you check each payment and send a code | none |
 | You need | a UPI ID and a WhatsApp number or an e-mail address | a Razorpay account and Google sign-in |
@@ -147,7 +162,7 @@ If both are switched on, the page offers the songs by UPI.
 
 You do everything on the page **Your shop**, best on your phone. Sign in as [the owner](#you-are-the-owner), then tap *Your shop* at the top.
 
-![Three phone screens: the customer pays 250 rupees with a QR code, you make the code, the customer gets an invoice](images/shop.jpg)
+![Three phone screens: the customer pays 1,000 rupees with a QR code, you make the code, the customer gets an invoice](images/shop.jpg)
 
 **Set it up, once**
 
@@ -228,7 +243,8 @@ Two reasons, and paying changes neither of them:
    the music has its own rights too.
 2. **YouTube blocks it.** It refuses requests from Vercel's servers. This project does not try to get around that.
 
-On [your own computer](01-quick-start.md#b-your-own-mac) a link works, for your own videos and for recordings you have permission to use.
+On [your own computer](01-quick-start.md#b-your-own-mac) a link works, for your own videos and for recordings you have permission to use. If you run your own copy of the website, there is also
+[a private page](13-your-private-page.md) where a link from your phone goes to your own Mac.
 
 ## What is remembered
 
@@ -240,6 +256,8 @@ On [your own computer](01-quick-start.md#b-your-own-mac) a link works, for your 
 | A code for the visitor, the times of the songs, the number of the plan | a private file in Vercel Blob | until you delete it |
 | Only for buyers: name, reference number, amount and date, for the invoice | a private file in Vercel Blob | until you delete it |
 | Sign-in, free song and bought codes | cookies on the visitor's device | 400 days |
+| Only from [the private page](13-your-private-page.md): the list of songs and the finished files | the private store in Vercel Blob, and a copy of the list in the fast memory of Vercel | 14 days, or until you delete the song |
+| Only from the private page: a file that was sent | the private store, until the Mac has it. Then on the Mac | 14 days on the Mac |
 | The last pads and the last MP3, with the sound that was sent for them | in the visitor's browser | until the next song |
 | The music in another key | only on the visitor's device | until the page is closed |
 
@@ -255,7 +273,9 @@ Set them in Vercel under *Settings → Environment Variables*, or in `frontend/.
 | `APP_SECRET` | yes | At least 32 random characters. All keys and codes are made with it. If you change it, everybody starts from zero, your private link ends, and links to old invoices stop working. |
 | `BLOB_READ_WRITE_TOKEN` | yes | Opens the private store that counts the songs and keeps finished files for one to two days. Vercel sets it when you connect the store. |
 | `GOOGLE_CLIENT_ID` | recommended | Switches on sign-in with Google. From then on, visitors sign in before they choose a song. |
-| `OWNER_ACCOUNTS` | no | The codes of the Google accounts without a limit, from `npm run owner-account`. |
+| `OWNER_ACCOUNTS` | no | The codes of your own Google accounts, from `npm run account-code`. No limit, and they open the shop and the reports. |
+| `FRIEND_ACCOUNTS` | no | The codes of friends and family. No limit, and they can use [the private page](13-your-private-page.md). |
+| `HELPER_KEY_NUMBER` | no, 1 | Another number makes the key of [the helper](13-your-private-page.md#is-that-safe) useless, for example when it was lost. |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_PLAN_ID` | no | Switch on the plan, together with `PLAN_SONGS` and sign-in. |
 | `PLAN_SONGS` | no | How many songs the plan has in a month. |
 | `MONTH_MINUTES` | no, 270 | Computing time in minutes that all songs together may use in 30 days. A song of five minutes: 4 for the pads, 8 with the music. |

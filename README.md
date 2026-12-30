@@ -7,7 +7,7 @@
 > **Or take the voice out:** you get the music of the whole song as an MP3, in the key that fits your voice, and sing over it.
 
 **Website:** https://worship-beats.vercel.app (sign in with Google, then choose an audio or video file)  
-**YouTube link instead of a file?** That works [on your own computer](#b-on-your-own-computer-youtube-links-work-here)  
+**YouTube link instead of a file?** That works [on your own computer](#b-on-your-own-computer-youtube-links-work-here), and from your phone with [a private page](docs/13-your-private-page.md)  
 **All guides:** [quick start](docs/01-quick-start.md) · [play it live](docs/02-play-it-live.md) · [music without the voice](docs/10-music-without-the-voice.md) · [how it works](docs/03-how-it-works.md) · [more](#8-guides)
 
 [![Tests](https://github.com/Enoshraju7-prog/worship-beat-toolkit/actions/workflows/tests.yml/badge.svg)](https://github.com/Enoshraju7-prog/worship-beat-toolkit/actions/workflows/tests.yml)
@@ -35,7 +35,7 @@
 | Time for a song of 4 minutes 20 | pads: about 2 minutes on the website, longer with slow internet; 18 seconds on a Mac with an M4 chip. Pads and music: about twice as long |
 | What the website costs to run | $0 for about 60 songs of five minutes a month (Vercel's free plan). Pads and music count as two, a part of 15 minutes as three |
 | The longest part: 15 minutes of a 698 MB video | pads after 5 minutes on the website. The phone sent only the sound, 20 MB |
-| Automatic tests | 30 for the beat engine and the voice, 109 for the website, 3 for the assistant's scripts |
+| Automatic tests | 47 for the beat engine, the voice and the helper, 127 for the website, 3 for the assistant's scripts |
 | **Not tested** | How it sounds, the import into Remixlive, and a real iPhone. No program here can listen or open the app: that part is yours |
 
 <p align="center">
@@ -94,6 +94,18 @@ It is the same page as the website, with three differences: you can paste a **Yo
 your songs stay on your computer. Use it for your own videos and for recordings you have permission to use.
 
 Every step with explanations: [quick start](docs/01-quick-start.md).
+
+**From your phone, too.** If you run your own copy of the website, it has a private page for you and the people you name. You paste a link or choose a file on the phone,
+your Mac at home makes the song, and you open the pads on the phone. No rented server is used, so there is no limit.
+
+```mermaid
+flowchart LR
+  P["Your phone<br/>a link or a file"] --> W["The private page<br/>keeps the order"]
+  M["Your Mac at home<br/>makes the song"] -- "asks: is there<br/>a song for me?" --> W
+  W -- "the finished pads" --> P
+```
+
+Your Mac only asks, so nobody can reach it from the internet. How to set it up: [your private page](docs/13-your-private-page.md).
 
 ### C. With an AI assistant
 
@@ -238,6 +250,7 @@ whether the change helps this song, and whether it spoils another one. All about
 ```text
 worship-beat-toolkit/
 ├── Launch.command          double-click: Worship Beats on your own computer
+├── Helper.command          double-click: your Mac makes the songs of your private page
 ├── backend/                the beat engine, in Python
 │   ├── app/
 │   │   ├── main.py         small web server: one song comes in, one file goes out
@@ -249,15 +262,16 @@ worship-beat-toolkit/
 │   │   ├── cut.py          6 · exact cuts, one volume
 │   │   ├── pack.py         7 · write and check the .rmxl file
 │   │   ├── track.py        8 · song minus voice, as an MP3
+│   │   ├── helper.py       your Mac asks the private page for songs and makes them
 │   │   └── rmxl/           an empty Remixlive project that pack.py fills
 │   ├── try_reports.py      today's engine on the songs that visitors reported
 │   ├── tests/
 │   └── requirements.txt
 ├── frontend/               the page, in Next.js
-│   ├── app/                the page, the shop, the reports, the invoices, and app/api: nine server routes
+│   ├── app/                the page, the private page, the shop, the reports, the invoices, and app/api: eleven server routes
 │   ├── components/         the parts of the page: song, pads, music, report, plan, questions
 │   ├── lib/                the logic: who may make a song, servers, payment, the sound of a video, another key
-│   ├── scripts/            the server image, the owner's account and link, and bringing the reports home
+│   ├── scripts/            the server image, codes for accounts, the owner's link, the helper's key, and bringing the reports home
 │   └── tests/
 ├── skills/                 instructions and scripts for Claude Code and Codex
 ├── docs/                   the guides, numbered in reading order
@@ -330,6 +344,7 @@ What is tested and what is not: [testing](docs/07-testing.md).
 | [10 · Music without the voice](docs/10-music-without-the-voice.md) | you want to sing over the music: how it works, why it is made this way, how good it is |
 | [11 · The rented servers](docs/11-the-servers.md) | you want to know where your song is worked on, how long it takes and what it costs |
 | [12 · When a beat is wrong](docs/12-when-a-beat-is-wrong.md) | a song came out wrong: what you can do, and how a report makes the engine better |
+| [13 · Your private page](docs/13-your-private-page.md) | you run your own copy, and want YouTube links and no limit for you and your family or team |
 
 ## 9. Words you will see
 
@@ -348,6 +363,7 @@ What is tested and what is not: [testing](docs/07-testing.md).
 | **Half step** | The smallest distance between two keys of a piano. |
 | **Transpose** | Move all notes of a song by the same number of half steps. |
 | **Server** | A computer on the internet that works for you. Ours is rented for one song. |
+| **Helper** | The small program on your Mac that makes the songs of [your private page](docs/13-your-private-page.md). |
 | **Pallavi, charanam** | The chorus and the verses of a Telugu song. |
 | **Terminal** | The Mac app where you type commands. |
 | **Skill** | Instructions that an AI assistant reads before it starts a task. |
