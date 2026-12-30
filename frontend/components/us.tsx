@@ -7,6 +7,7 @@ import { ahead, fetchNow, forgetAll, later, percent, watch, type Way } from "@/l
 import { byDay, clock } from "@/lib/days.ts";
 import { keepList, lastList } from "@/lib/device.ts";
 import { give, save } from "@/lib/give.ts";
+import { macNow } from "@/lib/mac.ts";
 import { partLength, readPart, showPart, type Wrong } from "@/lib/part.ts";
 import { Told, hasPads, nap, newAsk, send, toStore, type Want } from "@/lib/talk.ts";
 import { BIGGEST, LONGEST_US, SHORTEST, SMALL, showTime, videoId } from "@/lib/time.ts";
@@ -25,8 +26,7 @@ type Song = Entry & { now?: Now | null };
 type News = { songs: Song[]; helper: number | null; cold: boolean };
 const GONE = "There is no connection to the internet right now.";
 const atWork = (s: Song) => s.state === "working" || s.state === "waiting";
-/** the helper says hello about once a minute. Longer without it: the Mac is asleep, or the helper is not running */
-const isAwake = (n: News | null) => n?.helper != null && n.helper < 100_000;
+const macOf = (n: News) => macNow(n.helper, n.songs.some((s) => s.made));
 
 async function news(): Promise<News | string> {
   try {
@@ -90,7 +90,7 @@ function Room({ old }: { old: Song[] | null }) {
   /** another speed, or beat 1 somewhere else: the Mac cuts the pads again */
   const redo = useCallback(async (id: string, speed: number, move: number) => {
     const before = last.current?.songs.find((s) => s.id === id)?.made?.at ?? 0;
-    if (!isAwake(last.current)) throw new Told("The Mac is asleep right now. Open it and try again.");
+    if (last.current && ["asleep", "new"].includes(macOf(last.current).is)) throw new Told("The Mac is asleep right now. Open it and try again.");
     const { ok, data } = await send("/api/us", { do: "again", id, speed, move });
     if (!ok) throw new Told(data.error);
     for (const until = Date.now() + 5 * 60_000; Date.now() < until; await nap(1500)) {
@@ -107,7 +107,7 @@ function Room({ old }: { old: Song[] | null }) {
     throw new Told("This takes longer than usual. Look at the list again in a few minutes.");
   }, []);
 
-  const awake = isAwake(now), waits = now?.songs.some((s) => s.state === "waiting"), songs = now?.songs ?? old;
+  const mac = now && macOf(now), awake = mac?.is === "awake", waits = now?.songs.some((s) => s.state === "waiting"), songs = now?.songs ?? old;
   const open = (song: Song) => {
     window.dispatchEvent(new Event("quiet"));
     place.current ??= window.scrollY;
@@ -126,10 +126,10 @@ function Room({ old }: { old: Song[] | null }) {
       <Order tell={tell} />
       <section className="card list" aria-labelledby="list-title">
         <div className="row">
-          <div className="sky">{now && <DotFigure name={awake ? "sun" : "moon"} />}<h2 id="list-title">Our songs</h2></div>
-          {now && <span className={`pill mac${awake ? " on" : ""}`}><i />{awake ? "The Mac is awake" : "The Mac is asleep"}</span>}
+          <div className="sky">{mac && <DotFigure name={mac.is === "asleep" ? "moon" : "sun"} />}<h2 id="list-title">Our songs</h2></div>
+          {mac && <span className={`pill mac ${mac.is}`}><i />{mac.name}</span>}
         </div>
-        {now && !awake && <p className={waits ? "bad" : "small"} role="status">{now.helper === null ? "The helper is not set up yet. On the Mac, double-click Helper.command once." : "You can still add songs. They wait here and start by themselves as soon as the Mac is on and has internet."}{waits && <> In a hurry? <a href="/">The first page</a> makes a song from a file without the Mac.</>}</p>}
+        {mac?.text && <p className={waits ? "bad" : "small"} role="status">{mac.text}{waits && <> In a hurry? <a href="/">The first page</a> makes a song from a file without the Mac.</>}</p>}
         {bad && <p className="bad" role="alert">{bad}</p>}
         {!songs ? !bad && <p>One moment…</p> : songs.length ? <Days songs={songs} row={(s) => <Row key={s.id} s={s} awake={awake} tell={tell} open={() => open(s)} />} /> : !now ? <p>One moment…</p> : <div className="empty"><DotFigure name="note" /><p>Nothing here yet.<br />Your first song will appear here.</p></div>}
       </section>

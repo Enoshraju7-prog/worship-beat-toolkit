@@ -323,7 +323,7 @@ def main():
         if answer is None:                                                          # no internet, or the website is busy
             if not silent:
                 say("The website does not answer. The helper keeps trying.")
-            silent, wait = True, min(wait * 2, 60)
+            silent, wait = True, min(wait * 2, 60) if silent else 5                 # often the line is only busy, so the next try comes soon
         else:
             if silent:
                 say("The website answers again.")

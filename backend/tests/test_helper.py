@@ -228,6 +228,19 @@ def test_a_slow_upload_says_how_far_it_is(web, monkeypatch):
     assert web.files == [data] and len(shares) > 5 and shares == sorted(shares) and shares[-1] <= 1
 
 
+def test_a_busy_line_is_tried_again_soon(monkeypatch, tmp_path):
+    """the page would think that the Mac is asleep"""
+    answers, waits = iter([{"wait": 30}, None, None, None, None, None, {"wait": 30}]), []
+    (tmp_path / "key.json").write_text(json.dumps({"site": "https://a-site.test", "key": "the-key"}))
+    monkeypatch.setattr(helper, "HOME", tmp_path)
+    monkeypatch.setattr(helper, "awake", lambda how: None)
+    monkeypatch.setattr(helper.Website, "tell", lambda self, **message: next(answers))
+    monkeypatch.setattr(helper.time, "sleep", waits.append)
+    with pytest.raises(StopIteration):                                      # the pretend website has nothing more to say
+        helper.main()
+    assert waits == [30, 5, 10, 20, 40, 60, 30]
+
+
 def test_no_answer_is_not_an_accident():
     assert helper.Website("http://127.0.0.1:9", "the-key").tell() is None
 
