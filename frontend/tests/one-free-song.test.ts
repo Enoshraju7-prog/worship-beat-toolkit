@@ -131,8 +131,8 @@ describe("with Google sign-in: one song in each tab for one account", () => {
     assert.equal(world.jar.size, 0);
   });
   test("the primary owner's verified Google email is recognized without an OWNER_ACCOUNTS code", async () => {
-    process.env.PRIMARY_OWNER_EMAIL = "enoshraju7@gmail.com";
-    assert.equal((await signIn("primary-owner-subject", { mail: "enoshraju7@gmail.com" })).code, 200);
+    process.env.PRIMARY_OWNER_EMAIL = "primary-owner@example.test";
+    assert.equal((await signIn("primary-owner-subject", { mail: "primary-owner@example.test" })).code, 200);
     const { kind, account } = await ask(me);
     assert.deepEqual([kind, account], ["owner", true]);
     for (const want of ["pads", "track", "pads"]) assert.equal((await make(want)).code, 200);
