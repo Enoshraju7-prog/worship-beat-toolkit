@@ -58,7 +58,7 @@ export function Pack({ made, change, again, too, redo }: Props) {
       {reports && <details className="fix"><summary>{drums ? "Still wrong? Report it" : "Is something wrong with it? Report it"}</summary><Report want={drums ? "pads" : "track"} job={job!} made={made} /></details>}
       <div className="row end">
         {drums
-          ? <p className="small how"><b>In Remixlive:</b> on an iPhone or iPad, open the file and choose Remixlive in the share menu. The pads appear in the same places as here.</p>
+          ? <p className="small how"><b>In Remixlive:</b> on an iPhone or iPad, open the file and choose Remixlive in the share menu. The pads appear in the same places as here. There, a ring is a beat, and a line plays once.</p>
           : <p className="small how"><b>Before you use it:</b> listen to it once. Backing singers go out too, and a little voice can stay in. The drums are in it already, so play this MP3 or the pads, not both.</p>}
         <div className="take">
           {too && <button className="btn" onClick={too}>{WANTS[drums ? "track" : "pads"].too}</button>}

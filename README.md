@@ -50,6 +50,8 @@
 
 There are three ways. **New here? Take way A.** The [small guide (PDF, 8 pages)](https://worship-beats.vercel.app/guide.pdf) shows one song from start to finish. You can send it to your team.
 
+**No drummer in your church?** [Drums on Sunday, without a drummer (PDF, 8 pages)](https://worship-beats.vercel.app/introduction.pdf) explains the idea with an example: what a small church needs, what it costs, and one week of practice until the first Sunday.
+
 | Way | What you give it | Best for |
 | --- | --- | --- |
 | **[A. The website](#a-on-the-website-nothing-to-install)** | a file | trying it out, one song, also from a phone |
@@ -284,6 +286,7 @@ worship-beat-toolkit/
 ├── skills/                 instructions and scripts for Claude Code and Codex
 ├── docs/                   the guides, numbered in reading order
 ├── .github/workflows/      what GitHub does by itself: the tests, and the installation on Linux and on an Intel Mac
+├── docs/introduction/      the introduction for small churches. make.sh prints it as a PDF: dark for the screen, light for paper
 ├── docs/first-song/        the small guide for new users. make.sh prints it as a PDF
 ├── scripts/setup.sh        installs everything into this folder
 ├── scripts/helper.sh       lets a Mac start the helper by itself, or switches it off

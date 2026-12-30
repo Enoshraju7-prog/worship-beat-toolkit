@@ -11,6 +11,16 @@ You have a `.rmxl` file. This page brings it onto your phone and through the ser
 4. **Leave the settings as they are.** For normal playing, *Multiple Mode* and *Repeat* are off.
 5. **Try every pad on this phone**, with the headphones or the sound system of the church. Play every beat twice in a row and every change once.
 
+**The pads look different in Remixlive.** The numbers and places are the same, but it has its own signs:
+
+| On the web page | In Remixlive | What the pad does |
+| --- | --- | --- |
+| blue, *Beat* | a **ring** | repeats until you change it |
+| yellow, *Filler* | a short **line** | plays once |
+| violet, *Ending* | a short **line** | plays once, and the song is over |
+
+The colours there have another meaning: every column has one colour. So "stay in one column" also means "stay in one colour".
+
 Remixlive is free to download and sells upgrades. Opening your own projects may be part of an upgrade, so check that some days before.
 
 ## The five rules

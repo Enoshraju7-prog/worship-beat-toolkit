@@ -8,7 +8,9 @@ import { useMe } from "./me.tsx";
 const PICTURES: [RegExp, FigureName][] = [[/open the pads/, "pads"], [/while I wait/, "clock"], [/video/, "film"], [/work best/, "star"], [/without the voice/, "mic"], [/beats and the music/, "both"], [/the key/, "keys"], [/clean/, "drum"], [/YouTube/, "play"], [/happens to my song/, "lock"], [/any song/, "yes"]];
 const picture = (q: string | null): FigureName => (q ? PICTURES.find(([r]) => r.test(q))?.[1] ?? "note" : "ask");
 
-const OPEN: [string, string] = ["How do I open the pads in Remixlive?", "On an iPhone or iPad, tap “Send to Remixlive” and choose Remixlive in the share menu. If you saved the file, find it in the Files app, tap Share and choose Remixlive. The pads are then in the same places as on this page."];
+/** Remixlive draws its own signs on the pads and gives every column one colour */
+const SIGNS = " They only look different there: a ring is a beat that repeats, a short line is a filler or the ending. The colour shows the column.";
+const OPEN: [string, string] = ["How do I open the pads in Remixlive?", "On an iPhone or iPad, tap “Send to Remixlive” and choose Remixlive in the share menu. If you saved the file, find it in the Files app, tap Share and choose Remixlive. The pads are then in the same places as on this page." + SIGNS];
 const BEST: [string, string] = ["Which songs work best?", "Every song with drums gives pads. The cleanest ones come from songs that play their drums from a loop or a machine. Choose the whole song, not only one verse: the more often a beat comes back, the cleaner it gets. Parts without drums give no pads."];
 const TRACK: [string, string] = ["Can I get the song without the voice?", "Yes. Press “Without voice” at the top. You get the part you chose as an MP3, with all its instruments, to sing with. Backing singers go out too, and a little voice can stay in, so listen to it once before you use it."];
 const TWO: [string, string] = ["Can I have the beats and the music of the same song?", "Yes, one after the other. When the beats are ready, press “Without voice” at the top: your song is still chosen there, so you only press the button. This counts as two songs."];
@@ -26,7 +28,7 @@ const WEBSITE = [
   RIGHTS,
 ];
 const HOME = [
-  [OPEN[0], "Send the saved file to your iPhone or iPad, for example with AirDrop. Then open it and choose Remixlive in the share menu. The pads are in the same places as on this page."],
+  [OPEN[0], "Send the saved file to your iPhone or iPad, for example with AirDrop. Then open it and choose Remixlive in the share menu. The pads are in the same places as on this page." + SIGNS],
   BEST, TRACK, TWO, KEY, CLEAN,
   ["What happens to my song?", "It stays on this computer. Only a YouTube link needs the internet."],
   RIGHTS,

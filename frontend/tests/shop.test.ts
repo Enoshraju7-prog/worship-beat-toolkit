@@ -1,11 +1,14 @@
 // Songs that are paid by UPI: the owner's settings, the codes and the invoices. The store is a pretend one, and no money is involved.
 import { ask, world } from "./setup.ts";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { beforeEach, test } from "node:test";
+import { fileURLToPath } from "node:url";
 
 const start = await import("../app/api/start/route.ts"), open = await import("../app/api/open/route.ts"), me = await import("../app/api/me/route.ts");
 const code = await import("../app/api/code/route.ts"), shop = await import("../app/api/shop/route.ts");
-const { seal } = await import("../lib/keys.ts"), { invoice, settings } = await import("../lib/shop.ts");
+const { seal } = await import("../lib/keys.ts"), { invoice, settings, START } = await import("../lib/shop.ts");
 const SHOP = { price: "250", pads: "5", track: "2", days: "30", upi: "beats.test@okbank", name: "Test Seller", address: "Street 1\n Hyderabad ", phone: "098765 43210", mail: "", open: true };
 const DAY = 86_400_000;
 
@@ -159,4 +162,11 @@ test("a closed shop still honours its codes, and paid songs have room when the f
   await owner({ do: "save", ...SHOP, open: false });
   const m = await ask(me);
   assert.deepEqual([m.plan, m.kind, m.left.pads], [null, "plan", 4]);
+});
+
+test("the introduction and the small guide name the price of the shop", () => {
+  const docs = (f: string) => fileURLToPath(new URL(`../../docs/${f}`, import.meta.url)), price = `₹${START.price.toLocaleString("en-IN")}`, all = START.songs.pads + START.songs.track;
+  assert.ok(readFileSync(docs("first-song/guide.html"), "utf8").includes(`More songs: ${price} for ${all},`), "change the last page of guide.html, and print it again");
+  const page = execFileSync(process.execPath, [docs("introduction/build.mjs")], { encoding: "utf8" });
+  assert.ok(page.includes(`${price}<small> for ${all} songs</small>`) && !/\{\{|undefined/.test(page), "docs/introduction/build.mjs does not find the price any more");
 });
