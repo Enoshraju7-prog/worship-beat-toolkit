@@ -208,13 +208,11 @@ No program hears every song right. So every visitor can report a song, and each 
 
 ```mermaid
 flowchart LR
-  A["A visitor presses<br/><b>Report it</b>"] --> B["The song, the beat<br/>and a few words<br/>arrive"]
-  B --> C["You listen<br/>on the page<br/><b>/reports</b>"]
-  C --> D["<b>npm run reports</b><br/>brings them to<br/>your computer"]
-  D --> E["<b>try_reports.py</b><br/>shows the old beat<br/>and the new one"]
-  E --> F["You change<br/>a rule in<br/>backend/app"]
-  F --> E
-  F --> G["All tests pass:<br/>publish"]
+  V["A visitor presses<br/><b>Report it</b>"] --> L["You hear the song<br/>and its beat<br/>on <b>/reports</b>"]
+  L --> R["You change<br/>a rule in<br/><b>backend/app</b>"]
+  R --> T["<b>try_reports.py</b><br/>tries all reported<br/>songs again"]
+  T -- "one got worse" --> R
+  T -- "all fine" --> P["Publish"]
 ```
 
 **The engine does not learn by itself.** A person listens, finds the reason and changes a rule. Then the script tries all reported songs again. So you see at once

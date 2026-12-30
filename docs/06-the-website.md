@@ -62,7 +62,7 @@ A video of a church service is big because of its **pictures**. The engine never
 flowchart LR
   V["Your video<br/>698 MB, 15 minutes"] --> D["<b>Your own phone</b><br/>takes out the sound<br/>of the chosen part"]
   D --> S["20 MB of sound<br/>travel to the server"]
-  D -. "the pictures stay<br/>on your phone" .-> X(( ))
+  D -.-> X["The pictures<br/>stay on your phone"]
 ```
 
 - **It takes one or two seconds.** Nothing is encoded again. The sound is copied out of the file as it is, so it does not lose any quality.
