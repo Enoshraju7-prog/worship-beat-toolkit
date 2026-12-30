@@ -70,7 +70,7 @@ go to the usual place for such files, `~/.cache/torch` (about 240 MB). You do no
 
 It is the same page as the website, with two choices for the song:
 
-- **YouTube link:** paste the link. Then type the start and the end, or leave the end empty: then it goes on until the song is over, at most 15 minutes. Only this part is read, so a three-hour service is no problem.
+- **YouTube link:** paste the link. Then type the start and the end, or leave the end empty: then it goes on until the song is over. One part can have up to 30 minutes, but [one song at a time](13-your-private-page.md#long-recordings) gives the best pads. Only this part is read, so a three-hour service is no problem.
 - **File:** as on the website.
 
 You do not sign in here, nothing is counted, and your song stays on this computer. The pads of a song of four minutes take about 20 seconds on a new Mac,

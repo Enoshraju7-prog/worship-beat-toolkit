@@ -24,6 +24,9 @@ type Drums = {
   pads: PadInfo[]; steady: number; speed: number; move: number;
   /** the drums change so much that no beat is really even. These are the best bars there are */
   rough?: boolean;
+  /** the part holds songs with different speeds. The pads come only from this one, and the others are here (seconds) */
+  only?: [number, number];
+  others?: [number, number][];
 };
 export type WithPads = Song & Drums;
 export type Result = Song & Partial<Drums>;

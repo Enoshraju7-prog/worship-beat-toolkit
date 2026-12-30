@@ -72,7 +72,7 @@ flowchart LR
 - **It reads only the places it needs.** In our test with a video of 698 MB it never used more than 180 MB of memory.
 - **Files below 6 MB** are sent as they are. There is nothing to win.
 - **MP4, MOV, MP3, M4A, WAV, Ogg, WebM, MKV and FLAC** work like this. If the page cannot read a file, for example Apple Lossless, it sends the whole file as before.
-- **The limits:** a file of 900 MB and a part of 15 minutes. A longer part would need a server for longer, and more of the [computing time](#what-it-costs-to-run) that everybody shares.
+- **The limits:** a file of 900 MB and a part of 15 minutes. A longer part would need a server for longer, and more of the [computing time](#what-it-costs-to-run) that everybody shares. Where your own Mac does the work, on [the private page](13-your-private-page.md) and [your own computer](01-quick-start.md#b-your-own-mac), it is 30 minutes.
 
 The code: [`only-sound.ts`](../frontend/lib/only-sound.ts), with the open-source program [Mediabunny](https://github.com/Vanilagy/mediabunny). The browser loads it only when a big file is sent.
 

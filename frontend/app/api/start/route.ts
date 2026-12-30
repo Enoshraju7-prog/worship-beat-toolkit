@@ -6,7 +6,7 @@ import { settings } from "@/lib/shop.ts";
 import { foreign, read, reply } from "@/lib/reply.ts";
 import { HOME } from "@/lib/home.ts";
 import { wrongPart } from "@/lib/part.ts";
-import { videoId } from "@/lib/time.ts";
+import { LONGEST, LONGEST_US, videoId } from "@/lib/time.ts";
 import { visitor } from "@/lib/visitor.ts";
 
 export const maxDuration = 60;
@@ -20,7 +20,7 @@ export async function POST(req: Request) {
   const want = b.want === "track" ? "track" : "pads";
   const link = HOME && b.link ? String(b.link).slice(0, 300) : undefined;
   const id = songId(/^[0-9a-f]{32}$/.test(String(b.ask)) ? String(b.ask) : random(16));
-  const wrong = wrongPart(start, end) ?? (!(skip > -1) || skip > start ? "Check the start and end times." : null);
+  const wrong = wrongPart(start, end, HOME ? LONGEST_US : LONGEST) ?? (!(skip > -1) || skip > start ? "Check the start and end times." : null);
   if (wrong) return reply({ error: wrong }, 400);
   if (link && !videoId(link)) return reply({ error: "That does not look like a YouTube link." }, 400);
   try {

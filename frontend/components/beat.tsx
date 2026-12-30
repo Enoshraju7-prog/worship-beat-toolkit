@@ -21,7 +21,7 @@ export function Beat() {
     if (!plays) return;
     const ctx = speakers(), soon: { at: number; i: number }[] = [];
     let i = 0, next = ctx.currentTime + 0.08, frame = 0;
-    const plan = () => { for (; next < ctx.currentTime + 0.15; next += 30 / live.current.speed, i = (i + 1) % STEPS) { for (const d of struck(live.current.beat, i)) strike(d, next); ready(struck(live.current.beat, i), (next - ctx.currentTime) * 1000); soon.push({ at: next, i }); } };
+    const plan = () => { for (; next < ctx.currentTime + 0.15; next += 30 / live.current.speed, i = (i + 1) % STEPS) { for (const d of struck(live.current.beat, i)) strike(d, next, ctx); ready(struck(live.current.beat, i), (next - ctx.currentTime) * 1000); soon.push({ at: next, i }); } };
     const look = () => {
       frame = requestAnimationFrame(look);
       while (soon.length && soon[0].at <= ctx.currentTime) {
