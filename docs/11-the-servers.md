@@ -34,10 +34,10 @@ Four places work together. The heavy part is only in the third.
 
 | Place | What it does | How long it runs |
 | --- | --- | --- |
-| **Your phone or computer** | shows the page, plays the pads, **changes the key** | as long as you like |
+| **Your phone or computer** | shows the page, **takes the sound out of a big video**, plays the pads, **changes the key** | as long as you like |
 | **The website** (small functions at Vercel) | sign-in, counts the songs, orders a server | less than a second to a few seconds for each question |
-| **The rented server** | the drums, the pads, **the music without the voice** | 12 minutes at the latest |
-| **The store** (Vercel Blob) | the counter, and a copy of the finished files | the copy: 1 to 2 days |
+| **The rented server** | the drums and the pads, or **the music without the voice** | 25 minutes at the latest |
+| **The store** (Vercel Blob) | the counter, a copy of the finished file, and songs that somebody reported | the copy: 1 to 2 days. A report: 60 days |
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 420, "rankSpacing": 34}}}%%
@@ -57,11 +57,13 @@ Your song never goes through the website. The page sends it straight to the serv
 
 1. **You press the button.** The website looks: are you signed in, is a song left, is there room?
 2. **The server starts** from a saved image. The website copies our program, the folder [`backend/app`](../backend/app), onto it and starts it. All of that takes about 5 seconds.
-3. **Your song arrives** in 6 pieces at the same time. That is faster than one after the other, because the way is long.
-4. **It works:** drums, beat, pads, voice, MP3, depending on what you chose. The page asks about once a second how far it is.
+3. **Your song arrives,** in up to 6 pieces at the same time. That is faster than one after the other, because the way is long. Of a big video [only the sound](06-the-website.md#big-videos) travels.
+4. **It works:** drums, beat and pads, or voice and MP3, depending on your tab. The page asks about once a second how far it is.
 5. **It puts a copy** of the finished files into the store, in case your phone is asleep.
 6. **You get the files.** Now your song is counted, not earlier.
-7. **It waits a little** for corrections of the beat. Then it is switched off and deleted, **12 minutes after its start at the latest**.
+7. **It waits a little** for corrections of the beat. Then it is switched off and deleted.
+
+**How long does it live?** 10 minutes, plus the length of your part. A song of five minutes gets 15 minutes, the longest part of 15 minutes gets 25. That is enough to send it, make it and correct it.
 
 How long each step takes: [a song of five minutes](10-music-without-the-voice.md#how-long-it-takes).
 
@@ -101,7 +103,7 @@ Measured on the real server with a song of five minutes:
 
 - **Free:** Vercel gives [5 hours of computing time](https://vercel.com/docs/sandbox/pricing) each month. The website stops a little earlier by itself, after 270 minutes, and says when there is room again. No bill comes.
 - **Pro:** $20 a month, and [$20 of usage are included](https://vercel.com/docs/plans/pro-plan). One song costs at most about 5 cents of it. The numbers in the table count with a limit of 1,500 minutes, so the usage stays below the $20.
-- **Longer songs** need more: a part of 12 minutes needs about 10 minutes of computing time.
+- **Longer songs** need more: the longest part, 15 minutes, needs 13.6 minutes of computing time for the pads, about as much as three songs.
 - **Changing the key costs nothing.** Your own phone does it.
 
 ---
@@ -130,8 +132,7 @@ If one day songs are made around the clock, it is worth counting again. The prog
 | The server is already gone | The page takes the copy from the store. |
 | The song did not arrive | The page asks which pieces are missing and sends only those. |
 | The page was closed while sending | The server waits for 20 seconds. Then it may be stopped, so it does not block your next song. |
-| The music worked, the pads did not | You get the music, and a sentence that says why there are no pads. |
-| Nothing worked | The song is not counted. |
+| It did not work out | You read a sentence that says why. The song is not counted, and you can [report it](12-when-a-beat-is-wrong.md). |
 
 All cases: [when the phone falls asleep](06-the-website.md#when-the-phone-falls-asleep).
 
@@ -139,8 +140,9 @@ All cases: [when the phone falls asleep](06-the-website.md#when-the-phone-falls-
 
 ## What happens to your song
 
-- It lies **only** on the server that works for you, and is deleted from the disk as soon as it was read. The server itself is gone after 12 minutes at the latest.
+- It lies **only** on the server that works for you, and is deleted from the disk as soon as it was read. The server itself is gone after 25 minutes at the latest.
 - The **finished files** stay in a private store for one to two days, so a phone that slept can still get them. Then they are deleted automatically.
+- **Only if you report a song,** a copy of it is kept, for 60 days: [when a beat is wrong](12-when-a-beat-is-wrong.md#what-is-sent-and-who-can-hear-it).
 - Every server has **two keys**, long secret words. One answers *how far are you?*, the other opens the files. The page gets the second one only after your song was counted.
 - **On your own computer** there is no rented server at all. The same program runs there, and nothing leaves it.
 

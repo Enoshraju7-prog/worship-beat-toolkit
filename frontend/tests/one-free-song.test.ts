@@ -6,7 +6,7 @@ import { beforeEach, describe, test } from "node:test";
 
 const card = await google("our-site"); // before the routes, they read the address of Google's keys once
 const start = await import("../app/api/start/route.ts"), open = await import("../app/api/open/route.ts"), me = await import("../app/api/me/route.ts"), stop = await import("../app/api/stop/route.ts");
-const { seal, statusKey } = await import("../lib/keys.ts");
+const { seal, statusKey } = await import("../lib/keys.ts"), { mailCode } = await import("../lib/google.ts");
 const SONG = { start: 0, end: 200, name: "Song" };
 
 /** a whole song: start the machine, let it finish, fetch the key of the file */
@@ -22,7 +22,7 @@ beforeEach(() => {
   world.jar.clear(), world.files.clear(), world.machines.clear();
   world.ip = "49.37.1.1";
   world.put = undefined;
-  delete process.env.GOOGLE_CLIENT_ID;
+  delete process.env.GOOGLE_CLIENT_ID, delete process.env.OWNER_ACCOUNTS;
 });
 
 describe("without Google sign-in: one song for one internet connection", () => {
@@ -130,6 +130,32 @@ describe("with Google sign-in: one song in each tab for one account", () => {
     assert.equal((await ask(me, { credential: "nonsense" })).code, 401);
     assert.equal(world.jar.size, 0);
   });
+  test("the owner's account has no limit on any device, and nobody else gets that", async () => {
+    process.env.OWNER_ACCOUNTS = `some-other-code, ${mailCode(" Owner@Site.test")}`;
+    const owner = { mail: "owner@site.test" };
+    await signIn("111");
+    assert.equal((await ask(me)).kind, "free");
+    for (const wrong of [{ ...owner, forged: true }, { ...owner, verified: false }]) assert.equal((await signIn("222", wrong)).code, 401);
+    world.jar.set("me", `g-1~${mailCode(owner.mail)}.forged-forged-forged-forged-forged`);
+    assert.equal((await ask(me)).kind, "nobody");
+    for (const device of ["phone", "tablet"]) {
+      privateWindow();
+      await signIn("333", owner);
+      const { kind, account } = await ask(me);
+      assert.deepEqual([device, kind, account], [device, "owner", true]);
+      for (const want of ["pads", "track", "pads"]) assert.equal((await make(want)).code, 200);
+    }
+    assert.equal(world.files.size, 0); // nothing was counted
+    delete process.env.OWNER_ACCOUNTS; // taken away again: it works at once, without a new sign-in
+    assert.equal((await ask(me)).kind, "free");
+    await ask(me, { do: "leave" });
+    assert.equal((await ask(me)).kind, "nobody");
+  });
+  test("a sign-in from before the owner's account was known is asked for once more", async () => {
+    world.jar.set("me", seal("me", "g-from-yesterday"));
+    assert.equal((await ask(me)).kind, "nobody");
+    assert.equal((await ask(start, SONG)).code, 401);
+  });
   test("signing out and in again changes nothing", async () => {
     await signIn("111");
     await make();
@@ -185,8 +211,13 @@ describe("tricks", () => {
     assert.equal(world.files.size, 0);
   });
   test("wrong times are refused before a machine starts", async () => {
-    for (const t of [{ start: 0, end: 10 }, { start: 50, end: 40 }, { start: 0, end: 800 }, { start: -5, end: 100 }, { start: "a", end: "b" }]) assert.equal((await ask(start, t)).code, 400);
+    for (const t of [{ start: 0, end: 10 }, { start: 50, end: 40 }, { start: 0, end: 1000 }, { start: -5, end: 100 }, { start: "a", end: "b" }, { ...SONG, skip: 1 }, { ...SONG, skip: -2 }, { ...SONG, skip: "x" }]) assert.equal((await ask(start, t)).code, 400);
     assert.equal(world.machines.size, 0);
+  });
+  test("fifteen minutes are fine, and the server stays long enough for them", async () => {
+    const minutes = async (long: number) => { world.machines.clear(); const s = await ask(start, { ...SONG, start: 60, end: 60 + long * 60, skip: 58 }); return [s.code, Math.round(s.lives / 60_000), JSON.parse(world.machines.get(s.id)!.env!.JOB).skip]; };
+    assert.deepEqual(await minutes(4), [200, 14, 58]);
+    assert.deepEqual(await minutes(15), [200, 25, 58]);
   });
   test("a YouTube link is ignored on the website: it works only on your own computer", async () => {
     const s = await ask(start, { ...SONG, link: "https://youtu.be/DJ0z2k7Svrk" });

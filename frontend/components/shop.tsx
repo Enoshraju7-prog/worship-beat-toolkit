@@ -115,6 +115,8 @@ export function Shop() {
         ) : <p>Fill in the settings below first.</p>}
       </section>
 
+      <a className="card row" href="/reports"><b>Reports from visitors</b><span className="small">Songs where the beat was wrong</span></a>
+
       <section className="card" aria-labelledby="sales">
         <h2 id="sales">Payments</h2>
         {sales.length ? <div className="sales">{sales.map((x) => <Row key={x.no} s={x} again={look} />)}</div> : <p>No payments yet.</p>}

@@ -3,7 +3,7 @@
 import { get, issueSignedToken, presignUrl, put } from "@vercel/blob";
 
 /** a test site keeps its notes in an own folder, so it never touches the real sales */
-const place = (file: string) => (process.env.NOTES_IN ?? "") + file;
+export const place = (file: string) => (process.env.NOTES_IN ?? "") + file;
 
 export async function load<T>(file: string): Promise<{ note: T | null; etag?: string }> {
   const r = await get(place(file), { access: "private", useCache: false });
@@ -28,22 +28,22 @@ export async function change<T>(file: string, how: (note: T | null) => T | undef
 // --------------------------------------------------------------
 // Finished songs. Their machine disappears after a few minutes, so a copy waits here for one to two days
 // --------------------------------------------------------------
-const song = (id: string) => place(`songs/${id}`);
+export const song = (id: string) => `songs/${id}`;
 
-/** a link that can do one thing with one file for a short time */
-async function link(id: string, operation: "put" | "get", minutes: number) {
-  const pathname = song(id), size = { maximumSizeInBytes: 100 << 20 };
+/** a link that can do one thing with one file for a short time. A new file is at most `most` bytes, and is deleted by itself after `days` */
+export async function link(file: string, operation: "put" | "get", minutes: number, { most = 100 << 20, days = 1 } = {}) {
+  const pathname = place(file), size = { maximumSizeInBytes: most };
   const ticket = await issueSignedToken({ pathname, operations: [operation], validUntil: Date.now() + minutes * 60_000, ...(operation === "put" && size) });
-  const how = operation === "put" ? { ...size, addRandomSuffix: false, allowOverwrite: true, cacheControlMaxAge: 60, ttlDays: 1 } : { useCache: false };
+  const how = operation === "put" ? { ...size, addRandomSuffix: false, allowOverwrite: true, cacheControlMaxAge: 60, ttlDays: days } : { useCache: false };
   return (await presignUrl(ticket, { operation, pathname, access: "private", ...how } as Parameters<typeof presignUrl>[1])).presignedUrl;
 }
-export const linkToKeep = (id: string) => link(id, "put", 20);
-export const linkToFetch = (id: string) => link(id, "get", 15);
+export const linkToKeep = (id: string) => link(song(id), "put", 30); // longer than any machine lives
+export const linkToFetch = (id: string) => link(song(id), "get", 15);
 
 /** the copy begins with one line about the song. null = there is no copy.
     We ask for the beginning only: inside Next.js, letting go of a file in the middle can take a minute */
 export async function keptSong<T>(id: string): Promise<T | null> {
-  const r = await get(song(id), { access: "private", useCache: false, headers: { Range: "bytes=0-262143" } });
+  const r = await get(place(song(id)), { access: "private", useCache: false, headers: { Range: "bytes=0-262143" } });
   if (!r?.stream) return null;
   const text = await new Response(r.stream).text();
   return JSON.parse(text.slice(0, text.indexOf("\n"))) as T;

@@ -39,6 +39,7 @@ a { color: var(--ink); text-underline-offset: 3px; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 h2:focus { outline: none; }
 .wrap { width: min(1120px, 100% - 36px); margin-inline: auto; }
+.show-s { display: none; }
 .off { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .skip { position: absolute; left: -999px; top: 8px; z-index: 9; background: var(--card); padding: 8px 14px; border-radius: 8px; }
 .skip:focus { left: 12px; }
@@ -107,6 +108,8 @@ h1 em { font-style: normal; display: inline-block; padding: 0 .16em; margin: .14
 [role="tabpanel"] > .card { border-top-left-radius: 0; }
 
 /* ---------- making a song ---------- */
+/* minmax(0, 1fr): a long file name gets shorter. Without it, it would make the whole page wider than the phone */
+.form form, .work, .step > div, .pack, .track { grid-template-columns: minmax(0, 1fr); }
 .form form, .work { display: grid; gap: 22px; }
 .step { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 14px; }
 .step > div { display: grid; gap: 12px; }
@@ -238,6 +241,16 @@ summary { padding: 15px 0; color: var(--ink); font-weight: 600; cursor: pointer;
 .enter { display: flex; flex-wrap: wrap; gap: 10px; width: 100%; } .enter .field { flex: 1 1 150px; width: auto; } .enter .bad { flex-basis: 100%; }
 .code, .big-code { font-family: var(--fm); letter-spacing: .04em; text-transform: uppercase; } .code::placeholder { opacity: .45; }
 
+/* ---------- report a wrong beat ---------- */
+.report { display: grid; grid-template-columns: minmax(0, 1fr); gap: 13px; } .report > .btn { justify-self: start; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips button { min-height: 40px; padding: 7px 14px; border: var(--bs) solid var(--line); border-radius: 999px; background: none; color: var(--ink); font-size: 14.5px; font-weight: 600; line-height: 1.25; text-align: left; }
+:root[data-theme="dark"] .chips button { border-color: rgba(252,252,252,.24); }
+.chips button:not(:disabled):hover { background: var(--hover); }
+.chips button[aria-pressed="true"], :root[data-theme="dark"] .chips button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.inside { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding-bottom: 20px; } .inside > .btn, .inside > .link { justify-self: start; }
+.quote { padding-left: 13px; border-left: 3px solid var(--beat-on); color: var(--ink); }
+
 /* ---------- the owner's shop ---------- */
 .shop { display: grid; gap: 24px; max-width: 640px; padding: 22px 0 60px; } .shop h1 { font-size: clamp(32px, 6vw, 46px); }
 .shop .card { display: grid; gap: 16px; box-shadow: var(--shs); } .shop b { color: var(--ink); } .shop .card > .link { justify-self: start; }
@@ -271,7 +284,7 @@ textarea.field { font: inherit; color: var(--ink); resize: vertical; }
   .wrap { width: calc(100% - 28px); }
   .card { padding: 18px; }
   .tabs { grid-template-columns: 1fr 1fr; gap: 9px; } .tabs button { padding: 9px 12px 11px; } .tabs [aria-selected="true"] { padding-bottom: calc(11px + var(--bw)); } .tabs b { font-size: 17px; } .tabs span { font-size: 12.5px; }
-  .hide-s { display: none; }
+  .hide-s { display: none; } .show-s { display: inline; margin-left: 10px; }
   .lede { font-size: 17px; margin-top: 16px; }
   .step { grid-template-columns: minmax(0, 1fr); gap: 9px; } .step .n { display: none; }
   .take, .take .btn { width: 100%; }
@@ -280,5 +293,6 @@ textarea.field { font: inherit; color: var(--ink); resize: vertical; }
   .clips span { padding: 0 7px; font-size: 11.5px; gap: 6px; }
   .fix-row { grid-template-columns: 1fr; gap: 6px; }
 }
+@media (max-width: 359px) { .top { gap: 8px; } .top-r, .brand { gap: 7px; } .brand { font-size: 17px; } .mark { width: 26px; height: 26px; } .pill { padding: 6px 9px; font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; } .wander u, .tabs .at-work { animation: none; } }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }

@@ -23,7 +23,9 @@ flowchart TD
 | A beat you know is missing | It repeats too little, or it is nearly the same as another one. | Make only that part of the song, for example 30 seconds around it. |
 | A filler sounds like a normal bar | Small changes count as fillers when the song has no big ones. | Leave it out, or use a filler of another column. |
 | It gets slowly out of time | The band changes the speed a lot. | Take a shorter part. |
-| The start of a pad sounds cut | The hit comes earlier than the beat. | Tell us with the pad number, or let [an AI assistant](01-quick-start.md#c-an-ai-assistant) cut that pad again. |
+| The start of a pad sounds cut | The hit comes earlier than the beat. | Report it with the pad number, or let [an AI assistant](01-quick-start.md#c-an-ai-assistant) cut that pad again. |
+
+**Nothing of this helps?** Press **Report it** below the pads. The maker of the site then hears your song and the beat it gave: [when a beat is wrong](12-when-a-beat-is-wrong.md).
 
 ## No pads
 
@@ -31,7 +33,7 @@ flowchart TD
 | --- | --- |
 | *No steady drum beat was found*, *There are no drums* | The part has no drums or only soft ones. Take the whole song. |
 | *The drums change all the time here* | No bar comes back often enough. Take a longer part, or another one. |
-| *Choose at least 20 seconds*, *Choose at most 12 minutes* | Change the start or the end. |
+| *Choose at least 20 seconds*, *Choose at most 15 minutes* | Change the start or the end. |
 | *This file could not be read* | Save it as MP3, M4A or WAV and try again. Files with copy protection do not work. |
 | *Sign in first*, *Sign in with Google to make your free song* | Press **Sign in with Google**. After that the box for your song appears. |
 | *Your free song is used* | Every Google account gets one song free in each tab of the website. On [your own computer](01-quick-start.md#b-your-own-mac) there is no limit. |
@@ -39,8 +41,12 @@ flowchart TD
 | *Many songs are being made right now* | Wait two minutes and try again. |
 | *Your song did not arrive completely* | The page was closed while it was sending. Choose the song again, and stay on the page until it says that your song is sent. |
 | *This internet connection does not let you reach our song server*, *Your song cannot be sent over this internet connection* | Some Wi-Fi networks block it. Use mobile data. |
-| *Your song needed more than 12 minutes* | Take an MP3 instead of a WAV or a video, or a faster connection. |
-| *The server for this song has stopped* | It lives 12 minutes. Make the song again. The free song is used up only when you got the file. |
+| *This took too long, so the server has stopped* | The internet was too slow for this file. Take an MP3 instead of a WAV, a shorter part, or a faster connection. |
+| *There is no sound in this file* | It is a video without sound. Choose another one. |
+| *This file is too big* | The limit is 900 MB. Save only the sound of the video, or cut the video first. |
+| *The server for this song has stopped* | It lives 10 minutes longer than your part, so 25 minutes at most. Make the song again. The free song is used up only when you got the file. |
+
+**You do hear drums, but the page finds none?** Open **Should this song work? Report it** below the message and send the song. It was not counted.
 
 *There is no connection at the moment* is no error. The page goes on by itself as soon as the internet is back.
 

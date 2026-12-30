@@ -9,7 +9,8 @@ import image from "./server-image.json" with { type: "json" };
 import { keptSong, linkToFetch, linkToKeep } from "./store.ts";
 
 const APP = "worship-beats";
-const LIVES = 12 * 60_000;
+/** ten minutes, and as long as the chosen part: 25 minutes at most. Vercel's free plan would allow 45 */
+const lives = ({ start, end }: Order) => (10 * 60 + end - start) * 1000;
 const PORT = 8080;
 const YOUNG = 60_000; // so long it may take until a new machine answers
 
@@ -28,13 +29,13 @@ const find = (id: string) =>
     throw e;
   });
 const runs = (status: string) => status === "pending" || status === "running";
-const started = (id: string, box: Sandbox): Started => ({ id, url: box.domain(PORT), key: statusKey(id), lives: LIVES - (Date.now() - box.createdAt.getTime()) });
+const started = (id: string, box: Sandbox): Started => ({ id, url: box.domain(PORT), key: statusKey(id), lives: (box.timeout ?? 10 * 60_000) - (Date.now() - box.createdAt.getTime()) });
 
 export async function begin(id: string, order: Order, who: string, net: string): Promise<Started> {
   const [box, files, keep] = await Promise.all([
     Sandbox.create({
       name: id, region: image.region, source: { type: "snapshot", snapshotId: image.id }, resources: { vcpus: 4 },
-      ports: [PORT], timeout: LIVES, persistent: false, tags: { app: APP, who, net, want: order.want }, // Vercel allows five. The fifth is `done`
+      ports: [PORT], timeout: lives(order), persistent: false, tags: { app: APP, who, net, want: order.want }, // Vercel allows five. The fifth is `done`
     }),
     engine(),
     linkToKeep(id).catch((e) => (console.error("keep", e.message), "")), // without a copy the song still works

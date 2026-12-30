@@ -5,8 +5,8 @@ import { Icon, Mark } from "./icons.tsx";
 
 /** `every` belongs to the monthly plan, `days` and `upi` to songs that are paid once by UPI */
 export type Offer = { price: string; songs: number; every?: string; days?: number; upi?: { id: string; name: string; amount: number; phone: string; mail: string } };
-/** left = the songs you can still make, in each tab */
-export type Me = { kind: "owner" | "home" | "nobody" | "plan" | "free" | "unknown"; left: Record<Want, number>; google: string | null; plan: Offer | null; songs?: number; until?: number; ending?: boolean; code?: boolean };
+/** left = the songs you can still make, in each tab. account = signed in with Google */
+export type Me = { kind: "owner" | "home" | "nobody" | "plan" | "free" | "unknown"; left: Record<Want, number>; google: string | null; plan: Offer | null; account?: boolean; songs?: number; until?: number; ending?: boolean; code?: boolean };
 type Note = { text: string; good?: boolean };
 type Shared = { me: Me | null; look: () => Promise<Me | null>; signIn: () => Promise<boolean>; leave: () => Promise<void>; use: (code: string) => Promise<Note>; hello: Note | null };
 const Ctx = createContext<Shared>(null!);
@@ -123,12 +123,12 @@ export function Header() {
     <header className="top wrap">
       <a href="/" className="brand"><Mark /><b>Worship Beats</b></a>
       <div className="top-r">
-        {me?.kind === "owner" && <a className="btn small" href="/shop">Your shop</a>}
+        {me?.kind === "owner" && <><span className="pill hide-s">No limit</span><a className="btn small" href="/shop">Your shop</a></>}
         {me && me.kind !== "owner" && me.kind !== "nobody" && me.kind !== "unknown" && (
           <span className="pill">{me.kind === "home" ? "On this computer" : me.kind === "plan" ? count(me.left.pads) : free ? count(free, "free ") : "Free songs used"}</span>
         )}
         {me?.kind === "nobody" && <button className="btn small" onClick={() => void signIn()}>Sign in</button>}
-        {me && me.google && ((me.kind === "plan" && !me.code) || me.kind === "free") && <button className="link hide-s" onClick={() => void leave()}>Sign out</button>}
+        {me?.account && <button className="link hide-s" onClick={() => void leave()}>Sign out</button>}
         <button className="round" onClick={flip} aria-label="Switch between light and dark"><span className="is-light"><Icon name="moon" /></span><span className="is-dark"><Icon name="sun" /></span></button>
       </div>
     </header>

@@ -12,7 +12,9 @@
     "check": "tsc --noEmit",
     "test": "node --test --test-timeout=30000 'tests/*.test.ts'",
     "server-image": "node --env-file=.env.local scripts/server-image.mjs",
-    "owner-link": "node --env-file=.env.local scripts/owner-link.mjs"
+    "owner-link": "node --env-file=.env.local scripts/owner-link.mjs",
+    "owner-account": "node --env-file=.env.local scripts/owner-account.mjs",
+    "reports": "node --env-file=.env.local scripts/reports.mjs"
   },
   "engines": {
     "node": "26.x"
@@ -22,6 +24,7 @@
     "@vercel/sandbox": "^5.4.1",
     "fflate": "^0.8.4",
     "jose": "^6.3.1",
+    "mediabunny": "^1.66.8",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

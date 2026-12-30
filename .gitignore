@@ -19,6 +19,10 @@ cookies*
 my-private-link.txt
 
 # never songs, stems or packs
+/reports/
+*.aac
+*.ogg
+*.mkv
 *.wav
 *.mp3
 *.m4a

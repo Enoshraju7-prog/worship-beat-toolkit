@@ -1,10 +1,9 @@
 "use client";
 import { useRef, useState } from "react";
-import { LONGEST, linkTime, readTime, showTime, videoId } from "@/lib/time.ts";
+import { BIGGEST, LONGEST, linkTime, readTime, showTime, videoId } from "@/lib/time.ts";
 import { Icon } from "./icons.tsx";
 import { Player, useSound } from "./sound.tsx";
 
-export const BIGGEST = 300 * 1024 * 1024;
 /** link = a YouTube link instead of a file: only when the site runs on your own computer */
 export type Chosen = { file: File | null; part: { from: string; to: string }; name: string; link: string | null };
 
@@ -18,7 +17,7 @@ type Props = {
 export function Song({ song: { file, part, link }, set, bad, home, wait }: Props) {
   const input = useRef<HTMLInputElement>(null), [over, setOver] = useState(false);
   const setPart = (part: Chosen["part"]) => set({ part });
-  const sound = useSound(file, (d) => part.to || setPart({ from: "0:00", to: d <= LONGEST ? showTime(Math.floor(d)) : "" })), { now, long, mute, jump } = sound;
+  const sound = useSound(file, (d) => part.to || setPart({ from: "0:00", to: Math.floor(d) <= LONGEST ? showTime(Math.floor(d)) : "" })), { now, long, mute, jump } = sound;
 
   const choose = (f?: File | null) => f && set({ file: f, part: { from: "0:00", to: "" } });
 
@@ -44,7 +43,7 @@ export function Song({ song: { file, part, link }, set, bad, home, wait }: Props
           ) : !file ? (
             <button type="button" className={`drop${over ? " over" : ""}`} onClick={() => input.current?.click()} onDragOver={(e) => (e.preventDefault(), setOver(true))} onDragLeave={() => setOver(false)}
               onDrop={(e) => (e.preventDefault(), setOver(false), choose(e.dataTransfer.files[0]))}>
-              <Icon name="file" size={26} /><b>Choose an audio or video file</b><span>MP3, M4A, WAV or a video. Up to 300 MB.</span>
+              <Icon name="file" size={26} /><b>Choose an audio or video file</b><span>MP3, M4A, WAV or a video. Up to {BIGGEST} MB.</span>
             </button>
           ) : (
             <div className="chosen"><Icon name="file" /><span className="cut">{file.name}</span><button type="button" className="link" onClick={() => input.current?.click()}>Change</button></div>
@@ -62,7 +61,7 @@ export function Song({ song: { file, part, link }, set, bad, home, wait }: Props
             ) : (
               <p className="small">Your browser cannot play this file, but we can still read it. Type the times.</p>
             )}
-            {!!file && long > LONGEST && <div className="row steps-row">{[-60, -10, 10, 60].map((s) => <button key={s} type="button" className="btn tiny ghost" onClick={() => jump(now + s)}>{s > 0 ? "+" : "−"}{Math.abs(s)} s</button>)}</div>}
+            {!!file && long > LONGEST + 1 && <div className="row steps-row">{[-60, -10, 10, 60].map((s) => <button key={s} type="button" className="btn tiny ghost" onClick={() => jump(now + s)}>{s > 0 ? "+" : "−"}{Math.abs(s)} s</button>)}</div>}
             <div className="times">
               {(["from", "to"] as const).map((k) => (
                 <div key={k}>

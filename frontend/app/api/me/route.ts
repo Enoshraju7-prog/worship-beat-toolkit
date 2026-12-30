@@ -4,7 +4,7 @@ import { left } from "@/lib/limits.ts";
 import { offer } from "@/lib/pay.ts";
 import { elsewhere, foreign, read, reply } from "@/lib/reply.ts";
 import { forSale } from "@/lib/shop.ts";
-import { enter, leave, own, visitor } from "@/lib/visitor.ts";
+import { enter, leave, own, signedIn, visitor } from "@/lib/visitor.ts";
 
 /** by UPI if the owner opened the shop, else the monthly plan if there is one */
 const selling = async () => (await forSale()) ?? (await offer());
@@ -18,8 +18,8 @@ export async function GET(req: Request) {
   if (HOME) return reply({ kind: "home", left: each(999), google: null, plan: null });
   if (elsewhere(req)) return reply({ kind: "unknown", left: each(1), google, plan: null });
   try {
-    const [v, plan] = await Promise.all([visitor(), selling().catch(() => null)]);
-    return reply({ kind: v.kind, left: { pads: left(v, "pads"), track: left(v, "track") }, google, plan, ...(v.kind === "plan" && { songs: v.songs, until: v.until, ending: v.ending, code: v.code }) });
+    const [v, plan, account] = await Promise.all([visitor(), selling().catch(() => null), signedIn()]);
+    return reply({ kind: v.kind, account: !!account, left: { pads: left(v, "pads"), track: left(v, "track") }, google, plan, ...(v.kind === "plan" && { songs: v.songs, until: v.until, ending: v.ending, code: v.code }) });
   } catch (e) {
     console.error("me", e instanceof Error ? e.message : e);
     return reply({ kind: "unknown", left: each(1), google, plan: null });

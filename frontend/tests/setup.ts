@@ -8,8 +8,8 @@ import { fileURLToPath } from "node:url";
 process.env.APP_SECRET = "only-for-the-tests-0123456789-0123456789";
 
 /** a rented machine. done = its song is finished, counted = and was given to the visitor, state = what it says before that */
-export type Machine = { alive?: boolean; done: boolean; counted: boolean; who: string; net: string; want?: string; cpu: number; at: number; state?: string; error?: string; quiet?: number; version?: number; dead?: boolean; have?: Record<string, number>; size?: number; env?: Record<string, string>; gave?: number };
-type World = { jar: Map<string, string>; ip: string; files: Map<string, { text: string; etag: string }>; machines: Map<string, Machine>; web: string; put?: () => Promise<void> };
+export type Machine = { alive?: boolean; done: boolean; counted: boolean; who: string; net: string; want?: string; cpu: number; at: number; state?: string; error?: string; quiet?: number; version?: number; dead?: boolean; lives?: number; have?: Record<string, number>; size?: number; env?: Record<string, string>; gave?: number };
+type World = { jar: Map<string, string>; ip: string; files: Map<string, { text: string; etag: string; size?: number }>; machines: Map<string, Machine>; web: string; put?: () => Promise<void> };
 export const world: World = ((globalThis as unknown as { world: World }).world = { jar: new Map(), ip: "49.37.1.1", files: new Map(), machines: new Map(), web: "" });
 export const PADS = "the finished pads", TRACK = "the music without the voice";
 export const result = { name: "Song 90", bpm: 90, size: PADS.length };
@@ -30,24 +30,28 @@ const PRETEND: Record<string, string> = {
     export async function put(path, text, o) {
       await w.put?.();
       const f = w.files.get(path);
-      if (f ? !o.allowOverwrite || o.ifMatch !== f.etag : !!o.ifMatch) throw new Error("someone else was faster");
+      if (f ? !o.allowOverwrite || (o.ifMatch !== f.etag && !path.startsWith("reports/")) : !!o.ifMatch) throw new Error("someone else was faster");
       w.files.set(path, { text, etag: String(++n) });
-    }`,
+    }
+    export async function copy(from, to) { if (!w.files.has(from)) throw new Error("not found"); w.files.set(to, w.files.get(from)); }
+    export async function del(paths) { for (const p of [paths].flat()) w.files.delete(p); }
+    export const list = async ({ prefix }) => ({ blobs: [...w.files].filter(([p]) => p.startsWith(prefix)).map(([pathname, f]) => ({ pathname, size: f.size ?? f.text.length })) });`,
   "@vercel/sandbox": `const w = globalThis.world;
     export class Sandbox {
       constructor(name, m) { Object.assign(this, { name, m }); }
       get status() { return this.m.alive ? "running" : "stopped"; }
       get createdAt() { return new Date(this.m.at); }
+      get timeout() { return this.m.lives; }
       get tags() { return { who: this.m.who, net: this.m.net, want: this.m.want, ...(this.m.counted && { done: "1" }) }; }
       domain() { return w.web + "/" + this.name; }
       async writeFiles() {}
       async runCommand(c) { this.m.env = c.env; }
       async stop() { this.m.alive = false; }
       async update({ tags }) { this.m.counted = tags.done === "1"; }
-      static async create({ name, tags }) {
+      static async create({ name, tags, timeout }) {
         if (w.machines.has(name)) throw new Error("Status code 400 is not ok: A sandbox with the name '" + name + "' already exists for this project.");
         if (Object.keys(tags).length > 4) throw new Error("Vercel allows five tags, and the fifth one comes later: done");
-        const m = { alive: true, done: false, counted: false, who: tags.who, net: tags.net, want: tags.want, cpu: 60000, at: Date.now() };
+        const m = { alive: true, done: false, counted: false, who: tags.who, net: tags.net, want: tags.want, cpu: 60000, at: Date.now(), lives: timeout };
         w.machines.set(name, m);
         return new Sandbox(name, m);
       }
@@ -102,8 +106,8 @@ export async function google(clientId: string) {
   const real = await generateKeyPair("RS256"), forged = await generateKeyPair("RS256");
   const keys = { keys: [{ ...(await exportJWK(real.publicKey)), kid: "k1", alg: "RS256", use: "sig" }] };
   process.env.GOOGLE_KEYS = await pretend((_, r) => r.setHeader("Content-Type", "application/json").end(JSON.stringify(keys)));
-  return (person: string, change: { audience?: string; issuer?: string; at?: number; verified?: boolean; forged?: boolean } = {}) =>
-    new SignJWT({ email_verified: change.verified ?? true }).setProtectedHeader({ alg: "RS256", kid: "k1" }).setSubject(person)
+  return (person: string, change: { audience?: string; issuer?: string; at?: number; verified?: boolean; forged?: boolean; mail?: string } = {}) =>
+    new SignJWT({ email: change.mail ?? `${person}@visitor.test`, email_verified: change.verified ?? true }).setProtectedHeader({ alg: "RS256", kid: "k1" }).setSubject(person)
       .setIssuer(change.issuer ?? "https://accounts.google.com").setAudience(change.audience ?? clientId)
       .setIssuedAt(change.at ?? Math.floor(Date.now() / 1000)).setExpirationTime((change.at ?? Math.floor(Date.now() / 1000)) + 3600)
       .sign((change.forged ? forged : real).privateKey);

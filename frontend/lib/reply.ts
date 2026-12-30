@@ -10,9 +10,9 @@ export function foreign(req: Request) {
 /** the same for addresses that only answer. Browsers before iOS 16.4 do not say where a question comes from, so nothing is fine too */
 export const elsewhere = (req: Request) => !["same-origin", null].includes(req.headers.get("sec-fetch-site"));
 
-export async function read(req: Request): Promise<Record<string, unknown>> {
+export async function read(req: Request, most = 4000): Promise<Record<string, unknown>> {
   const text = await req.text();
-  if (text.length > 4000) return {};
+  if (text.length > most) return {};
   try {
     const j = JSON.parse(text || "{}");
     return j && typeof j === "object" && !Array.isArray(j) ? j : {};
