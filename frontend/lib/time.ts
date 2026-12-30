@@ -46,10 +46,13 @@ export function linkTime(link: string): number | null {
 }
 
 export const SHORTEST = 20;
+/** a rented server works on a song nearly as long as it plays, so there a part has at most so many seconds */
 export const LONGEST = 15 * 60;
+/** on the private page and on your own computer no server is rented, and a Mac is much faster */
+export const LONGEST_US = 30 * 60;
 /** the biggest file, in MB */
 export const BIGGEST = 900;
-/** the biggest sound that waits in the store for the Mac, in MB: 15 minutes of a WAV file */
+/** the biggest sound that waits in the store for the Mac, in MB: 15 minutes of a WAV file, or more than an hour of an MP3 */
 export const WAITS = 160;
 /** a bigger file is cut on the device first (only-sound.ts). A smaller one is sent in a few seconds */
 export const SMALL = 6;

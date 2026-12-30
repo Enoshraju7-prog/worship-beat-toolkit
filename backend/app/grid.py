@@ -23,6 +23,44 @@ def bandpass(x, lo, hi, fs):
 
 
 # --------------------------------------------------------------
+# Before step 1: One song, or several?
+# --------------------------------------------------------------
+def songs_in(beat, size=24, hop=4, side=15, least=60):
+    """a long part can hold several songs. Returns (from, to) in seconds: first the longest one, then the others that have a clear speed of their own.
+    Every speed gets a mark for how well it explains the beats of a window. It is one song as long as one speed explains the minute before and the minute after"""
+    n, bpms = int(size * FPS), np.arange(MIN_BPM, MAX_BPM * 2, 0.5)
+    starts = np.arange(0, max(1, len(beat) - n // 2), int(hop * FPS))
+    w = np.stack([np.append(beat[a:a + n], np.zeros(max(0, a + n - len(beat)))) for a in starts], 1)
+    heard = w.sum(0)
+    clear = heard > 0.4 * size                                 # without the windows where somebody speaks or the band rests
+    marks = (np.abs(np.exp(-2j * np.pi * np.outer(bpms / 60, np.arange(n) / FPS)) @ w[:, clear]) / heard[clear]).T
+    at = starts[clear] / FPS + size / 2
+
+    def pulse(v):
+        """the slowest speed that explains the beats"""
+        i = int(np.argmax(v > 0.8 * v.max()))
+        while i + 1 < len(v) and v[i + 1] > v[i]:
+            i += 1
+        return bpms[i]
+
+    def shared(k):
+        """1 = one speed explains both sides of window k, 0 = nothing in common"""
+        a, b = marks[max(0, k - side):k].mean(0), marks[k:k + side].mean(0)
+        same = min(abs(pulse(a) / pulse(b) / q - 1) for q in (1 / 2, 2 / 3, 1, 3 / 2, 2)) < 0.025      # counted twice as fast, or in threes
+        return 1.0 if same else np.minimum(a, b).max() / min(a.max(), b.max())
+
+    share = np.ones(len(at) + 1)
+    for k in range(side // 2, len(at) - side // 2 + 1):
+        share[k] = shared(k)
+    edges = np.flatnonzero(np.diff(np.r_[False, share < 0.66, False]))
+    cuts = [0] + [a + int(np.argmin(share[a:b])) for a, b in zip(edges[::2], edges[1::2])] + [len(at)]
+    time = lambda k: 0.0 if k == 0 else len(beat) / FPS if k == len(at) else float(at[k - 1] + at[k]) / 2
+    found = sorted(((b - a) * hop, time(a), time(b), marks[a:b].mean(0).max()) for a, b in zip(cuts, cuts[1:]) if b > a)[::-1]
+    others = [(a, b) for long, a, b, steady in found[1:] if long >= least and steady > 0.6]
+    return [found[0][1:3]] + sorted(others) if others else [(0.0, len(beat) / FPS)]
+
+
+# --------------------------------------------------------------
 # Step 1: How fast is the song?
 # --------------------------------------------------------------
 def coarse_tempo(beat, down):

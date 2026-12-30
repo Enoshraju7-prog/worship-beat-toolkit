@@ -117,7 +117,7 @@ describe("the private page", () => {
     assert.equal((await mac({})).song.id, b.id);
   });
   test("a wrong link or a wrong part is explained", async () => {
-    for (const [more, words] of [[{ link: "https://example.com/x" }, "YouTube link"], [{ end: 3840 }, "at least 20"], [{ end: 3835 + 1000 }, "at most 15"], [{ start: "x" }, "start and end"], [{ end: -1 }, "start and end"]] as const) {
+    for (const [more, words] of [[{ link: "https://example.com/x" }, "YouTube link"], [{ end: 3840 }, "at least 20"], [{ end: 3835 + 1802 }, "at most 30"], [{ start: "x" }, "start and end"], [{ end: -1 }, "start and end"]] as const) {
       const r = await order(more);
       assert.deepEqual([r.code, r.error!.includes(words)], [400, true], r.error);
     }

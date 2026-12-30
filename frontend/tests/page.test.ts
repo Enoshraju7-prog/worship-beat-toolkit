@@ -2,10 +2,10 @@
 import { strToU8, zipSync } from "fflate";
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { partLength, readPart } from "../lib/part.ts";
+import { partLength, readPart, showPart, wrongPart } from "../lib/part.ts";
 import { Deck, type Pad } from "../lib/play.ts";
 import { stuck, way } from "../lib/signin.ts";
-import { linkTime, readTime, showLength, showTime, videoId } from "../lib/time.ts";
+import { LONGEST_US, linkTime, readTime, showLength, showTime, videoId } from "../lib/time.ts";
 
 test("times the way people write them", () => {
   const right: [string, number | null][] = [
@@ -26,7 +26,7 @@ test("YouTube links, and nothing else", () => {
 function stage() {
   const ctx = { currentTime: 0, destination: {}, resume: async () => {}, createGain: () => ({ connect: () => {}, disconnect: () => {} }), createBufferSource: () => ({ buffer: null, loop: false, connect: (x: unknown) => x, start: () => {}, stop: () => {} }) };
   const pad = (number: number, kind: Pad["kind"], bars: number): [number, Pad] => [number, { number, kind, beats: bars * 4, sound: { duration: bars * 2, length: bars * 88200, sampleRate: 44100 } as AudioBuffer }];
-  const deck = new Deck(ctx as unknown as AudioContext, new Map([pad(1, "beat", 2), pad(2, "fill", 1), pad(3, "beat", 2)]), [[1, 2], [1, 3], [3, 2]]);
+  const deck = new Deck(() => ctx as unknown as AudioContext, new Map([pad(1, "beat", 2), pad(2, "fill", 1), pad(3, "beat", 2)]), [[1, 2], [1, 3], [3, 2]]);
   const at = (t: number) => ((ctx.currentTime = t), deck.lights().map((l) => `${l.on ?? "-"}${l.wait ? `>${l.wait}` : ""}`).join(" "));
   return { deck, at };
 }
@@ -59,6 +59,26 @@ test("the song order shows only the pad that comes next", () => {
   deck.line([1, 2, 3, 2, 1]);
   assert.equal(at(1), "1>2 - -");
   assert.equal(at(5), "2 >3 -".replace(" >", " ->"));
+});
+
+test("the private page takes half an hour", () => {
+  assert.deepEqual(readPart("", "", undefined, LONGEST_US), { start: 0, end: 1800, open: true });
+  assert.deepEqual(readPart("0:00", "21:30", undefined, LONGEST_US), { start: 0, end: 1290 });
+  assert.match((readPart("0:00", "30:01", undefined, LONGEST_US) as { text: string }).text, /at most 30 minutes/);
+  assert.equal(partLength("0:00", "", 7200, LONGEST_US), "30 min");
+  assert.deepEqual([wrongPart(0, 1800, LONGEST_US), wrongPart(0, 1802, LONGEST_US), wrongPart(0, 1800)], [null, "Choose at most 30 minutes.", "Choose at most 15 minutes."]);
+});
+
+test("the list says how much of the song it is", () => {
+  const right: [Parameters<typeof showPart>[0], string, number?][] = [
+    [{ start: 0, end: 1800, open: true }, "the whole song"], // it is not finished yet, so nobody knows how long it is
+    [{ start: 0, end: 1800, open: true, made: { end: 610 } }, "the whole song, 10\u00a0min\u00a010\u00a0s"],
+    [{ start: 332, end: 2132, open: true }, "5:32 to the end"],
+    [{ start: 332, end: 2132, open: true, made: { end: 591 } }, "5:32 to the end at 9:51"],
+    [{ start: 0, end: 1800, open: true, made: { end: 1800 } }, "0:00 to 30:00", 1800], // the video is longer than we take
+    [{ start: 60, end: 271, made: { end: 271 } }, "1:00 to 4:31"],
+  ];
+  for (const [part, text, more] of right) assert.deepEqual(showPart(part), { text, ...(more && { more }) }, text);
 });
 
 test("an empty end means: until the song is over", () => {

@@ -4,12 +4,12 @@
 // The finished songs come to this device by themselves (lib/ahead.ts), so they open at once and can be sent at once.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { ahead, fetchNow, forgetAll, later, percent, watch, type Way } from "@/lib/ahead.ts";
-import { byDay } from "@/lib/days.ts";
+import { byDay, clock } from "@/lib/days.ts";
 import { keepList, lastList } from "@/lib/device.ts";
 import { give, save } from "@/lib/give.ts";
-import { partLength, readPart, type Wrong } from "@/lib/part.ts";
+import { partLength, readPart, showPart, type Wrong } from "@/lib/part.ts";
 import { Told, hasPads, nap, newAsk, send, toStore, type Want } from "@/lib/talk.ts";
-import { BIGGEST, SHORTEST, SMALL, showTime, videoId } from "@/lib/time.ts";
+import { BIGGEST, LONGEST_US, SHORTEST, SMALL, showTime, videoId } from "@/lib/time.ts";
 import type { Entry, Now } from "@/lib/us.ts";
 import { DotFigure } from "./dots.tsx";
 import { noLimit, useMe } from "./me.tsx";
@@ -145,7 +145,7 @@ function Finished({ song, way, close, again, redo }: { song: Song; way: Way; clo
   useAwake(!coming.whole && !bad);
   const note = bad ? <div className="bad" role="alert"><p>{bad}</p><button type="button" className="btn small" onClick={again}>Try again</button></div> : coming.whole ? null : (
     <div className="doing" role="status">
-      <p className="row"><span>{result && hasPads(result) ? "On its way. The lit pads play already." : "The song is on its way."}</span>{result && <b>{share}%</b>}</p>
+      <p className="row"><span>{result && hasPads(result) ? "On its way. Tap any pad: it plays as soon as it is here." : "The song is on its way."}</span>{result && <b>{share}%</b>}</p>
       <i className={`bar${result ? "" : " wander"}`}><u style={result ? { width: `${share}%` } : undefined} /></i>
     </div>
   );
@@ -167,7 +167,7 @@ function Order({ tell }: { tell: (what: object) => Promise<boolean> }) {
   const [song, setSong] = useState(NONE), [want, setWant] = useState<Want>("pads"), [trouble, setTrouble] = useState<Partial<Wrong> | null>(null), [sent, setSent] = useState("");
   /** text = what the page is doing right now. share = null: nobody knows how long it takes */
   const [doing, setDoing] = useState<{ text: string; share: number | null } | null>(null), word = useRef(newAsk()), halt = useRef(new AbortController());
-  const { file, part, name, link, long } = song, chosen = !!file || (link !== null && !!videoId(link)), length = chosen && partLength(part.from, part.to, long);
+  const { file, part, name, link, long } = song, chosen = !!file || (link !== null && !!videoId(link)), length = chosen && partLength(part.from, part.to, long, LONGEST_US);
   useStay(!!file && !!doing);
   useAwake(!!file && !!doing);
 
@@ -184,7 +184,7 @@ function Order({ tell }: { tell: (what: object) => Promise<boolean> }) {
 
   const go = async (e: FormEvent) => {
     e.preventDefault();
-    const times = readPart(part.from, part.to, long), { signal } = (halt.current = new AbortController());
+    const times = readPart(part.from, part.to, long, LONGEST_US), { signal } = (halt.current = new AbortController());
     setSent(""), setTrouble(null);
     if (!chosen) return setTrouble({ text: link !== null ? "Paste a YouTube link first." : "Choose the song first." });
     if ("text" in times) return setTrouble(times), document.getElementById(times.field)?.focus();
@@ -208,7 +208,7 @@ function Order({ tell }: { tell: (what: object) => Promise<boolean> }) {
   return (
     <section className="card form">
       <form onSubmit={(e) => void go(e)} noValidate>
-        <Choose song={song} set={(news) => (setSong((s) => ({ ...s, ...news })), setSent(""), setTrouble(null))} bad={trouble?.field} links />
+        <Choose song={song} set={(news) => (setSong((s) => ({ ...s, ...news })), setSent(""), setTrouble(null))} bad={trouble?.field} links most={LONGEST_US} />
         {chosen && (
           <>
             <div className="step">
@@ -254,7 +254,7 @@ function Days({ songs, row }: { songs: Song[]; row: (s: Song) => ReactNode }) {
 
 function Row({ s, awake, tell, open }: { s: Song; awake: boolean; tell: (what: object) => Promise<boolean>; open: () => void }) {
   const [bad, setBad] = useState(""), [sure, setSure] = useState(false), share = s.now?.share ?? 0, moves = share > 0 && share < 1;
-  const till = s.made?.end ?? (s.open ? null : s.end), times = `${showTime(s.start)} to ${till === null ? "the end" : showTime(till)}`;
+  const { text: times, more } = showPart(s);
   /** how much of the finished file is on this device. null = all of it, or nobody has asked for it */
   const here = useSyncExternalStore(watch, () => percent(s), () => null);
   /** the finished file goes into the share menu. "get" = it is still on its way, "tap" = the device wants one more tap */
@@ -277,7 +277,8 @@ function Row({ s, awake, tell, open }: { s: Song; awake: boolean; tell: (what: o
         <Sign name={s.sign} done={s.state === "ready" ? 1 : s.state === "working" ? done(s.want, s.now) : 0} />
         <div className="what">
           <b className="cut">{s.made?.name || s.name || s.now?.title || (s.video ? "A song from YouTube" : "A song from a file")}</b>
-          <span className="small">{WANTS[s.want].title}, {s.video ? <a href={`https://youtu.be/${s.video}?t=${Math.floor(s.start)}`} target="_blank" rel="noreferrer">{times}</a> : times}, {new Date(s.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</span>
+          <span className="small">{WANTS[s.want].title}, {s.video ? <a href={`https://youtu.be/${s.video}?t=${Math.floor(s.start)}`} target="_blank" rel="noreferrer">{times}</a> : times}</span>
+          <span className="small">Added at {clock(s.at)}</span>
         </div>
         {s.state === "ready" && <button type="button" className="btn small main" onClick={open}>Open</button>}
         {s.state === "failed" && <button type="button" className="btn small" onClick={() => void tell({ do: "again", id: s.id })}>Try again</button>}
@@ -289,6 +290,7 @@ function Row({ s, awake, tell, open }: { s: Song; awake: boolean; tell: (what: o
           <i className={`bar${moves ? "" : " wander"}`}><u style={moves ? { width: `${share * 100}%` } : undefined} /></i>
         </div>
       )}
+      {more && <p className="small">It goes on after that. For the rest, add it again with the start {showTime(more)}.</p>}
       {s.error && <p className="bad">{s.error}</p>}
       {bad && <p className="bad" role="alert">{bad}</p>}
       {sure ? <div className="row start"><button type="button" className="btn tiny" onClick={() => void tell({ do: "drop", id: s.id })}>Yes, delete it</button><button type="button" className="btn tiny ghost" onClick={() => setSure(false)}>Keep it</button></div>

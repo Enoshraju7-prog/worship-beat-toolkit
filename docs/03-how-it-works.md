@@ -42,6 +42,7 @@ This is where packs go wrong if it is done carelessly, so it takes the most code
 
 | Question | How the program answers it |
 | --- | --- |
+| **Is it one song?** | A long part can hold several songs. The program compares the minute before every place with the minute after it. If one speed explains the beats of both, it is still the same song. If not, another song begins there. A pack has only one speed, so the longest song gives the pads, and the page shows where the others are. |
 | **How fast is the song?** | It looks for the slowest steady pulse that explains the beats. Then it follows this pulse through the whole song and corrects the speed until nothing drifts. |
 | **Is there a click track?** | Songs made with a click have a whole number as speed. If the hits fit such a number, it is taken exactly. If a live drummer moves, the grid bends with the drummer. |
 | **How many beats in a bar?** | The drum pattern tells: it comes back after four beats, after three or six, or after seven or five, as in many songs from India. |
@@ -133,7 +134,7 @@ nothing too loud, no pad longer than 20 seconds. Only then can you download it.
 1. `separate.py` listens once more and gives back only the voice.
 2. **Song minus voice.** The rest is the music, exactly as it was recorded.
 3. A little louder, if there is room, but never more than twice.
-4. Written as an MP3 with 320 kbit/s.
+4. Written as an MP3 with 320 kbit/s. Music longer than 15 minutes gets 160, so the file stays below 40 MB.
 
 If the "voice" is 30 decibels softer than the song, it is only a trace of the instruments. Then the program says that nobody sings here.
 

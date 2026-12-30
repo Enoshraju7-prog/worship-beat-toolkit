@@ -5,6 +5,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import helper
 import pytest
+from workflow import LONGEST
 
 ORDER = {"id": "beats-0123456789abcdef01", "video": "abcdefghijk", "start": 60, "end": 260, "name": "Song", "want": "pads", "speed": 1, "move": 0}
 FILE = {k: v for k, v in ORDER.items() if k != "video"} | {"file": True, "skip": 57.9}
@@ -103,9 +104,10 @@ def quiet(monkeypatch, tmp_path):
 
 def test_only_real_orders_are_accepted():
     assert helper.good(ORDER) and helper.good({**ORDER, "want": "track", "speed": 0.5, "move": -5, "name": None})
-    wrong = [{"id": "../../etc"}, {"video": "abc"}, {"video": "abcdefghij; rm"}, {"video": "https://evil"}, {"start": -1}, {"end": 61}, {"end": 2000}, {"end": float("nan")},
+    wrong = [{"id": "../../etc"}, {"video": "abc"}, {"video": "abcdefghij; rm"}, {"video": "https://evil"}, {"start": -1}, {"end": 61}, {"end": ORDER["start"] + LONGEST + 2}, {"end": float("nan")},
              {"start": "60"}, {"start": True}, {"want": "all"}, {"speed": 3}, {"move": 9}, {"move": 0.5}]
     assert [w for w in wrong if helper.good({**ORDER, **w})] == []
+    assert helper.LONGEST == LONGEST and helper.good({**ORDER, "end": ORDER["start"] + LONGEST})                    # half an hour, as long as the engine can take
     assert not helper.good(None) and not helper.good([]) and not helper.good({})
     assert helper.good(FILE) and helper.good({**FILE, "skip": -0.02})
     assert [w for w in ({"file": "/etc/passwd"}, {"file": False}, {"skip": None}, {"skip": -5}, {"video": ""}) if helper.good({**FILE, **w})] == []

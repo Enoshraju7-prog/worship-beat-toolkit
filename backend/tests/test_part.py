@@ -36,6 +36,6 @@ def test_a_piece_that_begins_before_the_song(song, tmp_path, monkeypatch):
     assert np.abs(piece - np.round(np.clip(x[:10 * SR], -1, 1) * 32767) / 32768).max() < 1e-3
 
 
-def test_fifteen_minutes_at_most(tmp_path, monkeypatch):
-    long = np.zeros((SR * 16 * 60, 2), "f4")
-    assert LONGEST == 15 * 60 and len(heard(monkeypatch, save(tmp_path / "long.wav", long), start=0)) == LONGEST * SR
+def test_half_an_hour_at_most(tmp_path, monkeypatch):
+    long = np.zeros((SR * 31 * 60, 2), "f4")
+    assert LONGEST == 30 * 60 and len(heard(monkeypatch, save(tmp_path / "long.wav", long), start=0)) == LONGEST * SR

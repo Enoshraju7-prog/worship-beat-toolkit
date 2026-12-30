@@ -40,7 +40,7 @@ export function Demo({ title = "Try the pads" }: { title?: string }) {
   const on = useMemo(() => lights.find((l) => l.on)?.on, [lights]);
   useDrummer(deck);
   const tap = (c: number, n: number) => {
-    const d = deck ?? new Deck(speakers(), demo(), DEMO);
+    const d = deck ?? new Deck(speakers, demo(), DEMO);
     if (!deck) set(d);
     d.tap(c, n);
   };

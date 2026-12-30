@@ -7,6 +7,7 @@ for example your family or your team. There you can paste a **YouTube link** or 
 - [Which page for which song?](#which-page-for-which-song)
 - [Set it up, once](#set-it-up-once)
 - [Every day](#every-day)
+- [Long recordings](#long-recordings)
 - [Why a song opens at once](#why-a-song-opens-at-once)
 - [Why the Mac asks, and nobody calls it](#why-the-mac-asks-and-nobody-calls-it)
 - [Is that safe?](#is-that-safe)
@@ -86,7 +87,7 @@ You need [your own copy of the website](06-the-website.md#put-your-own-copy-onli
 
 1. Paste a **YouTube link**, or press **File** and choose one.
 2. Write where the song **starts** and **ends**, give it a name, and choose **Beats** or **Without voice**.
-   **You may leave the end empty.** Then the Mac takes the song until it is over, at most 15 minutes. An empty start means: from the beginning.
+   **You may leave the end empty.** Then the Mac takes the song until it is over. An empty start means: from the beginning. One part can have [up to 30 minutes](#long-recordings).
 3. Press the blue button. The song appears in the list below, and you see what the Mac is doing.
 4. When it is ready, press **Open**. It opens [at once](#why-a-song-opens-at-once). You can play the pads there, send them to Remixlive, or correct the beat as on the first page.
 5. **Share** gives the finished file itself (`.rmxl` or MP3) to the share menu of your phone, for example for WhatsApp or AirDrop. Chrome does not pass on `.rmxl` files, so there the file is saved, and you attach it yourself.
@@ -96,7 +97,7 @@ You need [your own copy of the website](06-the-website.md#put-your-own-copy-onli
 - **Every song has its own picture,** and no two songs in the list have the same one. So you find a song with one look, on every device. While a song waits, its picture is grey.
   It fills with colour while the Mac makes the song. A word in the name can choose the picture: *Priyathama* gets the heart, *Raja* the crown, *velugu* the candle.
 - **More songs from the same video?** Write the end of the first one. Then the link stays in the box, and the next start is already there: the end of the song before. Write only the new end.
-- **The list is sorted by day.** It shows the newest three songs and every song that is still being made. *Show all* opens the rest, up to 60 songs.
+- **The list is sorted by day.** Every song says which part of the recording it is (*the whole song, 10 min 10 s*) and at what time of the day somebody added it (*Added at 9:30 pm*). You see the newest three songs and every song that is still being made. *Show all* opens the rest, up to 60 songs.
 - **You can close the page.** The Mac goes on without it. The song is in the list when you come back, for 14 days.
 - **Send as many as you like.** The Mac makes them one after the other. Up to 20 songs can wait.
 - **Everybody on the page sees the same list.** You can open the songs of the others, and they can open yours.
@@ -105,12 +106,28 @@ You need [your own copy of the website](06-the-website.md#put-your-own-copy-onli
   With the charger *and* a closed lid our Mac went on working for programs like this one, but we have not tried it with a song. To be sure, leave the lid open.
 - **After switching the Mac on, log in once.** Programs like this one start only then.
 
+## Long recordings
+
+**Up to 30 minutes in one go.** A Mac with an M4 chip needs about two minutes for that. If the recording goes on after 30 minutes, the list says where, and you add the rest with that start.
+
+**One song at a time gives the best pads.** A pack has one speed and at most 18 pads. That is a lot for one song, and little for a whole evening.
+
+**Several songs in one part?** Then it depends on their speed:
+
+| The songs have | What you get |
+| --- | --- |
+| the same speed | one pack with the beats and fillers that say most about the whole part |
+| different speeds | the pads of the **longest** song. The page says so, and shows where the others begin and end: *1:18 to 9:06, 9:06 to 17:46*. Make a pack for each of them with these times |
+
+We tried this with four songs in one recording of 30 minutes. Before, their speeds were mixed up, and no loop was even. Now the pads are the same 16 as when we choose that one song ourselves.
+The places where another song begins are right to within 6 seconds.
+
 ## Why a song opens at once
 
 A finished song has about 13 MB. Before, the page fetched it anew every time that somebody pressed *Open* or *Share*. On a busy line that took minutes. Now the page works ahead:
 
 1. **It does not wait for your tap.** As soon as a song is ready, it comes to your device by itself. The newest three do that, one after the other. The row says how far it is: *On its way to this device: 40%*.
-2. **It opens before all of it is here.** The first line of the file says which pads there are, so you see them at once. Each pad lights up when its own sound has arrived, and then it plays.
+2. **It opens before all of it is here.** The first line of the file says which pads there are, so you see them at once. Each pad lights up when its own sound has arrived. You may tap it before that: it blinks, and plays as soon as it is here.
 3. **It stays on your device.** The second time nothing is fetched. *Open* and *Share* then work even without the internet.
 4. **A broken line is no problem.** The song goes on where it stopped.
 
@@ -180,7 +197,9 @@ All files that wait for the Mac may be 320 MB together. That is enough for the 2
 | *The Mac does not have this file any more* | The song is older than 14 days, or it was made on another Mac. Send the file again |
 | The song waits, but the Mac is awake | It is making another song first. The list shows which one |
 | It stays at *Getting the song from YouTube* | The internet at home is slow. The Mac gets only your part of the video, and it goes on by itself |
-| *On its way to this device: 20%*, and it goes up slowly | Your internet is slow, or something else uses it at the same time. Open the song anyway: every pad that is lit plays already |
+| *On its way to this device: 20%*, and it goes up slowly | Your internet is slow, or something else uses it at the same time. Open the song anyway and tap a pad: it plays as soon as its own sound is here |
+| You tap a pad and hear nothing | [No sound on the phone](08-troubleshooting.md#no-sound-on-the-phone) |
+| *This part has songs with different speeds* | [Long recordings](#long-recordings): make a pack for each song |
 | *The song did not arrive* | The line broke too often. Press *Try again*: it goes on where it stopped |
 | *This song was just changed. Open it again.* | Somebody has corrected the beat meanwhile. Go back to the list and open it: that is the new one |
 | YouTube refuses the link | [Troubleshooting](08-troubleshooting.md#youtube-links) |

@@ -1,11 +1,13 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { FAR, inKey, inWords } from "@/lib/key.ts";
+import { LONGEST } from "@/lib/time.ts";
 import { Player, useSound } from "./sound.tsx";
 import { Take } from "./take.tsx";
 
-/** the music without the voice: hear it, choose the key, take the MP3 */
-export function Track({ file }: { file: File }) {
+/** the music without the voice: hear it, choose the key, take the MP3. long = its length in seconds */
+export function Track({ file, long }: { file: File; long: number }) {
+  const fits = long <= LONGEST + 1; // another key needs the whole sound in the memory of the device. Half an hour is too much for a phone
   const [steps, setSteps] = useState(0), [made, setMade] = useState(new Map<number, File>()), [share, setShare] = useState(0), [bad, setBad] = useState(false);
   const here = steps ? (made.get(steps) ?? null) : file, place = useRef(0);
   const sound = useSound(here, () => { sound.jump(place.current); }); // at the same place in every key, so they can be compared
@@ -31,17 +33,17 @@ export function Track({ file }: { file: File }) {
         : sound.mute ? <p className="small">Your browser cannot play it here. You can still take the file.</p>
         : <Player sound={sound} mark={[0, sound.now]} />}
       <div className="row">
-        <div className="key-row">
+        {fits && <div className="key-row">
           <span id="key">Transpose</span>
           <div className="seg" role="group" aria-labelledby="key">
             <button type="button" aria-label="One half step lower" disabled={steps <= -FAR} onClick={() => turn(-1)}>−</button>
             <output>{inWords(steps)}</output>
             <button type="button" aria-label="One half step higher" disabled={steps >= FAR} onClick={() => turn(1)}>+</button>
           </div>
-        </div>
+        </div>}
         <Take file={here ?? file} wait={!here} send={`Send the MP3${key}`} save={`Download .mp3${key}`} />
       </div>
-      <p className="small">Too high to sing? Tap −. Too low? Tap +. One tap is one half step, the next key on a piano. The speed stays the same.</p>
+      <p className="small">{fits ? "Too high to sing? Tap −. Too low? Tap +. One tap is one half step, the next key on a piano. The speed stays the same." : `Another key works for up to ${LONGEST / 60} minutes. This one is longer, so choose a shorter part for that.`}</p>
     </div>
   );
 }
