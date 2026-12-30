@@ -9,13 +9,13 @@ import { keepList, lastList } from "@/lib/device.ts";
 import { give, save } from "@/lib/give.ts";
 import { macNow } from "@/lib/mac.ts";
 import { partLength, readPart, showPart, type Wrong } from "@/lib/part.ts";
-import { Told, hasPads, nap, newAsk, send, toStore, type Want } from "@/lib/talk.ts";
+import { Told, nap, newAsk, send, toStore, type Want } from "@/lib/talk.ts";
 import { BIGGEST, LONGEST_US, SHORTEST, SMALL, showTime, videoId } from "@/lib/time.ts";
 import type { Entry, Now } from "@/lib/us.ts";
 import { DotFigure } from "./dots.tsx";
 import { noLimit, useMe } from "./me.tsx";
 import { Icon } from "./icons.tsx";
-import { Pack, fileOf } from "./pack.tsx";
+import { OnWay, Pack, fileOf } from "./pack.tsx";
 import { Glass, Sign, done } from "./sign.tsx";
 import { Song as Choose, type Chosen } from "./song.tsx";
 import { useAwake, useStay } from "./stay.ts";
@@ -141,19 +141,14 @@ function Room({ old }: { old: Song[] | null }) {
 /** A finished song. It opens at once: what is still missing comes while somebody looks at it, and every pad plays as soon as it is here */
 function Finished({ song, way, close, again, redo }: { song: Song; way: Way; close: () => void; again: () => void; redo: (speed: number, move: number) => Promise<void> }) {
   useSyncExternalStore(watch, way.look, way.look);
-  const { coming, bad } = way, result = coming.song?.result, share = Math.floor(coming.share * 100);
-  useAwake(!coming.whole && !bad);
-  const note = bad ? <div className="bad" role="alert"><p>{bad}</p><button type="button" className="btn small" onClick={again}>Try again</button></div> : coming.whole ? null : (
-    <div className="doing" role="status">
-      <p className="row"><span>{result && hasPads(result) ? "On its way. Tap any pad: it plays as soon as it is here." : "The song is on its way."}</span>{result && <b>{share}%</b>}</p>
-      <i className={`bar${result ? "" : " wander"}`}><u style={result ? { width: `${share}%` } : undefined} /></i>
-    </div>
-  );
-  if (result) return <Pack made={{ result, bytes: coming.bytes, coming }} again={close} redo={redo} note={note} sign={<Sign name={song.sign} />} />;
+  const { coming } = way, result = coming.song?.result;
+  useAwake(!coming.whole && !way.bad);
+  const bad = way.bad ? <div className="bad" role="alert"><p>{way.bad}</p><button type="button" className="btn small" onClick={again}>Try again</button></div> : undefined;
+  if (result) return <Pack made={{ result, bytes: coming.bytes, coming }} again={close} redo={redo} bad={bad} sign={<Sign name={song.sign} />} />;
   return (
     <section className="card pack">
       <div className="who"><Sign name={song.sign} /><h2>{song.made?.name}</h2></div>
-      {note}
+      {bad ?? <OnWay share={null} />}
       <div className="row end"><button type="button" className="btn ghost" onClick={close}>Back to the list</button></div>
     </section>
   );

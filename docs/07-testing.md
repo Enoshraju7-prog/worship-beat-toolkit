@@ -13,7 +13,7 @@ DEV=1 bash scripts/setup.sh
 | Tests | Command | What they check |
 | --- | --- | --- |
 | Beat engine, voice and helper, 82 tests | `cd backend && .venv/bin/python -m pytest -q` | From the drums to the finished file, with a made-up song whose speed and beat 1 are known. Song minus voice, the MP3, and what the visitor reads when there are no drums or nobody sings. A piece that the phone has cut out of a file gives exactly the same sound as the whole file. Loops that come back exactly, with a voice on top: the voice has to fade and every hit has to stay. A drummer who is never exact, drums that change in every bar, three beats in a bar, a long pause, silence at the end, a very soft recording: all of them have to give pads. One test goes the whole way from a sound file, with the real listening programs. It runs only with `WHOLE_SONG=1` in front |
-| Website, more than 170 tests | `cd frontend && npm run check && npm test` | Every rule about the free song, sign-in, codes, invoices and the plan, the pads on the page, and typed times and links. Another key: right notes, right length, drum hits in place. A pretend phone falls asleep, loses its connection and throws the page away at every step of a song. A finished song comes over a line that breaks, and goes on where it stopped. Slow lines get few parts at a time, quick lines up to six. Taking the sound out of a video: the right second, the same sound. Reports: who may send one, who may read it, and that they never fill the store |
+| Website, more than 190 tests | `cd frontend && npm run check && npm test` | Every rule about the free song, sign-in, codes, invoices and the plan, the pads on the page, and typed times and links. Another key: right notes, right length, drum hits in place. A pretend phone falls asleep, loses its connection and throws the page away at every step of a song. A finished song comes over a line that breaks, and goes on where it stopped. Slow lines get few parts at a time, quick lines up to six. Taking the sound out of a video: the right second, the same sound. Reports: who may send one, who may read it, and that they never fill the store |
 | Skill scripts, 3 tests | `python -m pytest -q tests` in the [environment of the skills](01-quick-start.md#c-an-ai-assistant), with `pytest` added | Loops or live drummer, rebuilding the loops, finding a hidden loop |
 
 They need no song, no key and no internet. GitHub runs them for every change. When something about the installation changes, it also installs everything on an Intel Mac and
@@ -136,6 +136,17 @@ An iPhone can cut the connection between a page and the loudspeaker when another
 | Cut off, or the page believes that it plays and nothing moves, or it plays and nobody hears it | the next tap builds the sound anew and plays after 0.05 to 0.25 seconds |
 | Cut off while a pad is playing | the page says that it gets no sound, and one more tap plays |
 | A pad is tapped before its sound has arrived, on a slow line | it blinks, says *coming*, and plays by itself as soon as it is here |
+
+## Opening a finished song
+
+A real pack of 12.5 MB, on a line that was made slow on purpose: 1.2 MB a second. The first page, in the size of a phone, in Chrome on a Mac:
+
+| Test | Before | Now |
+| --- | --- | --- |
+| The pads are on the page | after 11.1 seconds | after 0.5 seconds |
+| The first pad plays | after 11.4 seconds | after 1.6 seconds, while the rest is still coming |
+| The line is cut at 39 % | the file comes from the front again, and until then there is only the waiting list | the page says that there is no connection, the pads that are here play on, and afterwards only the missing part comes |
+| The page is loaded again in the middle | the waiting list again, until the whole file is here | the pads are there again after 0.1 seconds |
 
 ## Big videos
 

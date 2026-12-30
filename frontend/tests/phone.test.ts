@@ -7,18 +7,20 @@ const routes: Record<string, { POST: (r: Request) => Promise<Response> }> = {
   start: await import("../app/api/start/route.ts"), open: await import("../app/api/open/route.ts"), stop: await import("../app/api/stop/route.ts"),
 };
 const { alive, carry, newAsk } = await import("../lib/talk.ts");
+type Made = Awaited<ReturnType<typeof carry>>;
 
 // --------------------------------------------------------------
 // The page: its fetch reaches our routes and the machine, unless the phone sleeps
 // --------------------------------------------------------------
-type Call = { path: string; after?: () => void };
+/** part = which bytes of a file it asks for */
+type Call = { path: string; part?: string };
 let calls: string[] = [], line: (c: Call) => "ok" | "cut" | "answer lost" = () => "ok";
 const real = globalThis.fetch;
 globalThis.fetch = (async (url: string, how: RequestInit = {}) => {
   const path = String(url).startsWith("/") ? url : new URL(url).pathname.replace(/^\/(beats-\w+|store)/, ""), ours = String(url).startsWith("/");
   if (!new Headers(how.headers).has("x-pretend") && !ours && !String(url).includes("/status") && !String(url).includes("/pack") && !String(url).includes("/store")) return real(url, how);
   calls.push(path);
-  const state = line({ path });
+  const state = line({ path, part: new Headers(how.headers).get("x-part") ?? undefined });
   if (state === "cut") throw new TypeError("Load failed");
   const answer = ours
     ? await routes[path.split("/").pop()!].POST(new Request(`https://site.test${path}`, { ...how, signal: undefined, headers: { host: "site.test", origin: "https://site.test" } } as RequestInit))
@@ -201,6 +203,81 @@ describe("a song reaches the phone", () => {
     line = (c) => (finish(c), c.path === "/audio" && (world.ip = "106.51.7.7"), "ok");
     assert.equal(text((await carry(job(), { file: SONG, pause: 1 })).bytes), PADS);
     assert.equal(songs(), 2);
+  });
+});
+
+describe("the pads are on the page before their file is", () => {
+  const PART = 1 << 18, BIG = Array.from({ length: 700 }, (_, i) => String(i).padEnd(1000, "abcdefghij")).join(""); // three parts, and every one is different
+  /** what the page saw: every file it was told about, and how much of it could be played by then */
+  const watch = () => {
+    const files: Made[] = [], have: number[] = [];
+    return { files, have, early: (m: Made) => (files.push(m), have.push(m.coming!.have), void m.coming!.watch(() => have.push(m.coming!.have))) };
+  };
+  /** a machine with the big file. `more` can break the line */
+  const big = (more: (c: Call, m: Machine, id: string) => "ok" | "cut" | void = () => {}) => {
+    const finish = finishAfter(1);
+    line = (c) => {
+      const e = [...world.machines].at(-1);
+      if (e) e[1].file = BIG;
+      finish(c);
+      return (e && more(c, e[1], e[0])) || "ok";
+    };
+  };
+  const rises = (have: number[]) => assert.deepEqual(have, [...have].sort((a, b) => a - b), "what could be played stays playable");
+
+  test("the page knows them at once, and the file fills up from the front", async () => {
+    const { files, have, early } = watch();
+    big();
+    const made = await carry(job(), { file: SONG, pause: 1, early });
+    assert.equal(text(made.bytes), BIG);
+    assert.equal(files.length, 1);
+    assert.equal(files[0].result.name, "Song 90");
+    assert.equal(have[0], 0, "nothing had arrived by then");
+    assert.ok(have.some((n) => n >= PART && n < BIG.length), "the first pads were playable before the last ones");
+    rises(have);
+    assert.equal(made.coming, files[0].coming, "the page goes on with the pads it has");
+    assert.equal(made.coming!.whole, true);
+  });
+
+  test("a part gets lost again and again: only what is missing is asked for, and the pads stay on the page", async () => {
+    const { files, have, early } = watch(), asked: string[] = [], second = `${PART}-${2 * PART}`;
+    big(({ path, part }) => { if (path === "/pack") return asked.push(part!), part === second && asked.filter((p) => p === second).length < 6 ? "cut" : "ok"; });
+    const made = await carry(job(), { file: SONG, pause: 1, early });
+    assert.equal(text(made.bytes), BIG);
+    assert.equal(files.length, 1);
+    rises(have);
+    assert.equal(asked.filter((p) => p.startsWith("0-")).length, 1, "the first part came only once");
+    assert.equal(songs(), 1);
+  });
+
+  test("the server stops in the middle: the song comes from the store, and the page hears about it", async () => {
+    const { files, early } = watch(), lost: boolean[] = [];
+    big(({ path, part }, m, id) => { if (path === "/pack" && part!.startsWith(`${PART}-`)) (m.alive = false), keep(id, undefined, BIG); });
+    const made = await carry(job(), { file: SONG, pause: 1, early, say: (n) => lost.push(n.lost) });
+    assert.equal(text(made.bytes), BIG);
+    assert.equal(files.length, 2);
+    assert.equal(made.coming, files[1].coming);
+    assert.ok(!lost.includes(true), "the website still answers, so nobody reads about a lost connection");
+    assert.equal(songs(), 1);
+  });
+
+  test("somebody comes back much later: from the store, also at once", async () => {
+    const { files, have, early } = watch(), j = job();
+    big(({ path }, m, id) => { if (path === "/status" && m.state === "working") (m.alive = false), keep(id, undefined, BIG); });
+    assert.equal(text((await carry(j, { file: SONG, pause: 1, early })).bytes), BIG);
+    assert.equal(files.length, 1);
+    rises(have);
+  });
+
+  test("after a correction only the new pads count", async () => {
+    big();
+    const made = await carry(job(), { file: SONG, pause: 1 }), m = only()[1], { files, early } = watch();
+    let asked = 0;
+    line = ({ path }) => (path === "/status" && ++asked === 3 && ((m.version = 2), (m.file = BIG.toUpperCase())), "ok");
+    const after = await carry(made.job!, { after: 1, pause: 1, early });
+    assert.equal(files.length, 1);
+    assert.equal(text(after.bytes), BIG.toUpperCase());
+    assert.equal(text(made.bytes), BIG, "the pads from before are untouched, so the page can go back to them");
   });
 });
 

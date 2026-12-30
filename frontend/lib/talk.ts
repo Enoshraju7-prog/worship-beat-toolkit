@@ -95,19 +95,25 @@ async function open(job: Job): Promise<Place | "working" | "gone" | null> {
 const LANES = 6, QUIET = 30_000; // after 30 quiet seconds a part is sent again
 /** quick = when a part took less time than this, one more travels at the same time */
 type Pace = { pause: number; quick: number };
-async function inParts(size: number, pace: Pace, here: (from: number, to: number) => boolean, share: (v: number) => void, one: (from: number, to: number, have: (bytes: number) => void, quiet: number) => Promise<boolean>) {
+/** front = so many bytes are here from the beginning without a gap */
+async function inParts(size: number, pace: Pace, here: (from: number, to: number) => boolean, share: (v: number, front: number) => void, one: (from: number, to: number, have: (bytes: number) => void, quiet: number) => Promise<boolean>) {
   const have = new Map<number, number>(), todo: [number, number][] = [], part = size > 32 << 20 ? 1 << 20 : 1 << 18;
   for (let from = 0; from < size; from += part) {
     const to = Math.min(from + part, size);
     if (here(from, to)) have.set(from, to - from);
     else todo.push([from, to]);
   }
+  const front = () => {
+    let n = 0;
+    while (n < size && have.get(n) === Math.min(part, size - n)) n += part;
+    return Math.min(n + (have.get(n) ?? 0), size);
+  };
   let good = true, lanes = 0;
   const lane = async (): Promise<void> => {
     const more: Promise<void>[] = [];
     lanes++;
     for (let p = todo.shift(); p && good; p = todo.shift()) {
-      const [from, to] = p, began = Date.now(), say = (n: number) => (have.set(from, n), share([...have.values()].reduce((a, b) => a + b, 0) / size));
+      const [from, to] = p, began = Date.now(), say = (n: number) => (have.set(from, n), share([...have.values()].reduce((a, b) => a + b, 0) / size, front()));
       for (let turn = 0; !(await one(from, to, say, QUIET * 2 ** turn)); turn++) {
         say(0);
         if (turn === 3 || !good) return void (good = false);
@@ -141,17 +147,16 @@ function upload(job: Job, file: Blob, have: Record<string, number>, pace: Pace, 
   }));
 }
 
-/** the finished file, from the server that made it */
-async function fromServer(job: Job, key: string, size: number, pace: Pace, share: (v: number) => void) {
-  const all = new Uint8Array(size);
-  const good = await inParts(size, pace, () => false, share, async (from, to, moved, quiet) => {
+/** The finished file, from the server that made it. What is here already is not asked for again. false = the line broke too often */
+function fromServer(job: Job, key: string, c: Coming, pace: Pace) {
+  return inParts(c.bytes.length, pace, (_, to) => to <= c.have, (_, front) => c.reach(front), async (from, to, moved, quiet) => {
     try {
       const r = await fetch(`${job.url}/pack`, { headers: { ...auth(key), "X-Part": `${from}-${to}` }, cache: "no-store", signal: AbortSignal.timeout(4 * quiet) });
       let at = from;
       for (const body = r.ok && r.body ? r.body.getReader() : null; body; ) {
         const { done, value } = await body.read();
         if (done || at + value.length > to) break;
-        all.set(value, at);
+        c.bytes.set(value, at);
         moved((at += value.length) - from);
       }
       return at === to;
@@ -159,7 +164,6 @@ async function fromServer(job: Job, key: string, size: number, pace: Pace, share
       return false;
     }
   });
-  return good ? all : null;
 }
 
 /** the copy in the store: one line about the song, then the file. null = it was stopped, or the line broke too often */
@@ -198,27 +202,36 @@ export async function fix(job: Job, speed: number, move: number) {
 // --------------------------------------------------------------
 type Way = {
   file?: Blob | null; say?: (now: Now) => void; note?: (job: Job) => void; signal?: AbortSignal;
+  /** the song is finished and we know what is in it. The file itself is still on its way (`made.coming`) */
+  early?: (made: Made) => void;
   /** after a correction: wait for a newer version than this one */
   after?: number; pause?: number; quick?: number;
 };
 
-export async function carry(job: Job, { file, say, note, signal, after = 0, pause = 700, quick = 12_000 }: Way = {}): Promise<Made> {
+export async function carry(job: Job, { file, say, note, signal, early, after = 0, pause = 700, quick = 12_000 }: Way = {}): Promise<Made> {
   const byLink = !!job.order.link; // then the server gets the song itself. Only at home
   const first = job.order.want === "track" ? "voice" : "listen";
   let now: Now = { step: job.sent ? first : job.id ? "send" : "start", share: 0, sent: !!job.sent, lost: false };
   const tell = (news: Partial<Now>) => say?.((now = { ...now, lost: false, sent: !!job.sent, ...news }));
   tell({});
 
+  // The file on its way, from the server that made it or from the store. When the line breaks, it stays the same one:
+  // nothing comes twice, and a pad that somebody plays goes on playing
+  let live: Coming | null = null, kept: Coming | null = null;
+  const shown = new Set<Coming>();
   const take = async (at: Place, s: Status | null): Promise<Made | null> => {
-    tell({ step: "file", share: 0 });
-    if (at.file) {
-      const copy = await fromStore(at.file, (share) => tell({ step: "file", share }), signal, pause);
-      if (copy && !(copy.song.result && copy.song.version > after)) throw new Told("The server for this song has stopped. Make the song again to change it.");
-      return copy && { result: copy.song.result!, bytes: copy.bytes, job };
-    }
-    if (!at.pack || !s?.result) return null;
-    const bytes = await fromServer(job, at.pack, s.result.size, { pause, quick }, (share) => tell({ step: "file", share }));
-    return bytes && { result: s.result, bytes, job };
+    if (!at.file && !(at.pack && s?.result)) return null;
+    const c = at.file ? (kept ??= new Coming()) : live?.song?.version === s!.version ? live : (live = new Coming(s));
+    const newer = () => !!c.song?.result && c.song.version > after, made = (): Made => ({ result: c.song!.result!, bytes: c.bytes, job, coming: c });
+    const look = () => {
+      if (newer() && !shown.has(c)) shown.add(c), early?.(made());
+      tell({ step: "file", share: c.share });
+    }, off = c.watch(look);
+    look();
+    const good = await (at.file ? follow(c, async () => at.file!, { stop: signal, pause, tries: 3 }) : fromServer(job, at.pack!, c, { pause, quick }));
+    off();
+    if (good && !newer()) throw new Told("The server for this song has stopped. Make the song again to change it.");
+    return good ? made() : null;
   };
 
   // lost = questions without an answer, up = the server has answered us, seen = when it last did

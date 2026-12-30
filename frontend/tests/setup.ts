@@ -7,8 +7,8 @@ import { fileURLToPath } from "node:url";
 
 process.env.APP_SECRET = "only-for-the-tests-0123456789-0123456789";
 
-/** a rented machine. done = its song is finished, counted = and was given to the visitor, state = what it says before that */
-export type Machine = { alive?: boolean; done: boolean; counted: boolean; who: string; net: string; want?: string; cpu: number; at: number; state?: string; error?: string; quiet?: number; version?: number; dead?: boolean; lives?: number; have?: Record<string, number>; size?: number; env?: Record<string, string>; gave?: number };
+/** a rented machine. done = its song is finished, counted = and was given to the visitor, state = what it says before that, file = its pads */
+export type Machine = { file?: string; alive?: boolean; done: boolean; counted: boolean; who: string; net: string; want?: string; cpu: number; at: number; state?: string; error?: string; quiet?: number; version?: number; dead?: boolean; lives?: number; have?: Record<string, number>; size?: number; env?: Record<string, string>; gave?: number };
 /** memory: null = the fast memory is switched off, as when its free month is used up */
 type World = { memory: Map<string, unknown> | null; asked: number; jar: Map<string, string>; ip: string; files: Map<string, { text: string; etag: string; size?: number }>; machines: Map<string, Machine>; web: string; put?: () => Promise<void> };
 export const world: World = ((globalThis as unknown as { world: World }).world = { memory: new Map(), asked: 0, jar: new Map(), ip: "49.37.1.1", files: new Map(), machines: new Map(), web: "" });
@@ -16,9 +16,9 @@ export const PADS = "the finished pads", TRACK = "the music without the voice";
 export const result = { name: "Song 90", bpm: 90, size: PADS.length };
 /** what a machine makes depends on the tab */
 const wanted = (m: Machine) =>
-  JSON.parse(m.env?.JOB ?? "{}").want === "track" ? { file: TRACK, result: { name: "Song - no voice", start: 0, end: 200, size: TRACK.length } } : { file: PADS, result };
+  JSON.parse(m.env?.JOB ?? "{}").want === "track" ? { file: TRACK, result: { name: "Song - no voice", start: 0, end: 200, size: TRACK.length } } : { file: m.file ?? PADS, result: { ...result, size: (m.file ?? PADS).length } };
 /** what the machine leaves in the store when its song is over */
-export const keep = (id: string, song: object = { state: "done", version: 1, error: null, result }) => world.files.set(`songs/${id}`, { text: `${JSON.stringify(song)}\n${PADS}`, etag: "kept" });
+export const keep = (id: string, song?: object, file = PADS) => world.files.set(`songs/${id}`, { text: `${JSON.stringify(song ?? { state: "done", version: 1, error: null, result: { ...result, size: file.length } })}\n${file}`, etag: "kept" });
 
 const PRETEND: Record<string, string> = {
   "next/headers": `const w = globalThis.world;

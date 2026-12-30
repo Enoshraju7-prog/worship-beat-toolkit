@@ -35,13 +35,14 @@
 | Music in another key | every note at most 0.02 of a half step off, the same length, the drum hits stay in place |
 | Time for a song of 4 minutes 20 | pads: about 2 minutes on the website, longer with slow internet; 18 seconds on a Mac with an M4 chip. Pads and music: about twice as long |
 | What the website costs to run | $0 for about 60 songs of five minutes a month (Vercel's free plan). Pads and music count as two, a part of 15 minutes as three |
+| A finished song on a slow phone line, 1.2 MB a second | the pads are on the page after half a second, and the first one plays after 1.6 seconds. The whole file needs 10.6 seconds |
 | The longest part: 15 minutes of a 698 MB video | pads after 5 minutes on the website. The phone sent only the sound, 20 MB |
 | The longest part where your own Mac does the work: 30 minutes | pads after about 2 minutes on a Mac with an M4 chip. Several songs with different speeds in it? The longest one gives the pads, and the page shows where the others begin |
-| Automatic tests | 82 for the beat engine, the voice and the helper, more than 170 for the website, 3 for the assistant's scripts |
+| Automatic tests | 82 for the beat engine, the voice and the helper, more than 190 for the website, 3 for the assistant's scripts |
 | **Not tested** | How it sounds, the import into Remixlive, and a real iPhone. No program here can listen or open the app: that part is yours |
 
 <p align="center">
-  <img src="docs/images/finished-pads.jpg" width="100%" alt="The website after a song is finished: three columns of numbered pads, blue for beats and yellow for fillers, a table that says which pad to play when, and the button Download .rmxl.">
+  <img src="docs/images/finished-pads.jpg" width="100%" alt="The website after a song is finished: a picture and the name of the song, three columns of numbered pads, blue for beats and yellow for fillers, a table that says which pad to play when, and the button Download .rmxl.">
 </p>
 <p align="center"><em>A finished song on the website. You can play the pads there before you save the file.</em></p>
 

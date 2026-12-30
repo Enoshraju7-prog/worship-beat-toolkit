@@ -2,18 +2,21 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { forget, inPocket, note, noted, pocket, store, stored } from "@/lib/device.ts";
 import type { Piece } from "@/lib/only-sound.ts";
-import { Told, alive, carry, newAsk, send, type Job, type Made, type Now, type Want } from "@/lib/talk.ts";
+import { signed } from "@/lib/signs.ts";
+import { Told, alive, carry, hasPads, newAsk, send, type Job, type Made, type Now, type Want } from "@/lib/talk.ts";
 import { partLength, readPart } from "@/lib/part.ts";
 import { BIGGEST, LONGEST, LONGEST_US, SMALL, videoId } from "@/lib/time.ts";
 import { noLimit, useMe } from "./me.tsx";
 import { Pack } from "./pack.tsx";
 import { Report, useReport } from "./report.tsx";
+import { Sign } from "./sign.tsx";
 import { Song, type Chosen } from "./song.tsx";
 import { useAwake, useStay } from "./stay.ts";
 import { WANTS, type State } from "./tabs.tsx";
 import { Working } from "./working.tsx";
 
-type View = { kind: "form" } | { kind: "busy"; now: Now; link: boolean; cut: boolean; long: number } | { kind: "done"; made: Made };
+/** done = the pads are on the page. Their file may still be on its way, and lost = without a connection right now */
+type View = { kind: "form" } | { kind: "busy"; now: Now; link: boolean; cut: boolean; long: number } | { kind: "done"; made: Made; lost?: boolean };
 /** job = the engine could not do this song, so it can be reported */
 type Trouble = { text: string; plan?: boolean; field?: "from" | "to"; job?: Job };
 type Props = {
@@ -23,6 +26,9 @@ type Props = {
   /** open the other tab, to make the other thing from the same song */
   too?: () => void;
 };
+
+/** the same name always has the same picture */
+const pictureOf = (name: string) => signed<{ id: string; name: string; sign?: string }>([{ id: name, name }])[0].sign;
 
 /** one tab: a song on its way from the form to the finished file. The work goes on while the other tab is open */
 export function Tab({ want, open, song, set, clear, say, waits, too }: Props) {
@@ -34,10 +40,16 @@ export function Tab({ want, open, song, set, clear, say, waits, too }: Props) {
   /** a new song, a reload, a phone that slept: it always goes this way */
   const go = useCallback((job: Job, file: Blob | null) => {
     const halt = new AbortController(), { signal } = halt, { link, start, end, skip } = job.order;
-    const show = (now: Now) => signal.aborted || setView({ kind: "busy", now, link: !!link, cut: skip !== undefined, long: end - start });
+    let here: Made | null = null; // the pads open at once, and the rest of their file follows. An MP3 opens when all of it is here
+    const show = (now: Now) => {
+      if (signal.aborted) return;
+      const made = here, { lost } = now;
+      if (made) setView((v) => (v.kind === "done" && v.made === made && v.lost === lost ? v : { kind: "done", made, lost }));
+      else setView({ kind: "busy", now, link: !!link, cut: skip !== undefined, long: end - start });
+    };
     const work = async () => {
       try {
-        const made = await carry(job, { file, signal, say: show, note: (j) => note(want, j) });
+        const made = await carry(job, { file, signal, say: show, note: (j) => note(want, j), early: (m) => hasPads(m.result) && (here = m) });
         if (signal.aborted) throw new Told("");
         note(want, { ...job, here: await store(want, made) });
         setView({ kind: "done", made });
@@ -71,9 +83,9 @@ export function Tab({ want, open, song, set, clear, say, waits, too }: Props) {
   }, [go, want]);
 
   const sending = view.kind === "busy" && !view.now.sent && !view.link;
-  const busy = view.kind === "busy";
+  const busy = view.kind === "busy", comes = view.kind === "done" && !!view.made.coming && !view.made.coming.whole;
   useStay(sending);
-  useAwake(busy);
+  useAwake(busy || comes);
   useEffect(() => {
     if (!busy) return;
     const top = panel.current!.parentElement!; // the first line says what to do now
@@ -120,7 +132,7 @@ export function Tab({ want, open, song, set, clear, say, waits, too }: Props) {
   // --------------------------------------------------------------
   const chosen = !!file || (link !== null && !!videoId(link));
   const show = () => {
-    if (view.kind === "done") return <Pack key={view.made.result.name} made={view.made} change={(made) => (void store(want, made), setView({ kind: "done", made }))} again={again} too={chosen ? too : undefined} />;
+    if (view.kind === "done") return <Pack key={view.made.result.name} made={view.made} lost={view.lost} sign={<Sign name={pictureOf(view.made.result.name)} />} change={(made) => (made.coming?.whole !== false && void store(want, made), setView({ kind: "done", made }))} again={again} too={chosen ? too : undefined} />;
     if (view.kind === "busy") return <Working want={want} now={view.now} link={view.link} cut={view.cut} long={view.long} home={home} cancel={() => (run.current.stop(), setView({ kind: "form" }))} />;
     if (!open) return null;
     const length = chosen && partLength(part.from, part.to, long, most);
