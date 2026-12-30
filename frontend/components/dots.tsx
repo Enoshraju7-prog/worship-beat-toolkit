@@ -81,18 +81,22 @@ export function Paper() {
 /** every small triangle of the net: three neighbours. Every second row is moved by half a step, so they all look alike */
 const FACETS = Array.from({ length: (ACROSS - 1) * (DOWN - 1) }, (_, k) => { const i = k % (ACROSS - 1), j = Math.floor(k / (ACROSS - 1)), a = j * ACROSS + i, b = a + ACROSS; return j % 2 ? [[a, a + 1, b + 1], [a, b, b + 1]] : [[a, a + 1, b], [a + 1, b, b + 1]]; }).flat();
 
-/** One picture made of a net. It grows when it comes into view, breathes a little, and turns into another picture when the name changes */
-export function DotFigure({ name }: { name: FigureName }) {
+const known = new Map<FigureName, ReturnType<typeof figure>>();
+/** the same picture is worked out only once, however often it is on the page */
+const picture = (name: FigureName) => known.get(name) ?? known.set(name, figure(name)).get(name)!;
+
+/** One picture made of a net. It grows when it comes into view, breathes a little, and turns into another picture when the name changes. rest = it stands still, for long lists */
+export function DotFigure({ name, rest = false }: { name: FigureName; rest?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null), want = useRef(name), turned = useRef(0);
   useEffect(() => { want.current = name; turned.current = performance.now(); }, [name]);
 
   useEffect(() => {
-    const c = canvas.current!, g = c.getContext("2d")!, calm = still(), here = figure("ask").map((n) => ({ x: n.x, y: n.y, light: 0 }));
-    let frame = 0, before = 0, goal = figure(want.current), shown = want.current, last = "";
+    const c = canvas.current!, g = c.getContext("2d")!, calm = rest || still(), here = picture("ask").map((n) => ({ x: n.x, y: n.y, light: 0 }));
+    let frame = 0, before = 0, goal = picture(want.current), shown = want.current, last = "";
     const draw = (t: number) => {
       const passed = Math.min(50, t - before), css = getComputedStyle(c), d = Math.min(devicePixelRatio, 2), k = c.clientWidth / 116;
       before = t;
-      if (shown !== want.current) (goal = figure(want.current)), (shown = want.current);
+      if (shown !== want.current) (goal = picture(want.current)), (shown = want.current);
       if (c.width !== Math.round(c.clientWidth * d)) (c.width = Math.round(c.clientWidth * d)), (c.height = Math.round(c.clientHeight * d));
       let moving = false;
       here.forEach((n, i) => {
@@ -126,7 +130,7 @@ export function DotFigure({ name }: { name: FigureName }) {
     }, { threshold: 0.25 });
     see.observe(c);
     return () => { see.disconnect(); cancelAnimationFrame(frame); };
-  }, []);
+  }, [rest]);
 
   return <canvas ref={canvas} className="dot-figure" data-name={name} aria-hidden="true" />;
 }

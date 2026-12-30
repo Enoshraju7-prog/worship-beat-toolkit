@@ -87,10 +87,12 @@ You need [your own copy of the website](06-the-website.md#put-your-own-copy-onli
 2. Write where the song **starts** and **ends**, give it a name, and choose **Beats** or **Without voice**.
 3. Press the blue button. The song appears in the list below, and you see what the Mac is doing.
 4. When it is ready, press **Open**. You can play the pads there, send them to Remixlive, or correct the beat as on the first page.
+5. **Share** gives the finished file itself (`.rmxl` or MP3) to the share menu of your phone, for example for WhatsApp or AirDrop. Where a device has no such menu for this file, it is saved.
 
 **Good to know**
 
 - **More songs from the same video?** The link stays in the box, and the next start is already there: the end of the song before. Write only the new end.
+- **The list is sorted by day.** It shows the newest three songs and every song that is still being made. *Show all* opens the rest, up to 60 songs.
 - **You can close the page.** The Mac goes on without it. The song is in the list when you come back, for 14 days.
 - **Send as many as you like.** The Mac makes them one after the other. Up to 20 songs can wait.
 - **Everybody on the page sees the same list.** You can open the songs of the others, and they can open yours.

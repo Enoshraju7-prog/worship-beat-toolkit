@@ -1,14 +1,17 @@
 "use client";
 // The private page of the owner and friends: a YouTube link or a file goes in, and the owner's Mac makes the song. No rented server
 // is needed. A small program on the Mac, the helper, asks for new songs. When the Mac is asleep, the songs wait for it.
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { byDay } from "@/lib/days.ts";
+import { give, save } from "@/lib/give.ts";
 import { readPart, type Wrong } from "@/lib/part.ts";
 import { Told, fromStore, nap, newAsk, send, toStore, type Made, type Want } from "@/lib/talk.ts";
 import { BIGGEST, LONGEST, SHORTEST, SMALL, readTime, showLength, showTime, videoId } from "@/lib/time.ts";
 import type { Entry, Now } from "@/lib/us.ts";
 import { DotFigure } from "./dots.tsx";
 import { noLimit, useMe } from "./me.tsx";
-import { Pack } from "./pack.tsx";
+import { Icon } from "./icons.tsx";
+import { Pack, fileOf } from "./pack.tsx";
 import { Song as Choose, type Chosen } from "./song.tsx";
 import { useAwake, useStay } from "./stay.ts";
 import { TABS, WANTS } from "./tabs.tsx";
@@ -112,7 +115,7 @@ function Room() {
         </div>
         {now && !awake && <p className={waits ? "bad" : "small"} role="status">{now.helper === null ? "The helper is not set up yet. On the Mac, double-click Helper.command once." : "You can still add songs. They wait here and start by themselves as soon as the Mac is on and has internet."}{waits && <> In a hurry? <a href="/">The first page</a> makes a song from a file without the Mac.</>}</p>}
         {bad && <p className="bad" role="alert">{bad}</p>}
-        {!now ? !bad && <p>One moment…</p> : now.songs.length ? <ul className="songs">{now.songs.map((s) => <Row key={s.id} s={s} awake={awake} tell={tell} open={(made) => open(s.id, made)} />)}</ul> : <div className="empty"><DotFigure name="note" /><p>Nothing here yet.<br />Your first song will appear here.</p></div>}
+        {!now ? !bad && <p>One moment…</p> : now.songs.length ? <Days songs={now.songs} row={(s) => <Row key={s.id} s={s} awake={awake} tell={tell} open={(made) => open(s.id, made)} />} /> : <div className="empty"><DotFigure name="note" /><p>Nothing here yet.<br />Your first song will appear here.</p></div>}
       </section>
     </div>
     </>
@@ -199,6 +202,17 @@ function Order({ tell }: { tell: (what: object) => Promise<boolean> }) {
   );
 }
 
+/** the songs day by day. First only the newest ones; the others are one tap away */
+function Days({ songs, row }: { songs: Song[]; row: (s: Song) => ReactNode }) {
+  const [all, setAll] = useState(false), { days, hidden } = byDay(songs, all), more = hidden || (all && byDay(songs, false).hidden);
+  return (
+    <>
+      {days.map(({ day, songs }) => <section key={day} className="day" aria-label={day}><h3>{day}</h3><ul className="songs">{songs.map(row)}</ul></section>)}
+      {!!more && <button type="button" className="btn small all" aria-expanded={all} onClick={() => setAll(!all)}>{all ? "Show only the newest" : `Show all ${songs.length} songs`}</button>}
+    </>
+  );
+}
+
 function Row({ s, awake, tell, open }: { s: Song; awake: boolean; tell: (what: object) => Promise<boolean>; open: (m: Made) => void }) {
   /** null = it is not being opened, else how much of the file is here */
   const [here, setHere] = useState<number | null>(null), [bad, setBad] = useState(""), [sure, setSure] = useState(false);
@@ -212,12 +226,27 @@ function Row({ s, awake, tell, open }: { s: Song; awake: boolean; tell: (what: o
     }
     setHere(null);
   };
+  /** the finished file goes into the share menu. It stays here, so a second time is quick. "tap" = the device wants one more tap */
+  const [gives, setGives] = useState<number | "tap" | null>(null), [said, setSaid] = useState(""), ready = useRef<{ at: number; file: File } | null>(null);
+  const pass = async () => {
+    setBad(""), setSaid("");
+    try {
+      if (ready.current?.at !== s.made?.at || !ready.current) setGives(0), (ready.current = { at: s.made?.at ?? 0, file: fileOf(await bring(s.id, setGives)) });
+      const { file } = ready.current, done = await give(file);
+      if (done === "tap") return setGives("tap");
+      if (done === "none") save(file), setSaid("Saved on this device. Now you can send the file to anybody.");
+    } catch (e) {
+      setBad((e as Error).message);
+    }
+    setGives(null);
+  };
   return (
     <li>
       <div className="row">
+        <DotFigure key={s.state} name={s.want === "pads" ? "pads" : "note"} rest={s.state !== "working"} />
         <div className="what">
           <b className="cut">{s.made?.name || s.name || s.now?.title || (s.video ? "A song from YouTube" : "A song from a file")}</b>
-          <span className="small">{WANTS[s.want].title}, {s.video ? <a href={`https://youtu.be/${s.video}?t=${Math.floor(s.start)}`} target="_blank" rel="noreferrer">{showTime(s.start)} to {showTime(s.end)}</a> : `${showTime(s.start)} to ${showTime(s.end)}`}, {new Date(s.at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span>
+          <span className="small">{WANTS[s.want].title}, {s.video ? <a href={`https://youtu.be/${s.video}?t=${Math.floor(s.start)}`} target="_blank" rel="noreferrer">{showTime(s.start)} to {showTime(s.end)}</a> : `${showTime(s.start)} to ${showTime(s.end)}`}, {new Date(s.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</span>
         </div>
         {s.state === "ready" && <button type="button" className="btn small main" disabled={here !== null} onClick={() => void show()}>{here === null ? "Open" : here ? `${Math.round(here * 100)}%` : "Opening…"}</button>}
         {s.state === "failed" && <button type="button" className="btn small" onClick={() => void tell({ do: "again", id: s.id })}>Try again</button>}
@@ -232,7 +261,14 @@ function Row({ s, awake, tell, open }: { s: Song; awake: boolean; tell: (what: o
       {s.error && <p className="bad">{s.error}</p>}
       {bad && <p className="bad" role="alert">{bad}</p>}
       {sure ? <div className="row start"><button type="button" className="btn tiny" onClick={() => void tell({ do: "drop", id: s.id })}>Yes, delete it</button><button type="button" className="btn tiny ghost" onClick={() => setSure(false)}>Keep it</button></div>
-        : <button type="button" className="link quiet" onClick={() => setSure(true)}>{atWork(s) ? "Cancel" : "Delete"}<span className="off"> {s.name}</span></button>}
+        : (
+          <div className="row start acts">
+            {s.state === "ready" && (gives === "tap" ? <button type="button" className="btn tiny main" onClick={() => void pass()}><Icon name="share" size={14} />Ready. Send it</button>
+              : <button type="button" className="link quiet share" disabled={gives !== null} onClick={() => void pass()}><Icon name="share" size={15} />{gives === null ? "Share" : gives ? `${Math.round(gives * 100)}%` : "Getting it…"}<span className="off"> {s.name}</span></button>)}
+            <button type="button" className="link quiet" onClick={() => setSure(true)}>{atWork(s) ? "Cancel" : "Delete"}<span className="off"> {s.name}</span></button>
+          </div>
+        )}
+      {said && <p className="small" role="status">{said}</p>}
     </li>
   );
 }
