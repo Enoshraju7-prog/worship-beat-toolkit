@@ -7,6 +7,8 @@ export const way = (w: { open?: unknown; IdentityCredential?: unknown }): Way =>
 
 /** what to tell a visitor who clicked and got nothing back */
 export const stuck = (w: Way) =>
-  w === "popup"
+  w === "browser"
+    ? "Chrome asks in its own window, near the top of the browser. Is there none? Then turn off your ad or pop-up blocker for this page and load it again, or use a private window."
+    : w === "popup"
     ? "Did no Google window open? Allow pop-ups for this page, or turn off your ad blocker here. Then load the page again."
     : "An ad or pop-up blocker in your browser stops Google’s window on this page. Turn it off for this page and load it again, or use a private window.";

@@ -38,7 +38,7 @@ Is it still wrong? Press **Still wrong? Report it**. Choose what is wrong, write
 
 - **A place helps a lot,** for example: *the filler at 2:10 comes too early*.
 - **No beat was made at all?** The message has its own button: **Should this song work? Report it**.
-- **Later is fine too.** The last song of each tab stays on your device, so you can still report it tomorrow.
+- **Later is fine too.** The last song with beats and the last one without the voice stay on your device, so you can still report it tomorrow.
 - **On your own computer** there is no such button. The engine is yours there.
 
 ## What is sent, and who can hear it

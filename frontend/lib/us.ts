@@ -1,6 +1,7 @@
 // The songs of the private page. The owner's own computer makes them: YouTube does not give songs to rented servers, and it costs no
 // server time. Nobody can reach that computer from outside. A small program on it, the helper (backend/app/helper.py), asks here every
 // few seconds for work. A file waits in the private store until the helper has fetched it.
+// It starts by itself with the computer (scripts/helper.sh).
 // The list is one note in the private store. Whoever only looks gets the copy in the fast memory (memory.ts).
 import { recall, remember } from "./memory.ts";
 import { change, forgetSong, load } from "./store.ts";

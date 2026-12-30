@@ -28,7 +28,7 @@ Open **https://worship-beats.vercel.app**. A phone works too.
 
 ![Three phone screens. One: sign in with Google first. Two: the tabs Beats and Without voice, with the chosen song below them. Three: the finished music with the Transpose buttons at minus two half steps](images/voice-and-key.jpg)
 
-Every Google account gets one song free in each tab. How that is counted: [the website](06-the-website.md#one-free-song).
+Every Google account gets two songs free: one with beats, and one without the voice. How that is counted: [the website](06-the-website.md#one-free-song).
 
 **You only have a YouTube link?** The website cannot take it. YouTube's rules do not let other websites download its videos or take the sound
 out of them, and YouTube blocks the servers. You can:

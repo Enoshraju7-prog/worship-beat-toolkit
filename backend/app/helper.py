@@ -8,7 +8,7 @@ servers, but it does to a computer at home.
 It only ever asks: nobody can reach this computer from outside. And it can do one thing only, whatever the website says:
 make the beat, or the music without the voice, from one part of one YouTube video or of one file.
 
-    Helper.command      double-click it, and keep its window open
+    Helper.command      double-click it once. A Mac then starts the helper by itself at every login (scripts/helper.sh)
 """
 import fcntl
 import json
@@ -27,6 +27,7 @@ from urllib.parse import urlsplit
 
 HERE = Path(__file__).resolve().parent
 HOME = Path(os.environ.get("HELPER_HOME") or HERE.parents[1] / ".helper")           # key.json: the website and the key (npm run helper-key)
+ALONE = bool(os.environ.get("HELPER_ALONE"))                                        # macOS started it, there is no window
 SONGS = HOME / "songs"                                                              # the files that were sent to this computer
 DAYS = 14                                                                           # so long they stay here, like the songs on the page
 BIGGEST = 170 << 20
@@ -288,7 +289,10 @@ def deliver(engine, web, status, far):
 
 
 def tidy():
-    """files that were sent long ago are not needed any more"""
+    """files that were sent long ago are not needed any more, and the diary does not grow for ever"""
+    log = HOME / "log.txt"
+    if ALONE and log.exists() and log.stat().st_size > 1 << 20:
+        os.truncate(log, 0)
     for old in SONGS.glob("*"):
         if time.time() - old.stat().st_mtime > DAYS * 86400:
             old.unlink()
@@ -309,7 +313,9 @@ def main():
         raise SystemExit("The helper is running already. You can close this window.") from None
     awake("-s")                                                                     # with the charger plugged in, this Mac stays awake
     say(f"The helper is ready. It makes the songs from {web.site}/us on this computer.")
-    print("      Keep this window open. With the charger plugged in and the lid open, the Mac stays awake. To stop: Control + C.", flush=True)
+    if not ALONE:
+        print("      Keep this window open. With the charger plugged in, the Mac stays awake. To stop: Control + C.", flush=True)
+    tidy()
     engine, first, wait, silent = None, True, 10, False
     while True:
         answer = web.tell(first=first)

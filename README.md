@@ -35,7 +35,7 @@
 | Time for a song of 4 minutes 20 | pads: about 2 minutes on the website, longer with slow internet; 18 seconds on a Mac with an M4 chip. Pads and music: about twice as long |
 | What the website costs to run | $0 for about 60 songs of five minutes a month (Vercel's free plan). Pads and music count as two, a part of 15 minutes as three |
 | The longest part: 15 minutes of a 698 MB video | pads after 5 minutes on the website. The phone sent only the sound, 20 MB |
-| Automatic tests | 47 for the beat engine, the voice and the helper, 127 for the website, 3 for the assistant's scripts |
+| Automatic tests | 49 for the beat engine, the voice and the helper, 131 for the website, 3 for the assistant's scripts |
 | **Not tested** | How it sounds, the import into Remixlive, and a real iPhone. No program here can listen or open the app: that part is yours |
 
 <p align="center">
@@ -69,7 +69,7 @@ There are three ways. **New here? Take way A.** The [small guide (PDF, 8 pages)]
 
 You want both from the same song? When the first is ready, press **Take the voice out too** or **Make the beats too**. Your song is still chosen.
 
-Every Google account gets one song free in each tab.
+Every Google account gets two songs free: one with beats, and one without the voice.
 
 ![Three phone screens. One: sign in with Google first. Two: the tabs Beats and Without voice, with the chosen song below them. Three: the finished music with the Transpose buttons at minus two half steps](docs/images/voice-and-key.jpg)
 
@@ -250,7 +250,7 @@ whether the change helps this song, and whether it spoils another one. All about
 ```text
 worship-beat-toolkit/
 ├── Launch.command          double-click: Worship Beats on your own computer
-├── Helper.command          double-click: your Mac makes the songs of your private page
+├── Helper.command          double-click it once: from then on your Mac makes the songs of your private page
 ├── backend/                the beat engine, in Python
 │   ├── app/
 │   │   ├── main.py         small web server: one song comes in, one file goes out
@@ -278,6 +278,7 @@ worship-beat-toolkit/
 ├── .github/workflows/      what GitHub does by itself: the tests, and the installation on Linux and on an Intel Mac
 ├── docs/first-song/        the small guide for new users. make.sh prints it as a PDF
 ├── scripts/setup.sh        installs everything into this folder
+├── scripts/helper.sh       lets a Mac start the helper by itself, or switches it off
 └── tests/                  tests for the scripts in skills/
 ```
 
@@ -371,12 +372,12 @@ What is tested and what is not: [testing](docs/07-testing.md).
 ## 10. Questions
 
 **Is it free?**
-The code is free and open. On your own computer you can make as many songs as you like. On the website every Google account gets one song free in each tab, because every
+The code is free and open. On your own computer you can make as many songs as you like. On the website every Google account gets two songs free: one with beats, and one without the voice, because every
 song costs computing time there. If you run your own copy of the website, you can [sell more songs](docs/06-the-website.md#selling-songs): the
 customer pays you by UPI and gets a code and an invoice.
 
 **Why do I have to sign in?**
-So that the free songs are shared fairly: one in each tab for every Google account. The website keeps no name and no e-mail address, only a code that cannot be turned back.
+So that the free songs are shared fairly: two for every Google account, one with beats and one without the voice. The website keeps no name and no e-mail address, only a code that cannot be turned back.
 On your own computer there is no sign-in.
 
 **Where does my song go?**

@@ -36,6 +36,18 @@ def model(part, device="cpu"):
 # Take one part out, piece by piece
 # --------------------------------------------------------------
 def only(part, x, overlap=0.1, say=lambda share: None, device="cpu"):
+    """The graphics chip is much faster, but it can be busy or refuse. Then the processor does the same work"""
+    try:
+        return take(part, x, overlap, say, device)
+    except RuntimeError as e:
+        if device == "cpu":
+            raise
+        print(f"The graphics chip stopped ({e}). The processor goes on.", flush=True)
+        _ready.pop(part, None)
+        return take(part, x, overlap, say, "cpu")
+
+
+def take(part, x, overlap, say, device):
     """x: float stereo at 44.1 kHz, returns only this part of it, at the same level.
     More overlap, or listening twice, needs up to three times as long. For the voice we measured it: only 0.3 dB better"""
     import torch

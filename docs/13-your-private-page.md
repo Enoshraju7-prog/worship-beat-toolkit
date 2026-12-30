@@ -9,6 +9,7 @@ for example your family or your team. There you can paste a **YouTube link** or 
 - [Every day](#every-day)
 - [Why the Mac asks, and nobody calls it](#why-the-mac-asks-and-nobody-calls-it)
 - [Is that safe?](#is-that-safe)
+- [Where the helper lives, and how to switch it off](#where-the-helper-lives-and-how-to-switch-it-off)
 - [What it costs](#what-it-costs)
 - [When it does not work](#when-it-does-not-work)
 
@@ -73,7 +74,10 @@ You need [your own copy of the website](06-the-website.md#put-your-own-copy-onli
    cd frontend && npm run -s helper-key https://your-site.vercel.app
    ```
 
-4. **Start the helper:** double-click **`Helper.command`**. A window opens and says *The helper is ready*. Keep it open.
+4. **Start the helper, once:** double-click **`Helper.command`**. The first time it needs a few minutes. When it says *It starts by itself from now on*, close the window.
+   macOS may show a note that *Worship Beats Helper* was added to the background programs. That is this one.
+
+   From now on the Mac starts it at every login, and again if it ever stops. (On Linux there is no such start: keep the window open there.)
 
 5. **On your phone,** open `https://your-site.vercel.app/us` and sign in with Google. Tip: in Safari, *Share* → *Add to Home Screen* gives you a button for it.
 
@@ -90,8 +94,10 @@ You need [your own copy of the website](06-the-website.md#put-your-own-copy-onli
 - **You can close the page.** The Mac goes on without it. The song is in the list when you come back, for 14 days.
 - **Send as many as you like.** The Mac makes them one after the other. Up to 20 songs can wait.
 - **Everybody on the page sees the same list.** You can open the songs of the others, and they can open yours.
-- **The Mac is asleep?** The page says so, and your songs wait. They start by themselves when the Mac is open again.
-- **The helper keeps the Mac awake** while the charger is plugged in and the lid is open. The screen may go dark.
+- **The Mac is asleep or off?** The page says so. You can still add songs. They wait, and start by themselves when the Mac is on again.
+- **The helper keeps the Mac awake** while the charger is plugged in. The screen may go dark. On battery the Mac sleeps as usual, and a closed lid means asleep.
+  With the charger *and* a closed lid our Mac went on working for programs like this one, but we have not tried it with a song. To be sure, leave the lid open.
+- **After switching the Mac on, log in once.** Programs like this one start only then.
 
 ## Why the Mac asks, and nobody calls it
 
@@ -108,12 +114,24 @@ and your songs wait in the list.
 - **Nobody can reach your Mac.** It only asks. It never answers a call.
 - **The helper can do one thing:** make the beat, or the music without the voice, from one part of one YouTube video or of one file. It checks every order again, even though the website has checked it already.
   So even somebody who gets into the website cannot do anything else on your Mac.
-- **The key** in `.helper` only opens the list of songs. Did you lose it, or sell the Mac? Set `HELPER_KEY_NUMBER` to `2`, in Vercel and in `frontend/.env.local`, and publish again. The old key is useless then, and step 3 makes a new one.
-- **A file** waits in the private store of the website only until your Mac has it. On the Mac it stays for 14 days in `.helper/songs`, so nobody has to send it again for a correction.
+- **The key** (`key.json`) only opens the list of songs. Did you lose it, or sell the Mac? Set `HELPER_KEY_NUMBER` to `2`, in Vercel and in `frontend/.env.local`, and publish again. The old key is useless then, and steps 3 and 4 make a new one.
+- **A file** waits in the private store of the website only until your Mac has it. On the Mac it stays for 14 days in the helper's folder, so nobody has to send it again for a correction.
 - **Somebody should not use the page any more?** Take the code out of `FRIEND_ACCOUNTS` and publish again. It works at once, also on phones that are signed in.
 
 **The rules of YouTube stay the same.** A link works here because your own computer gets the video, as with `Launch.command`. YouTube allows that [only with permission](https://www.youtube.com/t/terms).
 Use it for your own videos, and for recordings that you have permission to use.
+
+## Where the helper lives, and how to switch it off
+
+It has a hidden folder of its own, `~/.worship-beats-helper`, with a copy of the program, its own Python, the key and the songs. Why not the folder of the toolkit? macOS does not let
+background programs read *Downloads*, *Documents* and *Desktop*.
+
+| You want to | Do this |
+| --- | --- |
+| see what it is doing | open `~/.worship-beats-helper/log.txt` |
+| update it, after you have changed the toolkit | double-click `Helper.command` again. A song that is being made starts again by itself |
+| switch it off | double-click `Helper.command`, type `off` and press Return. Songs then wait on the page |
+| remove it completely | switch it off, then delete the folder `~/.worship-beats-helper` |
 
 ## What it costs
 
@@ -128,14 +146,14 @@ All files that wait for the Mac may be 320 MB together. That is enough for the 2
 
 | What you see | What to do |
 | --- | --- |
-| *The Mac is asleep* | Open the Mac. Is the window of the helper still there? If not, double-click `Helper.command` |
-| *The helper is not running yet* | Double-click `Helper.command` on the Mac |
+| *The Mac is asleep* | Switch the Mac on, log in, and check its internet. If it still says so after two minutes, double-click `Helper.command` |
+| *The helper is not set up yet* | Double-click `Helper.command` on the Mac, once |
 | *This page is private, and this account is not on its list* | You are signed in with another Google account, or its code is missing in `FRIEND_ACCOUNTS`. After a change, publish again |
 | *The Mac does not have this file any more* | The song is older than 14 days, or it was made on another Mac. Send the file again |
 | The song waits, but the Mac is awake | It is making another song first. The list shows which one |
 | It stays at *Getting the song from YouTube* | The internet at home is slow. The Mac gets only your part of the video, and it goes on by itself |
 | YouTube refuses the link | [Troubleshooting](08-troubleshooting.md#youtube-links) |
-| *The helper needs its key first*, in the window on the Mac | Step 3 above |
-| *The website does not accept the key* | The key is old. Make a new one with step 3, then start the helper again |
+| *The helper needs its key first*, in the window or in `log.txt` | Step 3 above, then step 4 |
+| *The website does not accept the key* | The key is old. Make a new one with step 3, then do step 4 again |
 
 **In a hurry, and the Mac is off?** The first page makes a song from a file without it.
