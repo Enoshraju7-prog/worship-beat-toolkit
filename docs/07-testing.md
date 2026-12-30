@@ -99,6 +99,7 @@ The songs are not in this repository.
 | A correction (beat 1 one beat later) on the website | about 25 seconds |
 | A new installation in an empty home folder on a Mac with an Apple chip, start with `Launch.command` | works, about ten minutes |
 | A YouTube link in the version for your own computer (3:20 out of a stream of three hours) | works, the link is read in 14 seconds |
+| [The private page](13-your-private-page.md) on the real website, in the browser engine of Safari, with the helper on a Mac | works: a YouTube link and a file, one minute of each, ordered one after the other. Both were ready after a minute and a half, with slow internet, and opened on the page |
 | The same song made twice on the same Mac | exactly the same pads, bit for bit. Another kind of computer can choose a few other bars |
 | A song of 4:20 from a file | 18 seconds on a Mac with an M4 chip. On the website about 70 seconds of work, plus sending the song and saving the file: about 2 minutes together, longer with slow internet |
 | The page in the light and the dark look, and in the size of a phone | works |

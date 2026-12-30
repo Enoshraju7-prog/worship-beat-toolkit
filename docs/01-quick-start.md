@@ -36,6 +36,7 @@ out of them, and YouTube blocks the servers. You can:
 - use the **original file**, if you or your church recorded it
 - download it in **YouTube Studio**, if the video is on your own channel: *Content* → the video → *Options* → *Download*
 - use [your own computer](#b-your-own-mac), for videos you have permission to use
+- run your own copy of the website, with [a private page](13-your-private-page.md) that sends the link from your phone to your Mac
 
 ---
 
