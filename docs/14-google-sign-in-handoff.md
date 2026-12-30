@@ -61,7 +61,11 @@ Test-only commits after the production deployment:
 - 69e5bc3168e09b73c2ea41889187777fe825c730
 - 92b56a5c624aee2b15c2e4d108374493dab4f67b
 
-The test was added to source after the production deployment. **No passing CI result has yet been confirmed for these test commits.** Check GitHub Actions before relying on it.
+The test was added to source after the production deployment. See the CI result below; the source test commit was not part of the production deployment.
+
+### CI result for the regression test
+
+GitHub Actions run 52719029342 for test commit 92b56a5c624aee2b15c2e4d108374493dab4f67b completed successfully: Website (npm build, check, and tests), Beat engine, and Scripts of the skills all reported success. This verifies the automated suite and the synthetic primary-owner test; it still does not verify a real sign-in with the owner's Google account.
 
 ## Relevant sign-in code path
 
