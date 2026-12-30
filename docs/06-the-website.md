@@ -3,11 +3,14 @@
 How https://worship-beats.vercel.app works behind the page, which rules it has, and how to run your own copy.
 
 - [What happens to one song](#what-happens-to-one-song)
+- [Big videos](#big-videos)
 - [When the phone falls asleep](#when-the-phone-falls-asleep)
 - [One free song](#one-free-song)
+- [You are the owner](#you-are-the-owner)
 - [Selling songs](#selling-songs)
 - [What it costs to run](#what-it-costs-to-run)
 - [Why there are no YouTube links](#why-there-are-no-youtube-links)
+- [When a beat is wrong](12-when-a-beat-is-wrong.md)
 - [What is remembered](#what-is-remembered)
 - [All settings](#all-settings)
 - [Put your own copy online](#put-your-own-copy-online)
@@ -23,32 +26,52 @@ sequenceDiagram
   participant S as Server for this one song
   participant B as Private store
   P->>V: who am I? Sign in with Google
-  P->>V: I have a song of 4 minutes and want pads and music
+  P->>P: a big file? Take out only the sound of the chosen part
+  P->>V: I have a song of 4 minutes and want the pads
   V->>V: Signed in? A free song left? Is there room?
   V->>S: start (from a saved image, with backend/app)
   V-->>P: address of the server + a key
-  P->>S: the song, in 6 pieces at the same time
+  P->>S: the song, in up to 6 pieces at the same time
   S->>S: the steps for what was ordered
-  S->>B: a copy of the finished files
+  S->>B: a copy of the finished file
   P->>S: how far are you?
   S-->>P: finished
   P->>V: my song is finished
   V->>S: is that true?
   V->>V: count one song
-  V-->>P: the key to the files
-  P->>S: the .rmxl and the MP3, in one piece
+  V-->>P: the key to the file
+  P->>S: give me the .rmxl or the MP3
   P->>P: another key? The page does it alone
-  Note over S: deleted after 12 minutes at the latest
+  Note over S: deleted after 25 minutes at the latest
   Note over B: the copy is deleted after 1 to 2 days
 ```
 
 - **First sign in, then choose a song.** Before that the page has no box for a file, and the website starts no server.
 - **Every song has its own server**, a [Vercel Sandbox](https://vercel.com/docs/sandbox) with four processors. Songs cannot get in each other's way, and the recording is gone together with the server. All about them: [the rented servers](11-the-servers.md).
 - **The song never goes through the website itself.** The page talks to the server of the song directly.
-- **There are two keys:** one to ask how far it is, one for the files. The page gets the second one only after the song was counted.
-- **Pads and music count as one song.** They come from the same upload.
-- **Corrections** (speed, beat 1) run on the same server, as long as it lives. They are not counted, and the MP3 is not sent again.
+- **There are two keys:** one to ask how far it is, one for the file. The page gets the second one only after the song was counted.
+- **Pads and music are two orders.** Each tab makes one thing and counts its own songs.
+- **Corrections** (speed, beat 1) run on the same server, as long as it lives. They are not counted.
 - **Another key** for the music is made by the page itself. It needs no server and is not counted: [how the key changes](10-music-without-the-voice.md#how-the-key-changes).
+
+## Big videos
+
+A video of a church service is big because of its **pictures**. The engine never looks at them. So the page does not send the video at all:
+
+```mermaid
+flowchart LR
+  V["Your video<br/>698 MB, 15 minutes"] --> D["<b>Your own phone</b><br/>takes out the sound<br/>of the chosen part"]
+  D --> S["20 MB of sound<br/>travel to the server"]
+  D -. "the pictures stay<br/>on your phone" .-> X(( ))
+```
+
+- **It takes one or two seconds.** Nothing is encoded again. The sound is copied out of the file as it is, so it does not lose any quality.
+- **It reads only the places it needs.** In our test with a video of 698 MB it never used more than 180 MB of memory.
+- **Files below 6 MB** are sent as they are. There is nothing to win.
+- **MP4, MOV, MP3, M4A, WAV, Ogg, WebM, MKV and FLAC** work like this. If the page cannot read a file, for example Apple Lossless, it sends the whole file as before.
+- **The limits:** a file of 900 MB and a part of 15 minutes. A longer part would need a server for longer, and more of the [computing time](#what-it-costs-to-run) that everybody shares.
+
+The code: [`only-sound.ts`](../frontend/lib/only-sound.ts), with the open-source program [Mediabunny](https://github.com/Vanilagy/mediabunny). The browser loads it only when a big file is sent.
 
 ## When the phone falls asleep
 
@@ -92,8 +115,20 @@ The rules are checked on the server, not only on the page. Somebody who changes 
 Without `GOOGLE_CLIENT_ID` nobody can sign in. Then the free song belongs to the internet connection. That is weaker: people who share one connection share the free song,
 and somebody who changes from Wi-Fi to mobile data gets a second one.
 
-**You are the owner?** `npm run owner-link` writes a private link. Open it once on each of your devices, and there is no limit for you there.
-Never share it: it also opens [your shop](#songs-by-upi).
+## You are the owner
+
+On your own website there is no limit for you. The page then says **No limit for you**, and shows two pages that nobody else can open: [your shop](#songs-by-upi) and
+[the reports](12-when-a-beat-is-wrong.md#for-the-owner-listen-to-the-reports). There are two ways to be known as the owner:
+
+| Way | How | Best for |
+| --- | --- | --- |
+| **Your Google account** | `cd frontend && npm run owner-account` asks for your address and prints a code. Put it into `OWNER_ACCOUNTS` in Vercel and deploy again. Then sign in on the page as everybody does | every phone and computer you use |
+| **A private link** | `npm run owner-link` writes it to a file. Open it once on each device | a website without Google sign-in |
+
+- **Your address is not saved.** The code is made from the address and your `APP_SECRET`, and cannot be turned back.
+- Several owners? Put a comma between the codes.
+- **Never share the private link.** Whoever has it is the owner too.
+- Vercel's own limit still counts for you: [the computing time of the month](#what-it-costs-to-run).
 
 ## Selling songs
 
@@ -110,7 +145,7 @@ If both are switched on, the page offers the songs by UPI.
 
 ### Songs by UPI
 
-You do everything on the page **Your shop**, best on your phone. Open your [private link](#put-your-own-copy-online) once, then tap *Your shop* at the top.
+You do everything on the page **Your shop**, best on your phone. Sign in as [the owner](#you-are-the-owner), then tap *Your shop* at the top.
 
 ![Three phone screens: the customer pays 250 rupees with a QR code, you make the code, the customer gets an invoice](images/shop.jpg)
 
@@ -175,6 +210,11 @@ and about 4 for the music without the voice. So there is room for **about 60 son
 
 The site stops a little earlier by itself (`MONTH_MINUTES`) and says when there is room again. When people pay, free songs may use only 60 % of the time.
 
+**Long parts cost more.** A part of 15 minutes needs about as much as three songs of five minutes.
+
+**The private store has limits too.** On the free plan it allows [2,000 bigger and 10,000 small actions a month](https://vercel.com/docs/vercel-blob/usage-and-pricing). One song needs a handful of them, so the
+computing time ends first. But a store that is over its limit is closed for 30 days. That is why [the reports](12-when-a-beat-is-wrong.md#why-the-reports-get-only-a-small-room) get only a small room in it.
+
 On Vercel Pro there are [no free hours](https://vercel.com/docs/sandbox/pricing), but the price of the plan includes [$20 of usage each month](https://vercel.com/docs/plans/pro-plan). A song costs about 5 cents of it at most.
 With `MONTH_MINUTES=1500` there is room for about 350 songs, and the usage stays below those $20.
 
@@ -194,12 +234,13 @@ On [your own computer](01-quick-start.md#b-your-own-mac) a link works, for your 
 
 | What | Where | How long |
 | --- | --- | --- |
-| The song | on the server of this one song | 12 minutes at the latest |
+| The song | on the server of this one song | 25 minutes at the latest |
+| Only if you report it: the part of the song, the beat it gave and your words | a private store in Vercel Blob. The owner may keep a copy on their own computer | deleted from the store after 60 days |
 | The finished files: pads and MP3 | on the same server, and a copy in a private store in Vercel Blob | the copy is deleted by itself after one to two days |
 | A code for the visitor, the times of the songs, the number of the plan | a private file in Vercel Blob | until you delete it |
 | Only for buyers: name, reference number, amount and date, for the invoice | a private file in Vercel Blob | until you delete it |
 | Sign-in, free song and bought codes | cookies on the visitor's device | 400 days |
-| The last pads and MP3, and a song until it is sent | in the visitor's browser | until the next song |
+| The last pads and the last MP3, with the sound that was sent for them | in the visitor's browser | until the next song |
 | The music in another key | only on the visitor's device | until the page is closed |
 
 There are two codes for a visitor: one from the Google account, one from the internet address. Both are made with a secret and cannot be turned back. No name, no e-mail address and no
@@ -214,6 +255,7 @@ Set them in Vercel under *Settings → Environment Variables*, or in `frontend/.
 | `APP_SECRET` | yes | At least 32 random characters. All keys and codes are made with it. If you change it, everybody starts from zero, your private link ends, and links to old invoices stop working. |
 | `BLOB_READ_WRITE_TOKEN` | yes | Opens the private store that counts the songs and keeps finished files for one to two days. Vercel sets it when you connect the store. |
 | `GOOGLE_CLIENT_ID` | recommended | Switches on sign-in with Google. From then on, visitors sign in before they choose a song. |
+| `OWNER_ACCOUNTS` | no | The codes of the Google accounts without a limit, from `npm run owner-account`. |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_PLAN_ID` | no | Switch on the plan, together with `PLAN_SONGS` and sign-in. |
 | `PLAN_SONGS` | no | How many songs the plan has in a month. |
 | `MONTH_MINUTES` | no, 270 | Computing time in minutes that all songs together may use in 30 days. A song of five minutes: 4 for the pads, 8 with the music. |
@@ -258,7 +300,7 @@ You need a Vercel account and [part B of the quick start](01-quick-start.md#b-yo
    npx vercel deploy --prod
    ```
 
-6. **Make your owner link** with the address of your site. It is written to `my-private-link.txt`, which git ignores:
+6. **Make yourself the owner,** with [your Google account](#you-are-the-owner) or with a private link. The link is written to `my-private-link.txt`, which git ignores:
 
    ```bash
    cd frontend && npm run owner-link -- https://your-site.vercel.app

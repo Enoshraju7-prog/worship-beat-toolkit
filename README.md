@@ -33,8 +33,9 @@
 | Music without the voice | what is left of the voice is **30 decibels** softer on average, about 3 % (five tests with a known answer) |
 | Music in another key | every note at most 0.02 of a half step off, the same length, the drum hits stay in place |
 | Time for a song of 4 minutes 20 | pads: about 2 minutes on the website, longer with slow internet; 18 seconds on a Mac with an M4 chip. Pads and music: about twice as long |
-| What the website costs to run | $0 for about 60 songs of five minutes a month, or about 30 with pads and music (Vercel's free plan) |
-| Automatic tests | 26 for the beat engine and the voice, 88 for the website, 3 for the assistant's scripts |
+| What the website costs to run | $0 for about 60 songs of five minutes a month (Vercel's free plan). Pads and music count as two, a part of 15 minutes as three |
+| The longest part: 15 minutes of a 698 MB video | pads after 5 minutes on the website. The phone sent only the sound, 20 MB |
+| Automatic tests | 30 for the beat engine and the voice, 109 for the website, 3 for the assistant's scripts |
 | **Not tested** | How it sounds, the import into Remixlive, and a real iPhone. No program here can listen or open the app: that part is yours |
 
 <p align="center">
@@ -58,12 +59,13 @@ There are three ways. **New here? Take way A.** The [small guide (PDF, 8 pages)]
 
 1. Open **https://worship-beats.vercel.app** on a computer or a phone, and **sign in with Google**. After that you can choose a song.
 2. **Choose a tab:** **Beats** makes the drum pads. **Without voice** makes the music to sing with.
-3. **Choose the song:** an audio or video file, up to 300 MB.
-4. **Choose the part:** type the start and the end, or press **Set to …** while it plays. The whole song works best, up to 12 minutes.
+3. **Choose the song:** an audio or video file, up to 900 MB. From a big video your phone sends only the sound, about 20 MB, so mobile data is enough.
+4. **Choose the part:** type the start and the end, or press **Set to …** while it plays. The whole song works best, up to 15 minutes.
 5. Press the blue button. Stay on the page until your song is sent. After that you can use other apps. A song of five minutes is ready in about two minutes.
 6. **The pads:** tap them and listen. If the count feels wrong, open **Does the beat feel wrong?** and correct it there. Then press **Download .rmxl**,
    or **Send to Remixlive** on an iPhone or iPad.
 7. **The music:** listen, find your key with **Transpose − +**, and press **Download .mp3**.
+8. **Something is still wrong?** Press **Report it** below the pads or the music. The maker of the site can then hear what went wrong. [What happens with a report](#when-it-gets-a-song-wrong)
 
 You want both from the same song? When the first is ready, press **Take the voice out too** or **Make the beats too**. Your song is still chosen.
 
@@ -194,11 +196,29 @@ flowchart TD
 Three of the steps use small neural networks that were trained to hear: **Beat This!** finds beats, one model of **Demucs** takes the drums out and another
 one the voice. Everything else is normal code with fixed rules, so the same song on the same computer always gives the same pads. There is no chat AI in it and no paid service.
 
-**Where it runs.** On the website, every song gets its own rented server. It is started for this one song and deleted after 12 minutes at the
+**Where it runs.** On the website, every song gets its own rented server. It is started for this one song and deleted after 25 minutes at the
 latest. A copy of the finished files waits a little longer, one to two days, so a phone that was in another app still gets them.
 Another key is made on your own phone or computer. If you install the program at home, everything runs there. Both use the same code in [`backend/app`](backend/app).
 
 More: [how it works](docs/03-how-it-works.md) · [the rented servers](docs/11-the-servers.md) · [the website behind the scenes](docs/06-the-website.md).
+
+### When it gets a song wrong
+
+No program hears every song right. So every visitor can report a song, and each report becomes a test for the engine.
+
+```mermaid
+flowchart LR
+  A["A visitor presses<br/><b>Report it</b>"] --> B["The song, the beat<br/>and a few words<br/>arrive"]
+  B --> C["You listen<br/>on the page<br/><b>/reports</b>"]
+  C --> D["<b>npm run reports</b><br/>brings them to<br/>your computer"]
+  D --> E["<b>try_reports.py</b><br/>shows the old beat<br/>and the new one"]
+  E --> F["You change<br/>a rule in<br/>backend/app"]
+  F --> E
+  F --> G["All tests pass:<br/>publish"]
+```
+
+**The engine does not learn by itself.** A person listens, finds the reason and changes a rule. Then the script tries all reported songs again. So you see at once
+whether the change helps this song, and whether it spoils another one. All about it: [when a beat is wrong](docs/12-when-a-beat-is-wrong.md).
 
 ## 5. What it can and cannot do
 
@@ -209,7 +229,7 @@ More: [how it works](docs/03-how-it-works.md) · [the rented servers](docs/11-th
 - **The drums are never perfectly clean.** They are taken out of a finished recording, so a little voice or keyboard stays in.
 - **The voice never goes out completely** either, and backing singers go out together with the lead singer.
 - **A new key sounds best in small steps:** one to three half steps up or down. From four on you hear it.
-- **It can count wrong.** Half or double speed, or a beat 1 that is one beat off, happens. The page has buttons for that, and a new version takes half a minute.
+- **It can count wrong.** Half or double speed, or a beat 1 that is one beat off, happens. The page has buttons for that, and a new version takes half a minute. If that does not help, [report the song](#when-it-gets-a-song-wrong).
 - **It cannot hear if a beat is beautiful.** It finds the parts that repeat best. You know which one the church remembers.
 - **No steady drums, no pads.** For a prayer with soft cymbals it says so. The music without the voice works there too.
 - **One song at a time.** For songs that run into each other without a break, make them one by one, or take [way C](#c-with-an-ai-assistant).
@@ -232,13 +252,14 @@ worship-beat-toolkit/
 │   │   ├── pack.py         7 · write and check the .rmxl file
 │   │   ├── track.py        8 · song minus voice, as an MP3
 │   │   └── rmxl/           an empty Remixlive project that pack.py fills
+│   ├── try_reports.py      today's engine on the songs that visitors reported
 │   ├── tests/
 │   └── requirements.txt
 ├── frontend/               the page, in Next.js
-│   ├── app/                the page, the shop, the invoices, and app/api: seven server routes
-│   ├── components/         the parts of the page: song, pads, music, plan, questions
-│   ├── lib/                the logic: who may make a song, servers, payment, sound, another key
-│   ├── scripts/            prepares the server image for the website
+│   ├── app/                the page, the shop, the reports, the invoices, and app/api: nine server routes
+│   ├── components/         the parts of the page: song, pads, music, report, plan, questions
+│   ├── lib/                the logic: who may make a song, servers, payment, the sound of a video, another key
+│   ├── scripts/            the server image, the owner's account and link, and bringing the reports home
 │   └── tests/
 ├── skills/                 instructions and scripts for Claude Code and Codex
 ├── docs/                   the guides, numbered in reading order
@@ -310,6 +331,7 @@ What is tested and what is not: [testing](docs/07-testing.md).
 | [09 · Changing the key](docs/09-changing-the-key.md) | you want to sing the song higher or lower, and know what a key is |
 | [10 · Music without the voice](docs/10-music-without-the-voice.md) | you want to sing over the music: how it works, why it is made this way, how good it is |
 | [11 · The rented servers](docs/11-the-servers.md) | you want to know where your song is worked on, how long it takes and what it costs |
+| [12 · When a beat is wrong](docs/12-when-a-beat-is-wrong.md) | a song came out wrong: what you can do, and how a report makes the engine better |
 
 ## 9. Words you will see
 
@@ -344,8 +366,15 @@ So that the free songs are shared fairly: one in each tab for every Google accou
 On your own computer there is no sign-in.
 
 **Where does my song go?**
-On the website: to [a server that works only for you](docs/11-the-servers.md) and is deleted after 12 minutes at the latest, with your song on it. The finished
-files are deleted after two days at the latest. On your own computer: nowhere.
+On the website: to [a server that works only for you](docs/11-the-servers.md) and is deleted after 25 minutes at the latest, with your song on it. The finished
+files are deleted after two days at the latest. Only if you report a song, the maker of the site gets it, and it is deleted from the site after 60 days. On your own computer: nowhere.
+
+**My video is very big. Does it work?**
+Yes, up to 900 MB. The pictures make a video big, and nobody needs them here. Your phone or computer takes out only the sound of the part you chose and sends that:
+about 20 MB for 15 minutes. [How that works](docs/06-the-website.md#big-videos).
+
+**The beat is wrong. What can I do?**
+First open **Does the beat feel wrong?** and try half or double speed, or another beat 1. Still wrong? Press **Report it**. Nothing is sent before you press that button.
 
 **Can I change the key of the drum pads?**
 You do not need to. Drums have no key, so the pads fit every key of the song. Only the music has to move.

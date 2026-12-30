@@ -36,6 +36,7 @@ The two Demucs models are checked before they are opened. Their SHA-256 numbers 
 | [Next.js](https://github.com/vercel/next.js), [React](https://github.com/facebook/react) | the page | MIT |
 | [@vercel/sandbox](https://github.com/vercel/sandbox), [@vercel/blob](https://github.com/vercel/storage) | servers for the songs, store for the counter | Apache-2.0 |
 | [jose](https://github.com/panva/jose) | checks the Google sign-in | MIT |
+| [Mediabunny](https://github.com/Vanilagy/mediabunny) | takes the sound out of a video, on your own device | MPL-2.0 |
 | [fflate](https://github.com/101arrowz/fflate) | opens the pack in the browser | MIT |
 | [Signalsmith Stretch](https://github.com/Signalsmith-Audio/signalsmith-stretch) | makes the music longer or shorter for another key | MIT |
 | [wasm-media-encoders](https://github.com/arseneyr/wasm-media-encoders) | writes the MP3 in another key. Inside is [LAME](https://lame.sourceforge.io/), unchanged | MIT, LAME: LGPL |

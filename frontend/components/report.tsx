@@ -21,7 +21,7 @@ export function Report({ want, job, said, made }: { want: Want; job: Job; said?:
       setShare(null);
     }
   };
-  if (sent) return <p className="good" role="status">Thank you! Your report has arrived.{sent.song ? "" : " The song itself was not on this device any more, so only the rest was sent."}</p>;
+  if (sent) return <p className="good" role="status">Thank you! Your report has arrived.{sent.song ? "" : " Only the song itself is missing: it is not on this device any more, or it is too big."}</p>;
   return (
     <div className="report">
       {!said && (

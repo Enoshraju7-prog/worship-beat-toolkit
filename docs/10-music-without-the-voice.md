@@ -117,8 +117,8 @@ A song of five minutes on the website:
 | Write the MP3 | 6 seconds |
 | Fetch the file, 12 MB | a few seconds, or about 45 on a slow connection |
 
-- **The longest part, 12 minutes:** about 3 minutes of work. The server lives for 12.
-- **Another key:** 3 to 4 seconds for two minutes of music on a new Mac, 15 seconds for twelve minutes. An older phone needs longer.
+- **The longest part, 15 minutes:** about 4 minutes of work. Its server lives for 25.
+- **Another key:** 3 to 4 seconds for two minutes of music on a new Mac, 20 seconds for fifteen minutes. An older phone needs longer.
 
 What that costs: [the rented servers](11-the-servers.md#what-it-costs).
 
