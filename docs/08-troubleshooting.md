@@ -36,6 +36,7 @@ flowchart TD
 | *Choose at least 20 seconds*, *Choose at most 15 minutes* | Change the start or the end. |
 | *This file could not be read* | Save it as MP3, M4A or WAV and try again. Files with copy protection do not work. |
 | *Sign in first*, *Sign in with Google to make your free song* | Press **Sign in with Google**. After that the box for your song appears. |
+| You press the Google button and nothing happens | An ad or pop-up blocker stops Google’s window. Chrome then asks in its own window at the top of the page. If nothing appears there either, turn the blocker off for this page and load it again. |
 | *Your free song is used* | Every Google account gets one song free in each tab of the website. On [your own computer](01-quick-start.md#b-your-own-mac) there is no limit. |
 | *This month's songs have all been made* | The computing time of the month is used up. The message says when there is room again. |
 | *Many songs are being made right now* | Wait two minutes and try again. |

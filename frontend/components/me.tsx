@@ -1,5 +1,6 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { stuck, way } from "@/lib/signin.ts";
 import { both, send, songs, type Songs } from "@/lib/talk.ts";
 import { Icon, Mark } from "./icons.tsx";
 
@@ -28,8 +29,8 @@ type Google = { accounts: { id: { initialize(o: object): void; renderButton(el: 
 
 export function MeProvider({ children }: { children: ReactNode }) {
   const [me, set] = useState<Me | null>(null);
-  const [note, setNote] = useState(""), [hello, setHello] = useState<Note | null>(null);
-  const dialog = useRef<HTMLDialogElement>(null), spot = useRef<HTMLDivElement>(null), done = useRef<(ok: boolean) => void>(null);
+  const [note, setNote] = useState(""), [ours, setOurs] = useState(false), [hello, setHello] = useState<Note | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null), spot = useRef<HTMLDivElement>(null), done = useRef<(ok: boolean) => void>(null), wait = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const look = useCallback(async () => {
     try {
@@ -68,14 +69,18 @@ export function MeProvider({ children }: { children: ReactNode }) {
   const signIn = useCallback(async () => {
     const id = me?.google;
     if (!id) return true;
-    setNote("");
+    const how = way(window);
+    setNote(how === "none" ? stuck(how) : "");
+    setOurs(location.pathname === "/us");
     dialog.current?.showModal();
     try {
       await script("https://accounts.google.com/gsi/client");
       const g = (window as unknown as { google: Google }).google.accounts.id;
       g.initialize({
-        client_id: id, ux_mode: "popup",
+        client_id: id, ux_mode: "popup", use_fedcm_for_button: how === "browser",
         callback: async ({ credential }: { credential: string }) => {
+          clearTimeout(wait.current);
+          setNote("");
           const r = await send("/api/me", { credential });
           if (!r.ok) return setNote(r.data.error ?? "Please try again.");
           await look();
@@ -85,7 +90,10 @@ export function MeProvider({ children }: { children: ReactNode }) {
         },
       });
       spot.current!.replaceChildren();
-      g.renderButton(spot.current!, { theme: document.documentElement.dataset.theme === "dark" ? "filled_black" : "outline", size: "large", shape: "pill", text: "continue_with", width: 260 });
+      g.renderButton(spot.current!, { theme: document.documentElement.dataset.theme === "dark" ? "filled_black" : "outline", size: "large", shape: "pill", text: "continue_with", width: 260,
+        // Google never says that its window failed, so we say it ourselves after a while
+        click_listener: () => { clearTimeout(wait.current); wait.current = setTimeout(() => setNote(stuck(how)), 12_000); },
+      });
     } catch {
       setNote("The Google button did not load. Check your connection or your ad blocker.");
     }
@@ -101,10 +109,10 @@ export function MeProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx value={{ me, look, signIn, leave, use, hello }}>
       {children}
-      <dialog ref={dialog} className="card sheet" aria-labelledby="signin-title" onClose={() => (done.current?.(false), (done.current = null))}>
+      <dialog ref={dialog} className="card sheet" aria-labelledby="signin-title" onClose={() => (clearTimeout(wait.current), done.current?.(false), (done.current = null))}>
         <button className="round x" aria-label="Close" onClick={() => dialog.current?.close()}><Icon name="close" /></button>
-        <h2 id="signin-title">Sign in to make your free song</h2>
-        <p>Every Google account gets two free songs: one with beats, and one without the voice. We use the sign-in only to count songs. We don’t keep your name or e-mail.</p>
+        <h2 id="signin-title">{ours ? "Sign in to the private page" : "Sign in to make your free song"}</h2>
+        <p>{ours ? "Use the Google account that may open this page. We use the sign-in only to know that it is you. We don’t keep your name or e-mail." : "Every Google account gets two free songs: one with beats, and one without the voice. We use the sign-in only to count songs. We don’t keep your name or e-mail."}</p>
         <div ref={spot} className="google" />
         {note && <p className="bad" role="alert">{note}</p>}
       </dialog>

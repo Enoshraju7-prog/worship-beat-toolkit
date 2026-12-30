@@ -3,6 +3,7 @@ import { strToU8, zipSync } from "fflate";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Deck, type Pad } from "../lib/play.ts";
+import { stuck, way } from "../lib/signin.ts";
 import { linkTime, readTime, showLength, showTime, videoId } from "../lib/time.ts";
 
 test("times the way people write them", () => {
@@ -70,4 +71,13 @@ test("the finished file is opened again for the pads on the page", async () => {
   const s = sounds.get(1)!;
   assert.equal(s.length, frames);
   assert.ok(Math.abs(s.getChannelData(0)[7] - 0.5) < 0.001 && Math.abs(s.getChannelData(1)[7] + 0.5) < 0.001);
+});
+
+test("signing in still works when a blocker took the pop-ups away", () => {
+  const open = () => null, IdentityCredential = class {};
+  assert.equal(way({ open, IdentityCredential }), "popup");
+  assert.equal(way({ open }), "popup"); // Safari and Firefox
+  assert.equal(way({ open: undefined, IdentityCredential }), "browser"); // Chrome asks by itself
+  assert.equal(way({ open: undefined }), "none");
+  for (const w of ["popup", "browser", "none"] as const) assert.match(stuck(w), /blocker/);
 });
