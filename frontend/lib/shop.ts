@@ -8,7 +8,7 @@ import { change, load } from "./store.ts";
 const DAY = 86_400_000, INDIA = 5.5 * 3_600_000;
 
 export type Settings = { open: boolean; price: number; songs: number; days: number; upi: string; name: string; address: string; phone: string; mail: string; noGst: boolean };
-export const START: Settings = { open: false, price: 250, songs: 5, days: 30, upi: "", name: "", address: "", phone: "", mail: "", noGst: false };
+export const START: Settings = { open: false, price: 1000, songs: 8, days: 30, upi: "", name: "", address: "", phone: "", mail: "", noGst: false };
 let known: { at: number; s: Settings } | null = null;
 
 /** the page asks for them all the time, so they are remembered for half a minute */

@@ -4,7 +4,7 @@ import { cookies, headers } from "next/headers";
 import { clientId } from "./google.ts";
 import { HOME } from "./home.ts";
 import { seal, unseal } from "./keys.ts";
-import { FREE, type Visitor } from "./limits.ts";
+import { FREE, noLimit, type Visitor } from "./limits.ts";
 import { network } from "./network.ts";
 import { SONGS, planOf } from "./pay.ts";
 import { change, forFree, inPlan, person } from "./people.ts";
@@ -17,6 +17,7 @@ export async function visitor(): Promise<Visitor> {
   if (HOME) return { kind: "home", who: "home" };
   const jar = await cookies(), h = await headers();
   if (await isOwner()) return { kind: "owner", who: "owner" };
+  if (await isFriend()) return { kind: "friend", who: (await signedIn())!.who };
   const bought = await fromCode(codes(jar.get("codes")?.value));
   if (bought) return bought;
   const net = network(h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0].trim() ?? "local");
@@ -61,16 +62,22 @@ export async function signedIn() {
   return who && mail ? { who, mail } : null;
 }
 
-/** no limit: on a device that opened the private link, and for the accounts in OWNER_ACCOUNTS (npm run owner-account) */
-export async function isOwner() {
-  if (HOME) return false;
-  const mail = (await signedIn())?.mail, accounts = (process.env.OWNER_ACCOUNTS ?? "").split(",").map((s) => s.trim());
-  return !!unseal("owner", (await cookies()).get("owner")?.value) || (!!mail && accounts.includes(mail));
+/** is the account of this visitor in one of the two lists? They hold codes, no addresses: npm run account-code */
+async function listed(list = "") {
+  const mail = (await signedIn())?.mail;
+  return !HOME && !!mail && list.split(",").some((s) => s.trim() === mail);
 }
+
+/** no limit, and the shop: on a device that opened the private link, and for the accounts in OWNER_ACCOUNTS */
+export const isOwner = async () => !HOME && (!!unseal("owner", (await cookies()).get("owner")?.value) || (await listed(process.env.OWNER_ACCOUNTS)));
+/** no limit too, but not the shop: family and friends of the owner */
+export const isFriend = () => listed(process.env.FRIEND_ACCOUNTS);
+/** the private page for songs from YouTube links is for both */
+export const isOneOfUs = async () => (await isOwner()) || (await isFriend());
 
 /** a song is finished: it counts once, however often the page asks. false = this visitor has no song left */
 export async function count(v: Visitor, id: string, want: Want) {
-  if (v.kind === "owner" || v.kind === "home") return true;
+  if (noLimit(v)) return true;
   if (v.kind === "nobody") return false;
   const ok = await change(v.who, (p) => {
     if (p.made.some((m) => m.id === id)) return "same";

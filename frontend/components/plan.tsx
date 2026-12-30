@@ -1,14 +1,14 @@
 "use client";
 import { useState } from "react";
 import { send } from "@/lib/talk.ts";
-import { script, useMe } from "./me.tsx";
+import { noLimit, script, useMe } from "./me.tsx";
 import { Upi } from "./upi.tsx";
 
 type Checkout = new (o: object) => { open(): void; on(e: string, f: () => void): void };
 
 export function Plan() {
   const { me } = useMe();
-  if (!me || me.kind === "home" || me.kind === "owner") return null;
+  if (!me || me.kind === "home" || noLimit(me)) return null;
   return (
     <section className="block" id="plan" aria-labelledby="plan-title">
       <h2 id="plan-title">One song is free in each tab</h2>

@@ -1,0 +1,53 @@
+import { random, songId } from "@/lib/keys.ts";
+import { wrongPart } from "@/lib/part.ts";
+import { elsewhere, foreign, isId, read, reply } from "@/lib/reply.ts";
+import { arrived, linkToFetch, linkToSend } from "@/lib/store.ts";
+import { videoId } from "@/lib/time.ts";
+import { DAYS, add, again, drop, helperSeen, look, progress, room } from "@/lib/us.ts";
+import { isOneOfUs } from "@/lib/visitor.ts";
+
+const NO = () => reply({ error: "This page is private. Sign in with your own Google account." }, 403);
+const LATER = (e: unknown) => (console.error("us", e instanceof Error ? e.message : e), reply({ error: "Please try again in a moment." }, 503));
+
+/** the private page asks this every few seconds: the songs, how far they are, and whether the Mac is awake */
+export async function GET(req: Request) {
+  if (elsewhere(req) || !(await isOneOfUs())) return NO();
+  try {
+    const [{ all, cold }, seen] = await Promise.all([look(), helperSeen()]);
+    const songs = await Promise.all(all.map(async (e) => (e.state === "working" ? { ...e, now: await progress(e.id) } : e)));
+    return reply({ songs, helper: seen && Date.now() - seen, cold });
+  } catch (e) {
+    return LATER(e);
+  }
+}
+
+export async function POST(req: Request) {
+  if (foreign(req) || !(await isOneOfUs())) return NO();
+  const b = await read(req), mine = () => songId(/^[0-9a-f]{32}$/.test(String(b.ask)) ? String(b.ask) : random(16));
+  try {
+    if (b.do === "file") { // first the file goes into the store, then comes the order for it, with the same word
+      const size = Math.floor(Number(b.size)), no = await room(size);
+      return no ? reply({ error: no }, 413) : reply({ put: await linkToSend(mine(), size, DAYS) });
+    }
+    if (b.do === "add") {
+      const start = Number(b.start), end = Number(b.end), skip = Number(b.skip ?? 0), name = String(b.name ?? "").replace(/\s+/g, " ").trim().slice(0, 60);
+      const wrong = wrongPart(start, end) ?? (!(skip > -1) || skip > start ? "Check the start and end times." : null), id = mine(), video = b.file ? undefined : videoId(String(b.link).slice(0, 300));
+      if (video === null) return reply({ error: "That does not look like a YouTube link." }, 400);
+      if (wrong) return reply({ error: wrong }, 400);
+      const file = video ? undefined : await arrived(id);
+      if (file === 0) return reply({ error: "The file did not arrive completely. Please send it again." }, 409);
+      return (await add({ id, ...(video ? { video } : { file, skip }), start, end, name, want: b.want === "track" ? "track" : "pads" })) ? reply({ id }) : reply({ error: "Many songs are waiting already. Let the Mac make those first." }, 429);
+    }
+    if (!isId(b.id)) return reply({ error: "This song is not in the list." }, 404);
+    if (b.do === "drop") return await drop(b.id), reply({ ok: true });
+    if (b.do === "again") {
+      const speed = Number(b.speed ?? 1), move = Number(b.move ?? 0);
+      if (![0.5, 1, 2].includes(speed) || !Number.isInteger(move) || Math.abs(move) > 5) return reply({ error: "That is not possible." }, 400);
+      return (await again(b.id, speed, move)) ? reply({ ok: true }) : reply({ error: "This song is not in the list any more." }, 404);
+    }
+    if (b.do === "open") return (await look()).all.find((e) => e.id === b.id)?.made ? reply({ file: await linkToFetch(b.id) }) : reply({ error: "This song is not finished yet." }, 409);
+    return reply({ error: "Please use the page itself." }, 400);
+  } catch (e) {
+    return LATER(e);
+  }
+}

@@ -5,7 +5,7 @@ import { beforeEach, test } from "node:test";
 
 const start = await import("../app/api/start/route.ts"), open = await import("../app/api/open/route.ts"), me = await import("../app/api/me/route.ts");
 const code = await import("../app/api/code/route.ts"), shop = await import("../app/api/shop/route.ts");
-const { seal } = await import("../lib/keys.ts"), { invoice } = await import("../lib/shop.ts");
+const { seal } = await import("../lib/keys.ts"), { invoice, settings } = await import("../lib/shop.ts");
 const SHOP = { price: "250", songs: "5", days: "30", upi: "beats.test@okbank", name: "Test Seller", address: "Street 1\n Hyderabad ", phone: "098765 43210", mail: "", open: true };
 const DAY = 86_400_000;
 
@@ -30,6 +30,11 @@ beforeEach(async () => {
   assert.equal((await owner({ do: "save", ...SHOP })).code, 200);
 });
 
+test("the shop begins with 8 songs for 1,000 rupees, and it is closed", async () => {
+  world.files.clear();
+  const { open, price, songs, days } = await settings(true);
+  assert.deepEqual([open, price, songs, days], [false, 1000, 8, 30]);
+});
 test("nobody but the owner can see or change the shop", async () => {
   for (const cookie of [null, "me", "me.forged-forged-forged-forged-forged"]) {
     if (cookie) world.jar.set("owner", cookie);

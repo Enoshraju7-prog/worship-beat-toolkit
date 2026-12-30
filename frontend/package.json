@@ -13,7 +13,8 @@
     "test": "node --test --test-timeout=30000 'tests/*.test.ts'",
     "server-image": "node --env-file=.env.local scripts/server-image.mjs",
     "owner-link": "node --env-file=.env.local scripts/owner-link.mjs",
-    "owner-account": "node --env-file=.env.local scripts/owner-account.mjs",
+    "account-code": "node --env-file=.env.local scripts/account-code.mjs",
+    "helper-key": "node --env-file=.env.local scripts/helper-key.mjs",
     "reports": "node --env-file=.env.local scripts/reports.mjs"
   },
   "engines": {
@@ -21,6 +22,7 @@
   },
   "dependencies": {
     "@vercel/blob": "^3.0.1",
+    "@vercel/functions": "^4.0.9",
     "@vercel/sandbox": "^5.4.1",
     "fflate": "^0.8.4",
     "jose": "^6.3.1",

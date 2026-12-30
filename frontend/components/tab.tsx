@@ -3,11 +3,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { forget, inPocket, note, noted, pocket, store, stored } from "@/lib/device.ts";
 import type { Piece } from "@/lib/only-sound.ts";
 import { Told, alive, carry, newAsk, send, type Job, type Made, type Now, type Want } from "@/lib/talk.ts";
+import { readPart } from "@/lib/part.ts";
 import { BIGGEST, LONGEST, SHORTEST, SMALL, readTime, showLength, videoId } from "@/lib/time.ts";
-import { useMe } from "./me.tsx";
+import { noLimit, useMe } from "./me.tsx";
 import { Pack } from "./pack.tsx";
 import { Report, useReport } from "./report.tsx";
 import { Song, type Chosen } from "./song.tsx";
+import { useAwake, useStay } from "./stay.ts";
 import { WANTS, type State } from "./tabs.tsx";
 import { Working } from "./working.tsx";
 
@@ -69,33 +71,22 @@ export function Tab({ want, open, song, set, clear, say, waits, too }: Props) {
   }, [go, want]);
 
   const sending = view.kind === "busy" && !view.now.sent && !view.link;
-  useEffect(() => {
-    if (!sending) return;
-    const stay = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", stay);
-    return () => window.removeEventListener("beforeunload", stay);
-  }, [sending]);
   const busy = view.kind === "busy";
+  useStay(sending);
+  useAwake(busy);
   useEffect(() => {
     if (!busy) return;
     const top = panel.current!.parentElement!; // the first line says what to do now
     if (top.getBoundingClientRect().top < 0) top.scrollIntoView();
-    let lock: Promise<WakeLockSentinel | null | undefined>; // a phone that goes dark would stop the sending
-    const hold = () => void (document.visibilityState === "visible" && (lock = Promise.resolve(navigator.wakeLock?.request("screen")).catch(() => null)));
-    hold();
-    document.addEventListener("visibilitychange", hold);
-    return () => (document.removeEventListener("visibilitychange", hold), void lock?.then((l) => l?.release()));
   }, [busy]);
 
   const make = async () => {
-    const start = readTime(part.from), end = readTime(part.to), stop = (text: string, field?: "from" | "to") => (setTrouble({ text, field }), field && document.getElementById(field)?.focus());
+    const times = readPart(part.from, part.to), stop = (text: string, field?: "from" | "to") => (setTrouble({ text, field }), field && document.getElementById(field)?.focus());
     setTrouble(null);
     if (link !== null ? !videoId(link) : !file) return stop(link !== null ? "Paste a YouTube link first." : "Choose the song first.");
     if (file && file.size > BIGGEST << 20) return stop(`This file is bigger than ${BIGGEST} MB. Use the audio of the song instead, for example an MP3.`);
-    if (start === null) return stop("Write the start like 1:30.", "from");
-    if (end === null) return stop("Where does the song end? Write it like 4:45.", "to");
-    if (end - start < SHORTEST) return stop(end <= start ? "The end must come after the start." : `Choose at least ${SHORTEST} seconds. A whole song works best.`, "to");
-    if (end - start > LONGEST) return stop(`That is ${showLength(end - start)}. Choose at most ${LONGEST / 60} minutes.`, "to");
+    if ("text" in times) return stop(times.text, times.field);
+    const { start, end } = times;
     window.dispatchEvent(new Event("quiet"));
     const { over } = run.current, halt = new AbortController(), big = !!file && file.size > SMALL << 20;
     const say = (step: string, share: number) => halt.signal.aborted || setView({ kind: "busy", now: { step, share, sent: false, lost: false }, link: link !== null, cut: big, long: end - start });
@@ -155,7 +146,7 @@ export function Tab({ want, open, song, set, clear, say, waits, too }: Props) {
           </>
         ) : (
           <form onSubmit={(e) => (e.preventDefault(), void make())} noValidate>
-            <Song song={song} set={(news) => (set(news), ("file" in news || "link" in news) && setTrouble(null))} bad={trouble?.field} home={home} wait={!me} />
+            <Song song={song} set={(news) => (set(news), ("file" in news || "link" in news) && setTrouble(null))} bad={trouble?.field} links={home} wait={!me} us={noLimit(me)} />
             {chosen && (
               <div className="step">
                 <span className="n">3</span>
@@ -170,7 +161,7 @@ export function Tab({ want, open, song, set, clear, say, waits, too }: Props) {
             )}
             {trouble && reports && <details className="fix"><summary>Should this song work? Report it</summary><Report key={trouble.job!.ask} want={want} job={trouble.job!} said={trouble.text} /></details>}
             <button className="btn main big" disabled={!chosen || waits}>{WANTS[want].make}{chosen && length >= SHORTEST && length <= LONGEST ? <small>{showLength(length)}</small> : null}</button>
-            <p className="small center">{waits ? "Your song in the other tab is still being made. You can start here when it is ready." : me?.kind === "owner" ? "No limit for you." : me?.kind === "free" ? (me.left[want] ? "This song is free." : "Your free song in this tab is used.") : me?.kind === "plan" ? `${me.left[want]} of ${me.songs} songs left.` : " "}{me?.account && <button type="button" className="link show-s" onClick={() => void leave()}>Sign out</button>}</p>
+            <p className="small center">{waits ? "Your song in the other tab is still being made. You can start here when it is ready." : noLimit(me) ? "No limit for you." : me?.kind === "free" ? (me.left[want] ? "This song is free." : "Your free song in this tab is used.") : me?.kind === "plan" ? `${me.left[want]} of ${me.songs} songs left.` : " "}{me?.account && <button type="button" className="link show-s" onClick={() => void leave()}>Sign out</button>}</p>
           </form>
         )}
       </div>
