@@ -12,9 +12,10 @@ const RIGHTS: [string, string] = ["May I use any song?", "Use only recordings th
 const WEBSITE = [
   OPEN,
   ["Can I use other apps while I wait?", "Yes, as soon as the page says that your song is sent. A song of five minutes needs about two minutes. Was the page closed? Open it again on the same phone within a day: it goes on where it was."],
+  ["My video is very big. Can I use it?", "Yes, up to 900 MB. Your own phone or computer takes only the sound of the part you chose out of the video and sends that. For 15 minutes of music this is about 20 MB, so it also works with mobile data."],
   BEST, TRACK, TWO, KEY, CLEAN,
   ["Why can’t I paste a YouTube link?", "YouTube does not allow other websites to download its videos or take the sound out of them, and it blocks our server. So choose a file of the song. Is the video on your own channel? Then you can download it in YouTube Studio: open Content, go to the video, open its menu and choose Download."],
-  ["What happens to my song?", "It goes to a server that works only for you. That server is deleted after 12 minutes at the latest, with your song on it. The finished file waits for you a little longer and is deleted after two days at the latest. We also keep a code that counts your songs and, if you buy songs, your invoice."],
+  ["What happens to my song?", "It goes to a server that works only for you. That server is deleted after 25 minutes at the latest, with your song on it. The finished file waits for you a little longer and is deleted after two days at the latest. We also keep a code that counts your songs and, if you buy songs, your invoice."],
   RIGHTS,
 ];
 const HOME = [

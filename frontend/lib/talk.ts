@@ -5,9 +5,10 @@ import type { Kind } from "./play.ts";
 
 /** pads = the drums for Remixlive, track = the music without the voice. One order makes one of them */
 export type Want = "pads" | "track";
-export type Order = { start: number; end: number; name: string; want?: Want; link?: string };
-/** stays on this device, so the page can go on after it slept or was loaded again */
-export type Job = { ask: string; order: Order; at: number; lives: number; id?: string; url?: string; key?: string; sent?: boolean; here?: boolean };
+/** skip = the sent sound is only a piece of the song. It begins at this second */
+export type Order = { start: number; end: number; name: string; want?: Want; link?: string; skip?: number };
+/** stays on this device, so the page can go on after it slept or was loaded again. `song` finds the sound that was sent, `id` its server */
+export type Job = { ask: string; song?: string; order: Order; at: number; lives: number; id?: string; url?: string; key?: string; sent?: boolean; here?: boolean };
 export type PadInfo = { number: number; kind: Kind; bars: number; beats: number; seconds: number; from: number; level: number; word: "full" | "medium" | "soft"; rest: boolean };
 /** size = the bytes of the finished file */
 type Song = { name: string; start: number; end: number; size: number };
@@ -23,13 +24,13 @@ export type Status = { state: "waiting" | "working" | "done" | "failed"; step: s
 export type Made = { result: Result; bytes: Uint8Array; job?: Job };
 export type Now = { step: string; share: number; sent: boolean; lost: boolean };
 
-/** a clear answer in words the visitor can read. It ends the song */
+/** a clear answer in words the visitor can read. It ends the song. `wrong` = the engine could not do it, so the song can be reported */
 export class Told extends Error {}
 const told = (d: { error?: string; plan?: boolean; signin?: boolean }) => Object.assign(new Told(d.error), { plan: d.plan, signin: d.signin });
 
 export const nap = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export const newAsk = () => crypto.randomUUID().replaceAll("-", "");
-/** the server of a song lives 12 minutes. A little earlier we stop counting on it */
+/** the server of a song lives for a quarter of an hour or longer. A little earlier we stop counting on it */
 export const alive = (job?: Job) => !!job?.id && Date.now() - job.at < job.lives - 30_000;
 const auth = (key?: string) => ({ Authorization: `Bearer ${key}` });
 
@@ -72,7 +73,7 @@ async function open(job: Job): Promise<Place | "working" | "gone" | null> {
   if (r.ok) return r.data;
   if (r.status === 409) return "working";
   if (r.status === 410) return "gone";
-  if (r.status && r.status < 500) throw told(r.data);
+  if (r.status && r.status < 500) throw Object.assign(told(r.data), { wrong: r.status === 422 });
   return null;
 }
 
@@ -120,7 +121,7 @@ function upload(job: Job, file: Blob, have: Record<string, number>, pace: Pace, 
     x.onloadend = () => {
       clearTimeout(still);
       signal?.removeEventListener("abort", stop);
-      if (x.status === 413) return no(new Told("This file is too big. The limit is 300 MB."));
+      if (x.status === 413) return no(new Told("This file is too big. The limit is 900 MB."));
       done(x.status === 200);
     };
     signal?.addEventListener("abort", stop);
@@ -150,7 +151,7 @@ async function fromServer(job: Job, key: string, size: number, pace: Pace, share
 }
 
 /** the copy in the store: one line about the song, then the file */
-async function fromStore(link: string) {
+export async function fromStore(link: string) {
   try {
     const all = new Uint8Array(await (await fetch(link, { signal: AbortSignal.timeout(120_000) })).arrayBuffer()), cut = all.indexOf(10);
     return { song: JSON.parse(new TextDecoder().decode(all.subarray(0, cut))) as Status, bytes: all.slice(cut + 1) };
@@ -206,7 +207,7 @@ export async function carry(job: Job, { file, say, note, signal, after = 0, paus
     const s = await status(job);
     if (s) {
       (lost = 0), (up = true), (seen = Date.now());
-      if (s.state === "failed") throw new Told(s.error ?? "");
+      if (s.state === "failed") throw Object.assign(new Told(s.error ?? ""), { wrong: true });
       if (s.state === "waiting" && !byLink) {
         if (!file) throw new Told("Your song did not arrive completely. Please choose it again.");
         const have = Object.keys(s.have ?? {}).length;
@@ -234,7 +235,7 @@ export async function carry(job: Job, { file, say, note, signal, after = 0, paus
     tell({ lost: !at }); // the website does not answer either, so it is the internet
     if (at === "working" && !up && ++shut > 5) throw new Told("This internet connection does not let you reach our song server. Please try another one, for example mobile data instead of Wi-Fi.");
     if (at === "gone") {
-      if (seen > job.at + job.lives - 60_000) throw new Told("Your song needed more than 12 minutes, so its server has stopped. A smaller file, for example an MP3, is sent faster.");
+      if (seen > job.at + job.lives - 60_000) throw new Told("This took too long, so the server has stopped. A smaller file, for example an MP3, is sent faster.");
       if ((!file && !byLink) || ++servers > 3) throw new Told("The server for this song has stopped before it was finished. Please make the song again.");
       Object.assign(job, { ask: newAsk(), id: undefined, sent: false }); // we were away for too long. The song itself is still here, so start again
       note?.(job);

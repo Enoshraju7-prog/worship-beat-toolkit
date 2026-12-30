@@ -3,15 +3,15 @@ import type { Now, Want } from "@/lib/talk.ts";
 import { Icon } from "./icons.tsx";
 import { WANTS } from "./tabs.tsx";
 
-const BEGIN = [["start", "Starting your server"], ["send", "Sending your song"]], END = [["file", "Getting your file"]];
+const BEGIN = [["sound", "Taking the sound out of your file"], ["start", "Starting your server"], ["send", "Sending your song"]], END = [["file", "Getting your file"]];
 const STEPS: Record<Want, string[][]> = {
   pads: [...BEGIN, ["listen", "Listening to the part you chose"], ["drums", "Separating the drums"], ["beat", "Finding the beat"], ["pads", "Cutting the pads"], ...END],
   track: [...BEGIN, ["voice", "Taking the voice out"], ["track", "Writing the MP3"], ...END],
 };
 
-/** the list of steps while a song is being made. `link` = it comes from YouTube, `long` = the seconds of the chosen part */
-export function Working({ want, now: { step, share, sent, lost }, link, long, home, cancel }: { want: Want; now: Now; link: boolean; long: number; home: boolean; cancel: () => void }) {
-  const steps = STEPS[want], at = steps.findIndex(([s]) => s === step), moves = share > 0 && share < 1; // sent, but not there yet: the bar wanders
+/** the list of steps while a song is being made. `link` = it comes from YouTube, `cut` = it was a big file, `long` = the seconds of the chosen part */
+export function Working({ want, now: { step, share, sent, lost }, link, cut, long, home, cancel }: { want: Want; now: Now; link: boolean; cut: boolean; long: number; home: boolean; cancel: () => void }) {
+  const steps = STEPS[want].filter(([s]) => s !== "sound" || cut), at = steps.findIndex(([s]) => s === step), moves = share > 0 && share < 1; // sent, but not there yet: the bar wanders
   const minutes = Math.round(0.5 + long / 220); // measured on the website, with saving the file
   const said = ([s, text]: string[]) => (s === "send" && link ? "Getting the song from YouTube" : s === "start" && home ? "Starting" : text);
   return (

@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 process.env.APP_SECRET = "only-for-the-tests-0123456789-0123456789";
 
 /** a rented machine. done = its song is finished, counted = and was given to the visitor, state = what it says before that */
-export type Machine = { alive?: boolean; done: boolean; counted: boolean; who: string; net: string; want?: string; cpu: number; at: number; state?: string; error?: string; quiet?: number; version?: number; dead?: boolean; have?: Record<string, number>; size?: number; env?: Record<string, string>; gave?: number };
+export type Machine = { alive?: boolean; done: boolean; counted: boolean; who: string; net: string; want?: string; cpu: number; at: number; state?: string; error?: string; quiet?: number; version?: number; dead?: boolean; lives?: number; have?: Record<string, number>; size?: number; env?: Record<string, string>; gave?: number };
 type World = { jar: Map<string, string>; ip: string; files: Map<string, { text: string; etag: string }>; machines: Map<string, Machine>; web: string; put?: () => Promise<void> };
 export const world: World = ((globalThis as unknown as { world: World }).world = { jar: new Map(), ip: "49.37.1.1", files: new Map(), machines: new Map(), web: "" });
 export const PADS = "the finished pads", TRACK = "the music without the voice";
@@ -38,16 +38,17 @@ const PRETEND: Record<string, string> = {
       constructor(name, m) { Object.assign(this, { name, m }); }
       get status() { return this.m.alive ? "running" : "stopped"; }
       get createdAt() { return new Date(this.m.at); }
+      get timeout() { return this.m.lives; }
       get tags() { return { who: this.m.who, net: this.m.net, want: this.m.want, ...(this.m.counted && { done: "1" }) }; }
       domain() { return w.web + "/" + this.name; }
       async writeFiles() {}
       async runCommand(c) { this.m.env = c.env; }
       async stop() { this.m.alive = false; }
       async update({ tags }) { this.m.counted = tags.done === "1"; }
-      static async create({ name, tags }) {
+      static async create({ name, tags, timeout }) {
         if (w.machines.has(name)) throw new Error("Status code 400 is not ok: A sandbox with the name '" + name + "' already exists for this project.");
         if (Object.keys(tags).length > 4) throw new Error("Vercel allows five tags, and the fifth one comes later: done");
-        const m = { alive: true, done: false, counted: false, who: tags.who, net: tags.net, want: tags.want, cpu: 60000, at: Date.now() };
+        const m = { alive: true, done: false, counted: false, who: tags.who, net: tags.net, want: tags.want, cpu: 60000, at: Date.now(), lives: timeout };
         w.machines.set(name, m);
         return new Sandbox(name, m);
       }

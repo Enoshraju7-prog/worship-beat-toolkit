@@ -27,7 +27,7 @@ import separate
 import track
 
 SR = 44100
-LONGEST = 12 * 60
+LONGEST = 15 * 60
 SHORTEST = 20
 
 
@@ -46,9 +46,10 @@ class Song:
     # --------------------------------------------------------------
     # State: the page asks for it about once a second
     # --------------------------------------------------------------
-    def __init__(self, start=0.0, end=None, name="", link=None, want="pads", after=None):
+    def __init__(self, start=0.0, end=None, name="", link=None, want="pads", skip=0.0, after=None):
         self.start, self.end, self.name, self.link = float(start), float(end) if end is not None else None, name, link
         self.want = want                                 # "pads" or "track"
+        self.skip = float(skip)                          # the page sent only a piece of the song. It begins at this second
         self.after = after                               # called with this song whenever a piece of work is over
         self.title, self.step, self.share, self.state = "", "", 0.0, "waiting"
         self.error, self.trace, self.result, self.version = None, None, None, 0
@@ -100,9 +101,9 @@ class Song:
 
     def from_file(self, path):
         self.say("fetch")
-        end = self.end if self.end and self.end > self.start else None
+        end = self.end - self.skip if self.end and self.end > self.start else None
         try:
-            self.x = fetch.decode(path, self.start, end, LONGEST)
+            self.x = fetch.decode(path, self.start - self.skip, end, LONGEST)
         except fetch.Refused:
             raise
         except Exception as e:

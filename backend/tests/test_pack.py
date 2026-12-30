@@ -99,7 +99,7 @@ def test_a_file_in_parts_that_is_no_song_gets_a_clear_answer(server):
     send = lambda p: ask(server, "POST", "/audio", "page", song[p[0]:p[1]], f"{p[0]}-{p[1]}/600000")[0]
     assert ask(server, "POST", "/fix", "page", b'{"speed":2}')[0] == 400
     assert ask(server, "POST", "/audio", "page", b"x" * 10, "0-20/600000")[0] == 409                 # says 20 bytes, brings 10
-    assert ask(server, "POST", "/audio", "page", b"x" * 10, "0-10/400000000")[0] == 413              # bigger than 300 MB
+    assert ask(server, "POST", "/audio", "page", b"x" * 10, "0-10/1000000000")[0] == 413             # bigger than 900 MB
     assert send(parts[3]) == 200
     s = json.loads(ask(server, "GET", "/status", "page")[1])
     assert s["state"] == "waiting" and s["have"] == {"300000": 100_000}                              # so a phone that slept knows what is missing

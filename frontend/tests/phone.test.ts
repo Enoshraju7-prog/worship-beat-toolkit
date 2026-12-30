@@ -248,11 +248,11 @@ describe("a clear answer ends the song", () => {
     world.machines.clear(), (calls = []);
     line = ({ path }) => {
       const m = [...world.machines.values()][0];
-      if (path === "/audio" && calls.filter((c) => c === "/audio").length === 3) (m.alive = false), (slow.at = Date.now() - 719_000);
+      if (path === "/audio" && calls.filter((c) => c === "/audio").length === 3) (m.alive = false), (slow.at = Date.now() - slow.lives + 1000);
       return "ok";
     };
     const slow = job();
-    await assert.rejects(carry(slow, { file: SONG, pause: 0 }), /more than 12 minutes/);
+    await assert.rejects(carry(slow, { file: SONG, pause: 0 }), /took too long/);
     assert.equal(world.machines.size, 1, "a second server would not be faster");
   });
   test("cancel stops at once", async () => {
@@ -311,6 +311,14 @@ describe("a forgotten server does not block the way", () => {
     assert.equal((await fresh()).code, 200);
     for (const m of world.machines.values()) Object.assign(m, { alive: false, cpu: 200_000 });
     assert.equal((await fresh()).code, 429);
+  });
+  test("all places are taken: a finished server that nobody looks at any more makes room", async () => {
+    const full = (quiet: number) => { world.machines.clear(); for (let i = 0; i < 9; i++) world.machines.set(`beats-${i}`, { alive: true, done: true, counted: true, who: `n-${i}`, net: `${i}`, cpu: 200_000, at: Date.now(), quiet }); };
+    full(300);
+    assert.equal((await fresh()).code, 200);
+    assert.equal([...world.machines.values()].filter((m) => m.alive).length, 9);
+    full(3); // somebody is still correcting the beat there
+    assert.equal((await fresh()).code, 503);
   });
   test("finished servers of other people do not take the places of working ones", async () => {
     for (let i = 0; i < 6; i++) world.machines.set(`beats-done${i}`, { alive: true, done: true, counted: true, who: `n-${i}`, net: `${i}`, cpu: 200_000, at: Date.now() });

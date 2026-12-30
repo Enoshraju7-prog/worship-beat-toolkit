@@ -32,7 +32,7 @@ TOKEN = os.environ["JOB_TOKEN"]
 PACK = os.environ["PACK_TOKEN"]                         # handed out by the web app once the song has been counted
 ORDER = json.loads(os.environ["JOB"])
 KEEP = os.environ.get("KEEP")                           # a link that can write exactly one file into the store. Not at home
-BIGGEST = 300 * 1024 * 1024
+BIGGEST = 900 * 1024 * 1024
 
 
 def keep(song):
@@ -49,7 +49,7 @@ def keep(song):
             time.sleep(wait)
 
 
-SONG = workflow.Song(ORDER.get("start", 0), ORDER.get("end"), ORDER.get("name", ""), ORDER.get("link"), ORDER.get("want", "pads"), after=keep)
+SONG = workflow.Song(ORDER.get("start", 0), ORDER.get("end"), ORDER.get("name", ""), ORDER.get("link"), ORDER.get("want", "pads"), ORDER.get("skip", 0), after=keep)
 
 
 class Upload:
@@ -149,7 +149,7 @@ class Page(BaseHTTPRequestHandler):
             again = UPLOAD.have.get(a) == size                  # it was here already, only our answer got lost
             if total > BIGGEST or size <= 0 or b - a != size or (SONG.state != "waiting" and not again):
                 self.close_connection = True
-                return self.answer(413 if total > BIGGEST else 409, {"error": "This file is too big. The limit is 300 MB." if total > BIGGEST else "Please start again."})
+                return self.answer(413 if total > BIGGEST else 409, {"error": "This file is too big. The limit is 900 MB." if total > BIGGEST else "Please start again."})
             left = size
 
             def blocks():

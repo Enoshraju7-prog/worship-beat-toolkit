@@ -16,7 +16,7 @@ export function Plan() {
         <div className="card offer">
           <h3>Free</h3>
           <p className="price">1 song<small> in each tab</small></p>
-          <p>One song as drum pads, and one without the voice. It can be the same song. Up to 12 minutes long, corrections are included.</p>
+          <p>One song as drum pads, and one without the voice. It can be the same song. Up to 15 minutes long, corrections are included.</p>
         </div>
         <div className="card offer more">{me.code || me.plan?.upi ? <Songs /> : <Monthly />}</div>
       </div>

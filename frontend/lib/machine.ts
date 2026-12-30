@@ -4,7 +4,7 @@ import * as cloud from "./machine.cloud.ts";
 import * as home from "./machine.home.ts";
 import type { Want } from "./talk.ts";
 
-export type Order = { start: number; end: number; name: string; want: Want; link?: string };
+export type Order = { start: number; end: number; name: string; want: Want; link?: string; skip?: number };
 export type Started = { id: string; url: string; key: string; lives: number };
 /** a machine of the last weeks. done = its song was counted */
 export type Seen = { id: string; at: number; running: boolean; done: boolean; cpu: number; who: string; net: string };

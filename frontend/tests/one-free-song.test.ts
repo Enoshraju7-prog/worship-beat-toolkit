@@ -211,8 +211,13 @@ describe("tricks", () => {
     assert.equal(world.files.size, 0);
   });
   test("wrong times are refused before a machine starts", async () => {
-    for (const t of [{ start: 0, end: 10 }, { start: 50, end: 40 }, { start: 0, end: 800 }, { start: -5, end: 100 }, { start: "a", end: "b" }]) assert.equal((await ask(start, t)).code, 400);
+    for (const t of [{ start: 0, end: 10 }, { start: 50, end: 40 }, { start: 0, end: 1000 }, { start: -5, end: 100 }, { start: "a", end: "b" }, { ...SONG, skip: 1 }, { ...SONG, skip: -2 }, { ...SONG, skip: "x" }]) assert.equal((await ask(start, t)).code, 400);
     assert.equal(world.machines.size, 0);
+  });
+  test("fifteen minutes are fine, and the server stays long enough for them", async () => {
+    const minutes = async (long: number) => { world.machines.clear(); const s = await ask(start, { ...SONG, start: 60, end: 60 + long * 60, skip: 58 }); return [s.code, Math.round(s.lives / 60_000), JSON.parse(world.machines.get(s.id)!.env!.JOB).skip]; };
+    assert.deepEqual(await minutes(4), [200, 14, 58]);
+    assert.deepEqual(await minutes(15), [200, 25, 58]);
   });
   test("a YouTube link is ignored on the website: it works only on your own computer", async () => {
     const s = await ask(start, { ...SONG, link: "https://youtu.be/DJ0z2k7Svrk" });
