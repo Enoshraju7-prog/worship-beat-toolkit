@@ -23,8 +23,12 @@ export function useLights(deck: Deck | null, box: React.RefObject<HTMLElement | 
   return lights;
 }
 
-export function Pads({ columns, kinds, words, tap, lights, box, disabled }: {
-  columns: number[][]; kinds: Map<number, Kind>; words?: Map<number, string>; tap: (col: number, n: number) => void; lights: Light[]; box: React.RefObject<HTMLDivElement | null>; disabled?: boolean;
+/** the keys of the keyboard that lie like the pads */
+export const KEYS = ["QWE", "ASD", "ZXC"];
+
+/** next = the pad the light points at, as "column-number". keys = show which key plays which pad */
+export function Pads({ columns, kinds, words, tap, lights, box, disabled, next, keys }: {
+  columns: number[][]; kinds: Map<number, Kind>; words?: Map<number, string>; tap: (col: number, n: number) => void; lights: Light[]; box: React.RefObject<HTMLDivElement | null>; disabled?: boolean; next?: string | null; keys?: boolean;
 }) {
   return (
     <div className="pads" ref={box}>
@@ -33,9 +37,9 @@ export function Pads({ columns, kinds, words, tap, lights, box, disabled }: {
           {rows.map((n, r) => {
             const kind = kinds.get(n)!, on = lights[c]?.on === n, wait = lights[c]?.wait === n;
             return (
-              <button key={r} data-pad={`${c}-${n}`} className={`pad ${kind}${on ? " on" : ""}${wait ? " wait" : ""}`} aria-pressed={on} disabled={disabled} onClick={() => tap(c, n)}
+              <button key={r} data-pad={`${c}-${n}`} className={`pad ${kind}${on ? " on" : ""}${wait ? " wait" : ""}${next === `${c}-${n}` ? " guide" : ""}`} aria-pressed={on} disabled={disabled} onClick={() => tap(c, n)}
                 aria-label={`Pad ${two(n)}, ${NAMES[kind]}${wait ? ", starts next" : ""}`}>
-                <b>{two(n)}</b><span>{NAMES[kind]}</span>{words?.get(n) && <i>{words.get(n)}</i>}
+                <b>{two(n)}</b><span>{NAMES[kind]}</span>{words?.get(n) && <i>{words.get(n)}</i>}{keys && <kbd aria-hidden="true">{KEYS[r]?.[c]}</kbd>}
               </button>
             );
           })}

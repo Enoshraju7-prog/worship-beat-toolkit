@@ -22,8 +22,8 @@ const ride: Hit = (o, at, v) => { let q = 0; each(o, at, 1.3, (t) => { const n =
 const kit: Record<string, Hit> = { k: kick, s: snare, h: hat, c: crash, r: ride, 1: tom(210), 2: tom(160), 3: tom(110) };
 
 const single = new Map<string, AudioBuffer>();
-/** one drum, once, now */
-export function strike(who: string) {
+/** one drum, once: now, or at a moment of the clock of the sound system */
+export function strike(who: string, at = 0) {
   const ctx = speakers(), src = ctx.createBufferSource();
   if (!single.has(who)) {
     const b = new AudioBuffer({ numberOfChannels: 1, length: RATE * 1.7, sampleRate: RATE });
@@ -32,7 +32,16 @@ export function strike(who: string) {
   }
   src.buffer = single.get(who)!;
   src.connect(ctx.destination);
-  src.start();
+  src.start(at);
+}
+
+/** one bar of a drawn beat (eight steps), made to loop: what still rings at the end goes on at the start */
+export function bar(lines: Record<string, string>, speed: number) {
+  const step = (RATE * 30) / speed, long = Math.round(step * 8), all = new Float32Array(long + RATE * 2), out = new Float32Array(long);
+  for (const [who, line] of Object.entries(lines)) [...line].forEach((c, i) => c === "x" && kit[who](all, Math.round(i * step), 0.8));
+  all.forEach((v, i) => (out[i % long] += v));
+  const loudest = out.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+  return loudest > 0.95 ? out.map((v) => (v * 0.95) / loudest) : out;
 }
 
 /** one string per instrument, one letter per sixteenth: "x" loud, "o" soft, "." nothing. Four beats = 16 letters */
@@ -56,6 +65,9 @@ export const DEMO = [[1, 2, 3], [1, 4, 3], [5, 2, 6]];
 export const demo = () =>
   new Map<number, Pad>(P.map(([kind, lines], i) => [i + 1, { number: i + 1, kind, beats: Object.values(lines)[0].length / 4, sound: sound(lines) }]));
 
+/** how long a sixteenth of the demo pads is, in seconds */
+export const SIXTEENTH = STEP / RATE;
+export const once = (n: number) => P[n - 1][0] !== "beat";
 /** how many sixteenths a demo pad has, and the letters of the drums that are hit at one of them */
 export const steps = (n: number) => Object.values(P[n - 1][1])[0].length;
 export const hits = (n: number, step: number) => Object.entries(P[n - 1][1]).filter(([, line]) => line[step] !== ".").map(([who]) => who).join("");

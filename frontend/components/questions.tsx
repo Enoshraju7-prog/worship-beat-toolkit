@@ -1,5 +1,12 @@
 "use client";
+import { useState } from "react";
+import type { FigureName } from "@/lib/figures.ts";
+import { DotFigure } from "./dots.tsx";
 import { useMe } from "./me.tsx";
+
+/** the picture that the dots make while a question is open */
+const PICTURES: [RegExp, FigureName][] = [[/open the pads/, "pads"], [/while I wait/, "clock"], [/video/, "film"], [/work best/, "star"], [/without the voice/, "mic"], [/beats and the music/, "both"], [/the key/, "keys"], [/clean/, "drum"], [/YouTube/, "play"], [/happens to my song/, "lock"], [/any song/, "yes"]];
+const picture = (q: string | null): FigureName => (q ? PICTURES.find(([r]) => r.test(q))?.[1] ?? "note" : "ask");
 
 const OPEN: [string, string] = ["How do I open the pads in Remixlive?", "On an iPhone or iPad, tap “Send to Remixlive” and choose Remixlive in the share menu. If you saved the file, find it in the Files app, tap Share and choose Remixlive. The pads are then in the same places as on this page."];
 const BEST: [string, string] = ["Which songs work best?", "Every song with drums gives pads. The cleanest ones come from songs that play their drums from a loop or a machine. Choose the whole song, not only one verse: the more often a beat comes back, the cleaner it gets. Parts without drums give no pads."];
@@ -26,11 +33,15 @@ const HOME = [
 ];
 
 export function Questions() {
-  const { me } = useMe();
+  const { me } = useMe(), [open, setOpen] = useState<string | null>(null);
   return (
     <section className="block faq" aria-labelledby="faq-title">
-      <h2 id="faq-title">Questions</h2>
-      {(me?.kind === "home" ? HOME : WEBSITE).map(([q, a]) => <details key={q} id={q.includes("YouTube") ? "youtube" : undefined}><summary>{q}</summary><p>{a}</p></details>)}
+      <div className="faq-side"><h2 id="faq-title">Questions</h2><DotFigure name={picture(open)} /></div>
+      <div>
+        {(me?.kind === "home" ? HOME : WEBSITE).map(([q, a]) => (
+          <details key={q} name="faq" id={q.includes("YouTube") ? "youtube" : undefined} onToggle={(e) => { const is = e.currentTarget.open; setOpen((o) => (is ? q : o === q ? null : o)); }}><summary>{q}</summary><p>{a}</p></details>
+        ))}
+      </div>
     </section>
   );
 }

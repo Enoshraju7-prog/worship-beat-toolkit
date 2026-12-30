@@ -24,8 +24,12 @@ export class Deck {
   readonly pads: Map<number, Pad>;
   readonly columns: number[][];
   readonly bar: number;
+  /** everything that sounds goes through here too, so the page can listen */
+  readonly ear?: AnalyserNode;
   constructor(ctx: AudioContext, pads: Map<number, Pad>, columns: number[][]) {
     [this.ctx, this.pads, this.columns] = [ctx, pads, columns];
+    this.ear = ctx.createAnalyser?.();
+    if (this.ear) (this.ear.fftSize = 1024), (this.ear.smoothingTimeConstant = 0);
     const p = pads.values().next().value!;
     this.bar = p.sound.length / p.sound.sampleRate / (p.beats / 4);
   }
@@ -35,6 +39,7 @@ export class Deck {
     src.buffer = p.sound;
     src.loop = loop;
     src.connect(out).connect(this.ctx.destination);
+    if (this.ear) out.connect(this.ear);
     src.start(from);
     const length = p.sound.duration, v = { n, col, from, to: loop ? to : Math.min(to, from + length), loop, length, src, out };
     if (to !== Infinity) src.stop(to);

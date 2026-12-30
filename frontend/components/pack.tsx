@@ -5,6 +5,7 @@ import { Told, alive, carry, fix, hasPads, status, type Job, type Made, type Wit
 import { showTime } from "@/lib/time.ts";
 import { unpack } from "@/lib/unpack.ts";
 import { Icon } from "./icons.tsx";
+import { call } from "./kit.tsx";
 import { Pads, two, useLights } from "./pads.tsx";
 import { Report, useReport } from "./report.tsx";
 import { WANTS } from "./tabs.tsx";
@@ -67,10 +68,30 @@ export function Pack({ made, change, again, too, redo }: Props) {
   );
 }
 
+/** the page moves with the song itself: it hears the kick and the snare in the pads that are playing */
+function useEar(deck: Deck | null, box: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const ear = deck?.ear;
+    if (!deck || !ear) return;
+    const now = new Uint8Array(ear.frequencyBinCount), usual = [0, 0], rest = [0, 0];
+    let frame = 0;
+    const listen = () => {
+      frame = requestAnimationFrame(listen);
+      if (!deck.busy) return;
+      ear.getByteFrequencyData(now);
+      const t = performance.now(), loud = [[1, 4], [35, 90]].map(([a, b]) => now.subarray(a, b).reduce((sum, v) => sum + v, 0) / (b - a)), heard = loud.map((v, i) => { const hit = v > 70 && v > usual[i] * 1.28 + 8 && t - rest[i] > 170; usual[i] += (v - usual[i]) * (v > usual[i] ? 0.35 : 0.08); if (hit) rest[i] = t; return hit; });
+      call((heard[0] ? "k" : "") + (heard[1] ? "s" : ""), box.current);
+    };
+    listen();
+    return () => cancelAnimationFrame(frame);
+  }, [deck, box]);
+}
+
 /** play the pads, and read which one comes when */
 export function Stage({ r, bytes, busy = false }: { r: WithPads; bytes: Uint8Array; busy?: boolean }) {
   const [deck, setDeck] = useState<Deck | null>(null), [line, setLine] = useState(false);
   const box = useRef<HTMLDivElement>(null), lights = useLights(deck, box);
+  useEar(deck, box);
   const kinds = useMemo(() => new Map<number, Kind>(r.pads.map((p) => [p.number, p.kind])), [r]);
   const words = useMemo(() => new Map(r.pads.map((p) => [p.number, p.kind === "beat" ? LOUD[p.word] : `${p.beats} beats`])), [r]);
   const ending = r.pads.some((p) => p.kind === "end");
