@@ -98,6 +98,6 @@ def check(data, tempo, pads, grid):
                     bad.append(f"pad {p['number']}: wrong length")
             if p["seconds"] > 20:
                 bad.append(f"pad {p['number']}: too long")
-            if not np.isfinite(p["clip"]).all() or np.abs(p["clip"]).max() > 0.95 or p["rms"] < 1e-4:
+            if not np.isfinite(p["clip"]).all() or np.abs(p["clip"]).max() > 0.95 or np.sqrt((p["clip"] ** 2).mean()) < 1e-4:
                 bad.append(f"pad {p['number']}: bad sound")
     return bad

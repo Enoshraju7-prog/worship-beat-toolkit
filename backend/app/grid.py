@@ -27,19 +27,14 @@ def bandpass(x, lo, hi, fs):
 # --------------------------------------------------------------
 def coarse_tempo(beat, down):
     """the slowest steady pulse that explains the beats. Windows are added without their phase, so a slip does not matter"""
-    t = np.arange(len(beat)) / FPS
     size, hop = int(16 * FPS), int(8 * FPS)
     starts = range(0, max(1, len(beat) - size // 2), hop)
     bpms = np.arange(MIN_BPM, MAX_BPM * 2, 0.1)
-    freq = bpms / 60
+    turn = np.exp(-2j * np.pi * np.outer(bpms / 60, np.arange(size) / FPS))
 
     def comb(p):
-        total = np.zeros(len(freq))
-        for a in starts:
-            w = p[a:a + size]
-            if w.sum() > 1:
-                total += np.abs(np.exp(-2j * np.pi * np.outer(freq, t[a:a + size])) @ (w - w.mean() * 0))
-        return total / max(p.sum(), 1e-9)
+        w = np.stack([np.append(p[a:a + size], np.zeros(max(0, a + size - len(p)))) for a in starts], 1).astype("f8")
+        return np.abs(turn @ w[:, w.sum(0) > 1]).sum(1) / max(p.sum(), 1e-9)
 
     b, d = comb(beat), comb(down)
     best = {}
@@ -51,8 +46,14 @@ def coarse_tempo(beat, down):
     for bpm in sorted(best):
         if best[bpm] > 0.8 * top or any(abs(o / bpm - 2) < 0.02 and best[o] < 1.12 * best[bpm] for o in best):
             return float(bpm), {round(float(k), 1): round(float(v), 3) for k, v in best.items()}
-    k = max(best, key=best.get)
+    k = max(best, key=best.get, default=0)
     return float(k), best
+
+
+def other_tempos(first, all_, most=3):
+    """the other speeds at which the beats could be counted, the clearest first. Double and half are not among them"""
+    ways = sorted((k for k in all_ if MIN_BPM <= k <= MAX_BPM), key=lambda k: -all_[k])
+    return [k for k in ways if min(abs(k / first - q) for q in (0.5, 1, 2)) > 0.03][:most]
 
 
 def window_phase(p, bpm, size=16.0, hop=4.0):
@@ -290,14 +291,15 @@ def running_median(v, n):
     return np.median(np.lib.stride_tricks.sliding_window_view(pad, n), 1)
 
 
-def stretches(runs, d, bpm, close=0.009):
+def stretches(runs, d, bpm, close=0.009, least=24):
     """steady stretches with an exact grid, and loose ones (a live drummer without a click) with a bending one"""
     beats = np.concatenate(runs)
     B = 60 / bpm
-    loud = np.array([d.loud[int(t * d.rate):max(int((t + B) * d.rate), int(t * d.rate) + 1)].mean() if t * d.rate < len(d.loud) - 1 else 0 for t in beats])
+    first = np.maximum((beats * d.rate).astype(int), 0)        # the first beat can lie a moment before the sound begins
+    loud = np.array([d.loud[i:max(int((t + B) * d.rate), i + 1)].mean() if i < len(d.loud) - 1 else 0 for i, t in zip(first, beats)])
     db = 20 * np.log10(loud / (np.percentile(loud, 90) + 1e-12) + 1e-6)
     weight = np.clip((db + 32) / 12, 0, 1)
-    if (weight > 0).sum() < 16:
+    if (weight > 0).sum() < least * 2 // 3:
         return bpm, bpm, [], 0.0
     bpm, neat = exact_tempo(beats[weight > 0], weight[weight > 0], bpm)
     B = 60 / bpm
@@ -317,7 +319,7 @@ def stretches(runs, d, bpm, close=0.009):
                 level = np.median(seen[-200:]) if len(seen) % 8 == 0 else level
                 j += 1
             hold = w[i:j] > 0.3
-            if j - i >= 24 and hold.sum() >= 16:
+            if j - i >= least and hold.sum() >= least * 2 // 3:
                 calm = np.interp(k[i:j], k[i:j][hold], mid[i:j][hold])
                 calm = running_median(calm, min(33, (j - i) // 2 * 2 - 1))
                 calm = np.convolve(np.pad(calm, 8, mode="edge"), np.ones(17) / 17, "valid")
@@ -371,7 +373,7 @@ def stretches(runs, d, bpm, close=0.009):
             j = i
             while j < len(r) and (free[j] or (j + 4 < len(r) and free[j:j + 4].any() and not covered(r[j]))):
                 j += 1
-            if j - i >= 16:
+            if j - i >= least * 2 // 3:
                 loose.append(dict(kind="loose", t=smooth(r[i:j])))
             i = max(j, i + 1)
     total = weight.sum()
@@ -474,7 +476,7 @@ def find_ones(parts, down, d, pulses=4, change=8.0, votes=2.2):
     return parts
 
 
-def bars_of(parts, d, pulses=4):
+def bars_of(parts, d, pulses=4, silent=0.0):
     """every bar of the song: when it starts and ends, how loud it is, and what the drums play in it"""
     out = []
     for q, p in enumerate(parts):
@@ -488,21 +490,26 @@ def bars_of(parts, d, pulses=4):
             if a < 0.02 or ib >= d.level.shape[1]:
                 continue
             out.append(dict(part=q, a=float(a), b=float(b), beats=t[i:i + pulses + 1].copy(), kind=p["kind"],
-                            joined=bool(out and out[-1]["part"] == q and abs(out[-1]["b"] - a) < 0.02),
                             loud=float(np.sqrt((d.loud[ia:ib] ** 2).mean())), level=np.sqrt((d.level[:, ia:ib] ** 2).mean(1)),
                             hits=p["shape"][i:i + pulses].transpose(1, 0, 2).reshape(4, -1).copy(), down=float(p["down"][i]),
                             energy=np.stack([np.sqrt((d.level[:, int(x * d.rate):int(y * d.rate)] ** 2).mean(1)) for x, y in zip(t[i:i + pulses], t[i + 1:i + pulses + 1])], 1)))
-    return out
+    # the grid runs on where the drums are silent. Such a bar is no bar for a pad
+    floor = max(silent, 0.025 * np.percentile([b["loud"] for b in out], 90)) if out else 0
+    kept = [b for b in out if b["loud"] > floor]
+    for before, b in zip([None] + kept, kept):
+        b["joined"] = bool(before and before["part"] == b["part"] and abs(before["b"] - b["a"]) < 0.02)
+    return kept
 
 
 # --------------------------------------------------------------
-# All steps together
+# Steps 1 to 6 together
 # --------------------------------------------------------------
-def analyse(beat, down, drums, speed=1.0, move=0):
-    """beat and down: the two curves of the beat network (0..1). drums: the separated drum track.
-    speed 2 or 0.5 and move (beats) are corrections by the listener"""
-    d = Drums(drums)
-    first = coarse_tempo(beat, down)[0]
+def analyse(beat, down, drums, speed=1.0, move=0, silent=0.0, tempo=None, pulses=None, least=24):
+    """beat and down: the two curves of the beat network (0..1). drums: the separated drum track, or Drums of it.
+    speed 2 or 0.5 and move (beats) are corrections by the listener. A bar that is softer than `silent` has no drums.
+    tempo and pulses: read the song in another way. least: how many beats a stretch needs"""
+    d = drums if isinstance(drums, Drums) else Drums(drums)
+    first = tempo or coarse_tempo(beat, down)[0]
     if not first:
         return None
     bpm, _, _ = fit_tempo(beat, first)
@@ -510,21 +517,51 @@ def analyse(beat, down, drums, speed=1.0, move=0):
     if speed != 1:
         runs, bpm = other_speed(runs, down, speed), bpm * speed
     runs = sharpen(runs, d)
-    if sum(len(r) for r in runs) < 24:
+    if sum(len(r) for r in runs) < least:
         return None
-    bpm, neat, parts, steady = stretches(runs, d, bpm)
-    parts = [p for p in parts if len(p["t"]) >= 12]
+    bpm, neat, parts, steady = stretches(runs, d, bpm, least=least)
+    parts = [p for p in parts if len(p["t"]) >= max(least // 2, 8)]
     if not parts:
         return None
     for p in parts:
         p["shape"] = beat_shapes(np.append(p["t"], 2 * p["t"][-1] - p["t"][-2]), d)
         p["down"] = near(down, p["t"], 1)
-    pulses = bar_pulses(parts, down, bpm)
+    pulses = pulses or bar_pulses(parts, down, bpm)
     find_ones(parts, down, d, pulses)
     if move:
         for p in parts:
             p["path"] = later(p["path"], move, pulses, len(p["t"]))
-    return dict(bpm=neat, exact=bpm, pulses=pulses, steady=steady, parts=parts, bars=bars_of(parts, d, pulses), d=d)
+    return dict(bpm=neat, exact=bpm, pulses=pulses, steady=steady, parts=parts, bars=bars_of(parts, d, pulses, silent), d=d)
+
+
+# --------------------------------------------------------------
+# Step 7: Is it the right way to read the song?
+# --------------------------------------------------------------
+def heard(g):
+    """how clearly the network hears a beat 1 where we put it. Right: close to 1. Wrong tempo or bar length: about 0.25"""
+    return float(np.mean([b["down"] for b in g["bars"]])) if g and len(g["bars"]) > 1 else -1.0
+
+
+def read(beat, down, drums, speed=1.0, move=0, silent=0.0):
+    """the usual way first. Only if beat 1 is not clearly heard: another bar length, then another tempo"""
+    d = Drums(drums)
+    first, others = coarse_tempo(beat, down)
+    if not first:
+        return None
+    way = (first, None, 24)
+    best = analyse(beat, down, d, 1, 0, silent, *way)
+    if heard(best) < 0:                                        # a short part, or drums with a long pause
+        way = (first, None, 12)
+        best = analyse(beat, down, d, 1, 0, silent, *way)
+    if heard(best) < 0.6:
+        usual, least = heard(best), way[2]
+        for tempo, pulses in [(first, 4), (first, 3), (first, 6)] + [(t, None) for t in other_tempos(first, others)]:
+            g = analyse(beat, down, d, 1, 0, silent, tempo, pulses, least)
+            if heard(g) > max(usual + 0.2, heard(best)):
+                best, way = g, (tempo, pulses, least)
+    if speed != 1 or move:                                     # a correction starts from what the listener got
+        best = analyse(beat, down, d, speed, move, silent, *way)
+    return best if heard(best) >= 0 else None
 
 
 def later(path, move, pulses, n):

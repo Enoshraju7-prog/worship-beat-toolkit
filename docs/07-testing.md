@@ -12,8 +12,8 @@ DEV=1 bash scripts/setup.sh
 
 | Tests | Command | What they check |
 | --- | --- | --- |
-| Beat engine and voice, 30 tests | `cd backend && .venv/bin/python -m pytest -q` | From the drums to the finished file, with a made-up song whose speed and beat 1 are known. Song minus voice, the MP3, and what the visitor reads when there are no drums or nobody sings. A piece that the phone has cut out of a file gives exactly the same sound as the whole file. One test goes the whole way from a sound file, with the real listening programs. It runs only with `WHOLE_SONG=1` in front |
-| Website, 131 tests | `cd frontend && npm run check && npm test` | Every rule about the free song, sign-in, codes, invoices and the plan, the pads on the page, and typed times and links. Another key: right notes, right length, drum hits in place. A pretend phone falls asleep, loses its connection and throws the page away at every step of a song. Slow lines get few parts at a time, quick lines up to six. Taking the sound out of a video: the right second, the same sound. Reports: who may send one, who may read it, and that they never fill the store |
+| Beat engine, voice and helper, 68 tests | `cd backend && .venv/bin/python -m pytest -q` | From the drums to the finished file, with a made-up song whose speed and beat 1 are known. Song minus voice, the MP3, and what the visitor reads when there are no drums or nobody sings. A piece that the phone has cut out of a file gives exactly the same sound as the whole file. Loops that come back exactly, with a voice on top: the voice has to fade and every hit has to stay. A drummer who is never exact, drums that change in every bar, three beats in a bar, a long pause, silence at the end, a very soft recording: all of them have to give pads. One test goes the whole way from a sound file, with the real listening programs. It runs only with `WHOLE_SONG=1` in front |
+| Website, 130 tests | `cd frontend && npm run check && npm test` | Every rule about the free song, sign-in, codes, invoices and the plan, the pads on the page, and typed times and links. Another key: right notes, right length, drum hits in place. A pretend phone falls asleep, loses its connection and throws the page away at every step of a song. Slow lines get few parts at a time, quick lines up to six. Taking the sound out of a video: the right second, the same sound. Reports: who may send one, who may read it, and that they never fill the store |
 | Skill scripts, 3 tests | `python -m pytest -q tests` in the [environment of the skills](01-quick-start.md#c-an-ai-assistant), with `pytest` added | Loops or live drummer, rebuilding the loops, finding a hidden loop |
 
 They need no song, no key and no internet. GitHub runs them for every change. When something about the installation changes, it also installs everything on an Intel Mac and
@@ -42,28 +42,53 @@ That was worth it: this check showed that the installation stopped with an error
 
 ## Real songs
 
-Twelve recordings with live bands and with played-back loops. The engine made all twelve packs **on its own**, without corrections.
+**All of them, and at random places.** 49 recordings: live bands, drum computers and played-back loops, from 3 to 15 minutes. Each one was tried complete, and then with parts of it at random times, as a
+visitor would type them.
 
-| Song | Length | BPM | Pads | Loops that run on evenly |
-| --- | --- | --- | --- | --- |
-| Aaradhana Yesu Neeke | 6:59 | 70 | 13 | 5 of 5 |
-| Bangaram Adugaledu | 15:24 | 137 | 16 | 6 of 7 |
-| Bethlehemulo Sandadi | 8:49 | 150 | 14 | 5 of 5 |
-| Christmas medley, five songs | 15:13 | 149 | 15 | 4 of 4 |
-| Dhootha Paata Paadudi | 4:20 | 90 | 14 | 5 of 5 |
-| Kanna Thalli | 10:05 | 98 | 14 | 4 of 4 |
-| Naa Thodu Neeve Deva | 7:00 | 70 | 12 | 3 of 3 |
-| Naa Yesayya, first recording | 8:11 | 73 | 15 | 5 of 5 |
-| Naa Yesayya, second recording | 5:13 | 72 | 15 | 7 of 7 |
-| Nazarethu Vaada | 5:45 | 138 | 15 | 7 of 7 |
-| Song from a September service | 7:30 | 99 | 15 | 5 of 5 |
-| Sree Yesundu Janminche | 9:20 | 141 | 15 | 6 of 6 |
-| **Together** | | | **173** | **62 of 63** |
+| Tried | Pads | No pads |
+| --- | --- | --- |
+| 49 complete recordings | 48 | 1: a talk without any drums |
+| 300 random parts, from 20 seconds on | 288, and for 3 of them the page says that the drums change a lot | 12: no drums there, or hardly any |
+
+Before 30 December 2026 the engine was too strict. It refused songs whose drums change a lot, and it had an error with songs that have three beats in a bar.
+
+**Twelve of them in detail.** The engine made all twelve packs **on its own**, without corrections.
+
+| Song | Length | BPM | Pads | Made from several repeats | Loops that run on evenly |
+| --- | --- | --- | --- | --- | --- |
+| Aaradhana Yesu Neeke | 6:59 | 70 | 14 | 4 | 6 of 6 |
+| Bangaram Adugaledu | 15:24 | 137 | 17 | 7 | 7 of 7 |
+| Bethlehemulo Sandadi | 8:49 | 150 | 14 | 11 | 5 of 5 |
+| Christmas medley, five songs | 15:13 | 149 | 15 | 13 | 4 of 4 |
+| Dhootha Paata Paadudi | 4:20 | 90 | 14 | 11 | 6 of 6 |
+| Kanna Thalli | 10:05 | 98 | 14 | 8 | 4 of 4 |
+| Naa Thodu Neeve Deva | 7:00 | 70 | 12 | 6 | 3 of 3 |
+| Naa Yesayya, first recording | 8:11 | 73 | 15 | 2 | 5 of 5 |
+| Naa Yesayya, second recording | 5:13 | 72 | 15 | 0 | 7 of 7 |
+| Nazarethu Vaada | 5:45 | 138 | 15 | 13 | 7 of 7 |
+| Song from a September service | 7:30 | 99 | 15 | 14 | 4 of 4 |
+| Sree Yesundu Janminche | 9:20 | 141 | 16 | 15 | 7 of 7 |
+| **Together** | | | **176** | **104** | **65 of 65** |
 
 - **All twelve files** passed the check at the end: opened again, every pad in its place, exact length, nothing damaged, no pad over 20 seconds. All have three columns.
-- **Loops that run on evenly:** each beat pad was put together four times in a row, and the beat-finding network listened to it. The beat has to go on at the same distance over every join. Four times it
-  changed between counting every beat and every second beat, which is even too. In the one bad case, the drummer plays unevenly by 20 thousandths of a second.
-- **3/4 and 6/8:** none of the twelve songs is in three. Five drum recordings in 3/4 and 6/8 were tried as well: the three in 3/4 gave the right speed and bar, and the two in 6/8 gave bars that fit whole 6/8 bars.
+- **Made from several repeats:** these bars come back exactly, so the pad is made from 2 to 17 of them. The second recording of Naa Yesayya has a live drummer, so there are none.
+- **Loops that run on evenly:** each beat pad was put together four times in a row, and the beat-finding network listened to it. A loop counts as even when the beat at the join is as even as inside the pad, where nothing was joined.
+  In 7 of the 65 loops the network is unsure by more than 20 thousandths of a second somewhere. There it is about as unsure inside the pad as at the join.
+
+## Is it really cleaner?
+
+In a normal song nobody knows how the drums sound alone. So we built three songs whose drums we **do** know: a clean drum loop, and on top of it the singing and the band of another song. They went through the whole engine, with both
+networks. Then we compared the finished pads with the true drums, in six groups from deep to bright:
+
+| Test song | One single cut | All repeats together |
+| --- | --- | --- |
+| 1 | 85 to 99.6 % | 92 to 99.9 % |
+| 2 | 75 to 98.8 % | 94 to 99.4 % |
+| 3 | 90 to 99.8 % | 98 to 99.9 % |
+
+- 100 % means: exactly the same as the true drums. Speed and bar were right in all three.
+- **No hit gets lost.** The hits are at most 0.8 decibels softer than in the single cut, mostly less than 0.3. That is hard to hear.
+- **The repeats lie on each other** to less than a third of one value (a second has 44,100 of them).
 
 ## The voice and the key
 

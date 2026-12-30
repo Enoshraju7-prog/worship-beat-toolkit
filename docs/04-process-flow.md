@@ -11,7 +11,7 @@ the mistakes in the packs before them. The exact rules are in the skill
 | Work for you | press one button | give the times, listen, say what is wrong |
 | Time | a minute or two | often an hour or more |
 | Several songs without a break | one pack per song | one pack with one column per song |
-| Music made of loops | cuts the cleanest bars | can put all repeats on top of each other, so the voice washes out |
+| Music made of loops | puts up to 17 repeats of a bar on top of each other, so the voice washes out | the same with all repeats, and every loop (kick, shaker …) on its own |
 | One pad is wrong | speed and beat 1 for the whole pack | that one pad |
 | Music without the voice | an MP3 in two to four minutes, every key on your phone | slower, but the drum hits stay untouched in another key |
 

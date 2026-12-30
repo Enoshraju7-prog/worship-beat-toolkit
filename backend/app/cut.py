@@ -11,9 +11,9 @@ CROSS = 441                      # 10 ms: the end of a loop flows into its own s
 # Step 1: The exact length of a bar
 # --------------------------------------------------------------
 def bar_frames(bpm, pulses):
-    """the app counts four beats to a bar"""
-    tempo = bpm * 4 / pulses
-    return int(round(SR * 240 / tempo)), round(tempo, 2) if tempo != int(tempo) else int(tempo)
+    """the app counts four beats to a bar. The length must fit the tempo as it is written into the file, with two decimals"""
+    tempo = round(bpm * 4 / pulses, 2)
+    return int(round(SR * 240 / tempo)), int(tempo) if tempo == int(tempo) else tempo
 
 
 # --------------------------------------------------------------
@@ -56,8 +56,8 @@ def stretch(x, a, b, frames):
 
 
 class Cutter:
-    def __init__(self, x, bars, d, bpm, pulses):
-        self.x, self.bars, self.d, self.pulses = x, bars, d, pulses
+    def __init__(self, x, bars, d, bpm, pulses, again=None):
+        self.x, self.bars, self.d, self.pulses, self.again = x, bars, d, pulses, again
         self.bar, self.tempo = bar_frames(bpm, pulses)
         self.true = 60 / bpm * pulses
 
@@ -78,8 +78,11 @@ class Cutter:
         early = first_attack(x, inside[0]["a"] + shift)
         lead = LEAD if early is None else min(max(LEAD, 0.003 - early), 0.03)
         a = (inside[0]["a"] + shift - lead) * SR
-        pull = 0.0
-        if steady:
+        pull, takes, before = 0.0, 1, ()
+        clean = self.again.pad(at, n, self.bar, a / SR, loop) if self.again and steady and not tail else None
+        if clean:                                              # the drums come from a loop: all its repeats on top of each other
+            clip, takes = clean
+        elif steady:
             s = max(int(round(a)), 0)
             clip = x[s:s + frames].copy()
             before = x[max(s - CROSS, 0):s]
@@ -100,7 +103,7 @@ class Cutter:
         clip[:edge] *= np.linspace(0, 1, edge)[:, None]
         if loop:
             clip[-edge:] *= np.linspace(1, 0, edge)[:, None]
-        return clip, dict(start=inside[0]["a"], shift=round(shift * 1000, 1), lead=round(lead * 1000, 1), pull=round(pull * 100, 2))
+        return clip, dict(start=inside[0]["a"], shift=round(shift * 1000, 1), lead=round(lead * 1000, 1), pull=round(pull * 100, 2), takes=takes)
 
 
 # --------------------------------------------------------------
@@ -121,9 +124,9 @@ def words(db):
     return "full" if db > -3 else "medium" if db > -8 else "soft"
 
 
-def cut(x, g, c, columns, offset=0.0):
+def cut(x, g, c, columns, offset=0.0, again=None):
     """returns the pads (audio and facts), the grid of pad numbers and the order in which the song plays them"""
-    bars, k = g["bars"], Cutter(x, g["bars"], g["d"], g["bpm"], g["pulses"])
+    bars, k = g["bars"], Cutter(x, g["bars"], g["d"], g["bpm"], g["pulses"], again)
     parts, owner = c["parts"], c["owner"]
     home = lambda i: next((p.a, p.b) for p in parts if p.a <= i < p.b)
     pads, grid, seen = [], [], {}
