@@ -183,7 +183,7 @@ export function Stage({ r, bytes, coming, busy = false }: { r: WithPads; bytes: 
         <div>
           <Pads columns={r.columns} kinds={kinds} words={words} tap={tap} lights={lights} box={box} disabled={busy} soon={(n) => here < 100 && !sounds.pads.has(n)} wish={wish && `${wish.c}-${wish.n}`} />
           <div className="row under">
-            <p className="legend"><i className="beat" />Beat, loops<i className="fill" />Filler, once{ending && <><i className="end" />Ending</>}</p>
+            <p className="legend"><span><i className="beat" />Beat, loops</span> <span><i className="fill" />Filler, once</span>{ending && <> <span><i className="end" />Ending</span></>}</p>
             {playing ? <button className="btn small" onClick={stop}><Icon name="stop" size={14} />Stop</button> : <button className="btn small ghost" onClick={song} disabled={busy || here < 100}><Icon name="play" size={14} />Hear the song order</button>}
           </div>
           {silent ? <p className="bad" role="alert">{phone ? "Your phone" : "This device"} gives the page no sound right now. Tap the pad once more.</p>
