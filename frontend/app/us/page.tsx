@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Kit } from "@/components/kit.tsx";
+import { Demo } from "@/components/demo.tsx";
 import { Header, MeProvider } from "@/components/me.tsx";
-import { Sticker } from "@/components/sticker.tsx";
 import { Us } from "@/components/us.tsx";
 import { HOME } from "@/lib/home.ts";
 
@@ -14,17 +13,17 @@ export default function Page() {
   return (
     <MeProvider>
       <Header />
-      <div className="stuck room-wall">
-        <main className="wrap shop us">
-          <div>
-            <h1>Our private page</h1>
+      <main className="wrap us">
+        <div className="us-main shop">
+          <div className="hello">
+            <p className="kicker">Our private page</p>
+            <h1>Welcome.<br />What shall we play?</h1>
             <p className="lede">Paste a YouTube link or choose a file. The Mac at home does the work, and you open the beat here.</p>
           </div>
           <Us />
-        </main>
-        <div className="strip"><Sticker name="metronome" /><Sticker name="notes" /><Sticker name="sticks" /><Sticker name="cymbal" /><Sticker name="sampler" /><Sticker name="snare" /></div>
-        <Kit />
-      </div>
+        </div>
+        <Demo title="Play while you are here" />
+      </main>
     </MeProvider>
   );
 }
