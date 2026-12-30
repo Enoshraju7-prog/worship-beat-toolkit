@@ -4,8 +4,8 @@ import { BIGGEST, LONGEST, linkTime, readTime, showTime, videoId } from "@/lib/t
 import { Icon } from "./icons.tsx";
 import { Player, useSound } from "./sound.tsx";
 
-/** link = a YouTube link instead of a file: on your own computer, and on the private page */
-export type Chosen = { file: File | null; part: { from: string; to: string }; name: string; link: string | null };
+/** link = a YouTube link instead of a file: on your own computer, and on the private page. long = the length of the file, when we know it */
+export type Chosen = { file: File | null; part: { from: string; to: string }; name: string; link: string | null; long?: number };
 
 type Props = {
   song: Chosen; set: (news: Partial<Chosen>) => void; bad?: "from" | "to";
@@ -21,9 +21,9 @@ type Props = {
 export function Song({ song: { file, part, link }, set, bad, links, wait, us }: Props) {
   const input = useRef<HTMLInputElement>(null), [over, setOver] = useState(false);
   const setPart = (part: Chosen["part"]) => set({ part });
-  const sound = useSound(file, (d) => part.to || setPart({ from: "0:00", to: Math.floor(d) <= LONGEST ? showTime(Math.floor(d)) : "" })), { now, long, mute, jump } = sound;
+  const sound = useSound(file, (d) => set({ long: d, ...(!part.to && { part: { from: "0:00", to: Math.floor(d) <= LONGEST ? showTime(Math.floor(d)) : "" } }) })), { now, long, mute, jump } = sound;
 
-  const choose = (f?: File | null) => f && set({ file: f, part: { from: "0:00", to: "" } });
+  const choose = (f?: File | null) => f && set({ file: f, long: undefined, part: { from: "0:00", to: "" } });
 
   return (
     <>
@@ -35,7 +35,7 @@ export function Song({ song: { file, part, link }, set, bad, links, wait, us }: 
           <h3>{link !== null ? <label htmlFor="link">Paste the YouTube link</label> : file ? "Your song" : <label htmlFor="file">Choose the song</label>}</h3>
           {links && (
             <div className="seg wide" role="group" aria-label="Where the song comes from">
-              <button type="button" aria-pressed={link !== null} onClick={() => set({ file: null, link: link ?? "" })}>YouTube link</button>
+              <button type="button" aria-pressed={link !== null} onClick={() => set({ file: null, long: undefined, link: link ?? "" })}>YouTube link</button>
               <button type="button" aria-pressed={link === null} onClick={() => set({ link: null })}>File</button>
             </div>
           )}
@@ -62,7 +62,7 @@ export function Song({ song: { file, part, link }, set, bad, links, wait, us }: 
           <div>
             <h3>Choose the part</h3>
             {link !== null ? null : !mute ? (
-              <Player sound={sound} mark={[readTime(part.from) ?? 0, readTime(part.to) ?? 0]} />
+              <Player sound={sound} mark={[readTime(part.from) ?? 0, readTime(part.to) ?? (part.to.trim() ? 0 : Math.min(long, (readTime(part.from) ?? 0) + LONGEST))]} />
             ) : (
               <p className="small">Your browser cannot play this file, but we can still read it. Type the times.</p>
             )}
@@ -71,12 +71,13 @@ export function Song({ song: { file, part, link }, set, bad, links, wait, us }: 
               {(["from", "to"] as const).map((k) => (
                 <div key={k}>
                   <label htmlFor={k}>{k === "from" ? "Start" : "End"}</label>
-                  <input id={k} className="field" aria-invalid={bad === k || undefined} inputMode="text" autoComplete="off" placeholder={k === "from" ? "0:00" : "3:20"} value={part[k]} onChange={(e) => setPart({ ...part, [k]: e.target.value })}
+                  <input id={k} className="field" aria-invalid={bad === k || undefined} inputMode="text" autoComplete="off" placeholder={k === "from" ? "0:00" : "to the end"} value={part[k]} onChange={(e) => setPart({ ...part, [k]: e.target.value })}
                     onBlur={() => { const t = readTime(part[k]); if (t !== null) setPart({ ...part, [k]: showTime(t) }); }} />
                   {file && !mute && <button type="button" className="btn tiny ghost" disabled={!long} onClick={() => setPart({ ...part, [k]: showTime(now) })}>Set to {showTime(now)}</button>}
                 </div>
               ))}
             </div>
+            {!part.to.trim() && <p className="small">An empty End means: until the song is over, at most {LONGEST / 60} minutes.</p>}
           </div>
         </div>
       )}

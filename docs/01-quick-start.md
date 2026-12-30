@@ -16,7 +16,7 @@ Open **https://worship-beats.vercel.app**. A phone works too.
 | --- | --- | --- |
 | Sign in | Press **Sign in with Google** and choose your account. | Only then you can choose a song. The website keeps no name and no e-mail address. |
 | 1. Choose the song | Pick an audio or video file: MP3, M4A, WAV, MP4, MOV and so on, up to 900 MB. | The better the recording, the cleaner the drums. From a big video only the sound is sent, about 20 MB for 15 minutes. |
-| 2. Choose the part | Type the start and the end, for example `1:55:45` and `1:59:05`, or press **Set to …** while the song plays. | 20 seconds to 15 minutes. Take the whole song: then there are more bars to choose from. |
+| 2. Choose the part | Type the start and the end, for example `1:55:45` and `1:59:05`, or press **Set to …** while the song plays. | 20 seconds to 15 minutes. Take the whole song: then there are more bars to choose from. An empty end means: until the song is over. |
 | 3. Choose a tab | **Beats** for the drum pads, **Without voice** for the music to sing with. | You want both? Make one first, then press **Take the voice out too**. Your song is still chosen. |
 | 4. Give it a name | It becomes the name of the project in Remixlive and of the MP3. | The speed is added on its own: `My Song 90`. |
 | 5. Make it | Press the button and stay on the page until it says that your song is sent. Then you can use other apps. It is ready in about two minutes. | Page closed? Open it again on the same device within a day. It goes on where it was. |
@@ -70,7 +70,7 @@ go to the usual place for such files, `~/.cache/torch` (about 240 MB). You do no
 
 It is the same page as the website, with two choices for the song:
 
-- **YouTube link:** paste the link. Then type the start and the end. Only this part is read, so a three-hour service is no problem.
+- **YouTube link:** paste the link. Then type the start and the end, or leave the end empty: then it goes on until the song is over, at most 15 minutes. Only this part is read, so a three-hour service is no problem.
 - **File:** as on the website.
 
 You do not sign in here, nothing is counted, and your song stays on this computer. The pads of a song of four minutes take about 20 seconds on a new Mac,

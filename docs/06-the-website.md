@@ -265,6 +265,7 @@ On [your own computer](01-quick-start.md#b-your-own-mac) a link works, for your 
 | Sign-in, free song and bought codes | cookies on the visitor's device | 400 days |
 | Only from [the private page](13-your-private-page.md): the list of songs and the finished files | the private store in Vercel Blob, and a copy of the list in the fast memory of Vercel | 14 days, or until you delete the song |
 | Only from the private page: a file that was sent | the private store, until the Mac has it. Then on the Mac | 14 days on the Mac |
+| Only from the private page: the songs that this device has fetched, and the last list | in the browser of that device | as long as the song is in the list, or until you sign out |
 | The last pads and the last MP3, with the sound that was sent for them | in the visitor's browser | until the next song |
 | The music in another key | only on the visitor's device | until the page is closed |
 
