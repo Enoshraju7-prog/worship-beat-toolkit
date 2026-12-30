@@ -1,12 +1,12 @@
 // Who may make a song now? One song is free in each tab, more need a code or the plan. The computing time of the whole site is limited too.
 import type { Seen } from "./machine.ts";
-import type { Want } from "./talk.ts";
+import type { Songs, Want } from "./talk.ts";
 
 export type Visitor =
   | { kind: "owner" | "friend" | "home"; who: string }
   | { kind: "nobody"; who: string }
-  | { kind: "plan"; who: string; plan: string; used: number; songs: number; from: number; until: number; ending: boolean; code?: boolean }
-  | { kind: "free"; who: string; used: Record<Want, number>; net: string };
+  | { kind: "plan"; who: string; plan: string; used: Songs; songs: Songs; from: number; until: number; ending: boolean; code?: boolean }
+  | { kind: "free"; who: string; used: Songs; net: string };
 
 export type No = { status: number; error: string; plan?: boolean; signin?: boolean };
 
@@ -19,7 +19,7 @@ const WORKED = 30_000;
 /** the owner, the owner's friends, and everybody on their own computer */
 export const noLimit = (v: Visitor): v is Extract<Visitor, { kind: "owner" | "friend" | "home" }> => v.kind === "owner" || v.kind === "friend" || v.kind === "home";
 export const left = (v: Visitor, want: Want) =>
-  noLimit(v) ? 999 : v.kind === "nobody" ? FREE : Math.max(0, v.kind === "plan" ? v.songs - v.used : FREE - v.used[want]);
+  noLimit(v) ? 999 : v.kind === "nobody" ? FREE : Math.max(0, (v.kind === "plan" ? v.songs[want] : FREE) - v.used[want]);
 
 /** `selling`: when people pay for songs, free songs may use only a part of the month's computing time */
 export function refuse(v: Visitor, want: Want, seen: Seen[], selling = false, now = Date.now()): No | null {
@@ -28,11 +28,9 @@ export function refuse(v: Visitor, want: Want, seen: Seen[], selling = false, no
   if (v.kind === "home") return null;
   if (v.kind === "nobody") return { status: 401, signin: true, error: "Sign in with Google to make your free song." };
   if (left(v, want) < 1)
-    return v.kind === "plan" && v.code
-      ? { status: 402, plan: true, error: `All ${v.songs} songs of your code are used.${selling ? " You can buy new ones below." : ""}` }
-      : v.kind === "plan"
-      ? { status: 402, error: `You have used all ${v.songs} songs of this month.${v.until > now && !v.ending ? ` New ones start on ${day(v.until)}.` : ""}` }
-      : { status: 402, plan: true, error: (want === "pads" ? "Your free song with pads is used." : "Your free song without the voice is used.") + (selling ? " You can buy more songs below." : " More songs will come with the plan.") };
+    return v.kind === "plan"
+      ? { status: 402, plan: v.code, error: `You have no song ${want === "pads" ? "with beats" : "without the voice"} left.` + (v.code ? (selling ? " You can buy new ones below." : "") : v.until > now && !v.ending ? ` New ones start on ${day(v.until)}.` : "") }
+      : { status: 402, plan: true, error: (want === "pads" ? "Your free song with beats is used." : "Your free song without the voice is used.") + (selling ? " You can buy more songs below." : " You can buy more songs soon.") };
   const running = seen.filter((s) => s.running), month = seen.filter((s) => s.at > now - 30 * DAY);
   if (!noLimit(v)) {
     if (running.some((s) => s.who === v.who && !s.done)) return { status: 409, error: "Your other song is still being made. Wait for it, or cancel it first." };

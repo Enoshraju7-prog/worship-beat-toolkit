@@ -5,6 +5,12 @@ import type { Kind } from "./play.ts";
 
 /** pads = the drums for Remixlive, track = the music without the voice. One order makes one of them */
 export type Want = "pads" | "track";
+/** a number for each of the two. They are counted and sold separately */
+export type Songs = Record<Want, number>;
+export const both = (n: Songs) => n.pads + n.track;
+/** "8 with beats and 4 without the voice" */
+export const each = (n: Songs) => [n.pads && `${n.pads} with beats`, n.track && `${n.track} without the voice`].filter(Boolean).join(" and ");
+export const songs = (n: number) => `${n} ${n === 1 ? "song" : "songs"}`;
 /** skip = the sent sound is only a piece of the song. It begins at this second */
 export type Order = { start: number; end: number; name: string; want?: Want; link?: string; skip?: number };
 /** stays on this device, so the page can go on after it slept or was loaded again. `song` finds the sound that was sent, `id` its server */

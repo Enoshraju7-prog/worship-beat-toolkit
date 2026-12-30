@@ -5,6 +5,7 @@ import { Mark } from "@/components/icons.tsx";
 import { Print } from "@/components/print.tsx";
 import { HOME } from "@/lib/home.ts";
 import { invoice, number } from "@/lib/shop.ts";
+import { both, each, songs } from "@/lib/talk.ts";
 
 type Props = { params: Promise<{ key: string }> };
 const find = cache(async (key: string) => (HOME ? null : invoice(decodeURIComponent(key))));
@@ -32,7 +33,7 @@ export default async function Page({ params }: Props) {
         </div>
         <table>
           <thead><tr><th>For</th><th>Amount</th></tr></thead>
-          <tbody><tr><td>Worship Beats: drum pads for {s.songs} {s.songs === 1 ? "song" : "songs"}<small>To use until {day(s.until)}</small></td><td>{amount}</td></tr></tbody>
+          <tbody><tr><td>Worship Beats: {songs(both(s.songs))}, {each(s.songs)}<small>To use until {day(s.until)}</small></td><td>{amount}</td></tr></tbody>
           <tfoot><tr><th>Total</th><td>{amount}</td></tr></tfoot>
         </table>
         <p><b>Paid</b>{/^\d{12}$/.test(s.ref) ? " by UPI" : ""}. Reference number: {s.ref}</p>

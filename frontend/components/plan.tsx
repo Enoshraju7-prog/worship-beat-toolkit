@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { send } from "@/lib/talk.ts";
+import { both, each, send, songs } from "@/lib/talk.ts";
 import { noLimit, script, useMe } from "./me.tsx";
 import { Upi } from "./upi.tsx";
 
@@ -11,12 +11,13 @@ export function Plan() {
   if (!me || me.kind === "home" || noLimit(me)) return null;
   return (
     <section className="block" id="plan" aria-labelledby="plan-title">
-      <h2 id="plan-title">One song is free in each tab</h2>
+      <h2 id="plan-title">What it costs</h2>
       <div className="plans">
         <div className="card offer">
           <h3>Free</h3>
-          <p className="price">1 song<small> in each tab</small></p>
-          <p>One song as drum pads, and one without the voice. It can be the same song. Up to 15 minutes long, corrections are included.</p>
+          <p className="price">₹0<small> for 2 songs</small></p>
+          <p>One with beats, and one without the voice. It can be the same song.</p>
+          <p className="small">Up to 15 minutes each. Corrections are included.</p>
         </div>
         <div className="card offer more">{me.code || me.plan?.upi ? <Songs /> : <Monthly />}</div>
       </div>
@@ -27,14 +28,15 @@ export function Plan() {
 /** a number of songs, paid once by UPI. The customer gets a code */
 function Songs() {
   const { me } = useMe(), [open, setOpen] = useState<"" | "buy" | "code">("");
-  const { plan, left, songs, until, code } = me!;
+  const { plan, left, songs: all, until, code } = me!;
   return (
     <>
       <h3>{code ? "Your songs" : "More songs"}</h3>
-      {code ? <p className="price">{left.pads}<small> of {songs} songs left</small></p> : <p className="price">{plan!.price}<small> for {plan!.songs} songs</small></p>}
-      <p>{code ? `Use them until ${new Date(until!).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "Asia/Kolkata" })}, on all your devices.` : `Use them in both tabs, within ${plan!.days} days, on all your devices. You pay once by UPI and get an invoice. Nothing is charged again by itself.`}</p>
+      {code ? <p className="price">{both(left)}<small> of {both(all!)} songs left</small></p> : <p className="price">{plan!.price}<small> for {songs(both(plan!.songs))}</small></p>}
+      <p>{code ? (both(left) ? each(left) : "All of them are used") : each(plan!.songs)}.</p>
+      <p className="small">{code ? `Use them until ${new Date(until!).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "Asia/Kolkata" })}, on all your devices.` : `You pay once by UPI and get an invoice. Use them within ${plan!.days} days, on all your devices.`}</p>
       <div className="row start">
-        {plan?.upi && <button className={code && left.pads ? "btn" : "btn main"} onClick={() => setOpen("buy")}>Get {plan.songs} {code ? "more songs" : "songs"}</button>}
+        {plan?.upi && <button className={code && both(left) ? "btn" : "btn main"} onClick={() => setOpen("buy")}>Get {both(plan.songs)} {code ? "more songs" : "songs"}</button>}
         <button className="link" onClick={() => setOpen("code")}>I have {code ? "another" : "a"} code</button>
       </div>
       {open && <Upi plan={open === "buy" ? plan : null} close={() => setOpen("")} />}
@@ -46,7 +48,7 @@ function Songs() {
 function Monthly() {
   const { me: visitor, look, signIn } = useMe(), me = visitor!;
   const [busy, setBusy] = useState(false), [note, setNote] = useState<{ text: string; good?: boolean } | null>(null), [sure, setSure] = useState(false);
-  const { plan } = me, mine = me.kind === "plan";
+  const { plan, soon } = me, mine = me.kind === "plan";
   const day = me.until ? new Date(me.until).toLocaleDateString("en-GB", { day: "numeric", month: "long" }) : "";
 
   const buy = async () => {
@@ -59,7 +61,7 @@ function Monthly() {
       await script("https://checkout.razorpay.com/v1/checkout.js");
       const Razorpay = (window as unknown as { Razorpay: Checkout }).Razorpay;
       new Razorpay({
-        key: r.data.key, subscription_id: r.data.subscription, name: "Worship Beats", description: `${plan!.songs} songs a ${plan!.every}`, theme: { color: "#2f4fd8" },
+        key: r.data.key, subscription_id: r.data.subscription, name: "Worship Beats", description: `${songs(both(plan!.songs))} a ${plan!.every}`, theme: { color: "#2f4fd8" },
         handler: async () => {
           setNote({ text: "Payment received. One moment…", good: true });
           for (let i = 0; i < 15; i++) {
@@ -86,9 +88,10 @@ function Monthly() {
 
   return (
     <>
-      <h3>Plan</h3>
-      {plan ? <p className="price">{plan.price}<small> a {plan.every}</small></p> : <p className="price">Coming soon</p>}
-      <p>{mine ? `${me.left.pads} of ${me.songs} songs left. ${me.ending ? `The plan ends on ${day}.` : `New songs on ${day}.`}` : plan ? `${plan.songs} songs every ${plan.every}. You can cancel at any time.` : "For people who need new songs every week."}</p>
+      <h3>{soon ? "More songs" : "Plan"}</h3>
+      {plan ? <p className="price">{plan.price}<small> a {plan.every}</small></p> : <p className="price">{soon ? <>{soon.price}<small> for {songs(both(soon.songs))}</small></> : "Coming soon"}</p>}
+      <p>{mine ? `${both(me.left)} of ${both(me.songs!)} songs left. ${me.ending ? `The plan ends on ${day}.` : `New songs on ${day}.`}` : plan ? `${each(plan.songs)}, every ${plan.every}. You can cancel at any time.` : soon ? `${each(soon.songs)}.` : "For people who need new songs every week."}</p>
+      {soon && <p className="small">Coming soon. You pay once and use them within {soon.days} days.</p>}
       {plan && !mine && <button className="btn main" disabled={busy} onClick={() => void buy()}>Get the plan</button>}
       {mine && !me.ending && (sure
         ? <div className="row"><button className="btn small" disabled={busy} onClick={() => void cancel()}>Yes, cancel it</button><button className="btn small ghost" onClick={() => setSure(false)}>Keep it</button></div>

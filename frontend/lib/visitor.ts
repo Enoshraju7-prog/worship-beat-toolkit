@@ -1,7 +1,7 @@
 // Who is asking? With Google sign-in the free song belongs to the Google account, so a private window does not give another one.
 // As long as no Google key is set, the free song belongs to the internet connection instead. A bought code goes before all of that.
 import { cookies, headers } from "next/headers";
-import { clientId, mailCode } from "./google.ts";
+import { clientId } from "./google.ts";
 import { HOME } from "./home.ts";
 import { seal, unseal } from "./keys.ts";
 import { FREE, noLimit, type Visitor } from "./limits.ts";
@@ -9,16 +9,17 @@ import { network } from "./network.ts";
 import { SONGS, planOf } from "./pay.ts";
 import { change, forFree, inPlan, person } from "./people.ts";
 import { holder } from "./shop.ts";
-import type { Want } from "./talk.ts";
+import type { Songs, Want } from "./talk.ts";
 
 const keep = { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 400 * 86400 } as const;
 
-export async function visitor(): Promise<Visitor> {
+/** want = the song somebody wants to make now. It matters only for customers with two codes */
+export async function visitor(want: Want = "pads"): Promise<Visitor> {
   if (HOME) return { kind: "home", who: "home" };
   const jar = await cookies(), h = await headers();
   if (await isOwner()) return { kind: "owner", who: "owner" };
   if (await isFriend()) return { kind: "friend", who: (await signedIn())!.who };
-  const bought = await fromCode(codes(jar.get("codes")?.value));
+  const bought = await fromCode(codes(jar.get("codes")?.value), want);
   if (bought) return bought;
   const net = network(h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0].trim() ?? "local");
   const me = (await signedIn())?.who;
@@ -29,7 +30,7 @@ export async function visitor(): Promise<Visitor> {
     if (s.paid && s.who === who)
       return { kind: "plan", who, plan, from: s.from, until: s.until, songs: SONGS, ending: s.ending || p.ending === plan, used: inPlan(p, plan, s.from) };
   }
-  const here = clientId() ? [] : madeHere(jar.get("made")?.value), used = (want: Want) => Math.max(forFree(p, want), here.includes(want) ? 1 : 0);
+  const here = clientId() ? [] : madeHere(jar.get("made")?.value), free = forFree(p), used = (w: Want) => Math.max(free[w], here.includes(w) ? 1 : 0);
   return { kind: "free", who, net, used: { pads: used("pads"), track: used("track") } };
 }
 
@@ -38,12 +39,13 @@ const madeHere = (cookie?: string) => unseal("made", cookie)?.split(" ") ?? [];
 
 const codes = (cookie?: string) => unseal("codes", cookie)?.split("~") ?? [];
 
-/** the codes on this device: first the one with songs left that ends first */
-async function fromCode(all: string[]): Promise<Visitor | null> {
+/** the codes on this device: first the one with such a song left that ends first */
+async function fromCode(all: string[], want: Want): Promise<Visitor | null> {
   const good = [];
-  for (const [code, { code: c, made }] of await Promise.all(all.map(async (code) => [code, await person(holder(code))] as const)))
-    if (c && !c.stopped && c.until > Date.now()) good.push({ kind: "plan" as const, code: true, who: holder(code), plan: code, used: made.length, songs: c.songs, from: 0, until: c.until, ending: true });
-  return good.sort((a, b) => Number(b.used < b.songs) - Number(a.used < a.songs) || a.until - b.until)[0] ?? null;
+  for (const [code, p] of await Promise.all(all.map(async (code) => [code, await person(holder(code))] as const)))
+    if (p.code && !p.code.stopped && p.code.until > Date.now()) good.push({ kind: "plan" as const, code: true, who: holder(code), plan: code, used: inPlan(p, code, 0), songs: p.code.songs, from: 0, until: p.code.until, ending: true });
+  const some = (v: { used: Songs; songs: Songs }) => Number(v.used[want] < v.songs[want]);
+  return good.sort((a, b) => some(b) - some(a) || a.until - b.until)[0] ?? null;
 }
 
 /** the customer typed a code, or opened the link that came with it. A text back = why it does not work */
@@ -68,15 +70,8 @@ async function listed(list = "") {
   return !HOME && !!mail && list.split(",").some((s) => s.trim() === mail);
 }
 
-/** no limit, and the shop: private link, configured owner codes, or the primary owner's verified Google account */
-export const isOwner = async () => {
-  if (HOME) return false;
-  if (unseal("owner", (await cookies()).get("owner")?.value)) return true;
-  const mail = (await signedIn())?.mail;
-  if (!mail) return false;
-  const primary = process.env.PRIMARY_OWNER_EMAIL?.trim();
-  return (!!primary && mail === mailCode(primary)) || (process.env.OWNER_ACCOUNTS ?? "").split(",").some((s) => s.trim() === mail);
-};
+/** no limit, and the shop: on a device that opened the private link, and for the accounts in OWNER_ACCOUNTS */
+export const isOwner = async () => !HOME && (!!unseal("owner", (await cookies()).get("owner")?.value) || (await listed(process.env.OWNER_ACCOUNTS)));
 /** no limit too, but not the shop: family and friends of the owner */
 export const isFriend = () => listed(process.env.FRIEND_ACCOUNTS);
 /** the private page for songs from YouTube links is for both */
@@ -88,7 +83,7 @@ export async function count(v: Visitor, id: string, want: Want) {
   if (v.kind === "nobody") return false;
   const ok = await change(v.who, (p) => {
     if (p.made.some((m) => m.id === id)) return "same";
-    if (v.kind === "plan" ? inPlan(p, v.plan, v.from) >= v.songs : forFree(p, want) >= FREE) return "no";
+    if (v.kind === "plan" ? inPlan(p, v.plan, v.from)[want] >= v.songs[want] : forFree(p)[want] >= FREE) return "no";
     p.made.push({ id, at: Date.now(), want, ...(v.kind === "plan" && { plan: v.plan }) });
     return "write";
   });

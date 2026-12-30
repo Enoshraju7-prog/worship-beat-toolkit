@@ -2,10 +2,10 @@
 // The owner's page, made for a phone: a payment came in, so make the code and send it together with the invoice.
 // The price and the number of songs can be changed here at any time. Codes and invoices that exist already stay as they are.
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { send } from "@/lib/talk.ts";
+import { both, each, send, songs, type Songs } from "@/lib/talk.ts";
 
-type Settings = { open: boolean; price: number; songs: number; days: number; upi: string; name: string; address: string; phone: string; mail: string; noGst: boolean };
-type Sale = { no: number; number: string; code: string; at: number; buyer: string; ref: string; price: number; songs: number; until: number; stopped?: number; used?: number; invoice: string };
+type Settings = { open: boolean; price: number; songs: Songs; days: number; upi: string; name: string; address: string; phone: string; mail: string; noGst: boolean };
+type Sale = { no: number; number: string; code: string; at: number; buyer: string; ref: string; price: number; songs: Songs; until: number; stopped?: number; used?: number; invoice: string };
 type All = { settings: Settings; sales: Sale[]; count: number; minutes: { used: number; all: number } };
 type Note = { text: string; good?: boolean } | null;
 
@@ -15,7 +15,7 @@ const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 const message = (s: Sale) => `Thank you, ${s.buyer}! Your payment of ${rupees(s.price)} has arrived.
 
 Your code: ${shown(s.code)}
-It gives you ${s.songs} songs until ${day(s.until)}.
+It gives you ${songs(both(s.songs))} until ${day(s.until)}: ${each(s.songs)}.
 
 Open this link on your phone, and the code is already filled in:
 ${location.origin}/#code=${s.code}
@@ -44,7 +44,7 @@ function Row({ s, again }: { s: Sale; again: () => Promise<void> }) {
     if (!r.ok) return setNote({ text: r.data.error ?? "Please try again." });
     await again();
   };
-  const state = s.stopped ? `Cancelled on ${day(s.stopped)}` : s.until < Date.now() ? `Ended on ${day(s.until)}` : `${s.used === undefined ? "" : `${s.used} of ${s.songs} songs used, `}until ${day(s.until)}`;
+  const state = s.stopped ? `Cancelled on ${day(s.stopped)}` : s.until < Date.now() ? `Ended on ${day(s.until)}` : `${s.used === undefined ? "" : `${s.used} of ${both(s.songs)} songs used, `}until ${day(s.until)}`;
   return (
     <details>
       <summary><b>{s.buyer}</b><span>{rupees(s.price)}, {day(s.at)}</span><small>{state}</small></summary>
@@ -87,7 +87,7 @@ export function Shop() {
     const r = await send<{ settings: Settings }>("/api/shop", { do: "save", ...Object.fromEntries(f), open: f.has("open"), noGst: f.has("noGst") });
     setBusy(false);
     if (!r.ok) return setSaved({ text: r.data.error ?? "Please try again." });
-    set({ ...all, settings: r.data.settings }), setSaved({ text: r.data.settings.open ? "Saved. Everybody can buy songs on your website now. Open it in a private window to see what your customers see." : "Saved. The shop is closed, so visitors do not see a price.", good: true });
+    set({ ...all, settings: r.data.settings }), setSaved({ text: r.data.settings.open ? "Saved. Everybody can buy songs on your website now. Open it in a private window to see what your customers see." : "Saved. The shop is closed: visitors see the price and “Coming soon”, but they cannot buy yet.", good: true });
   };
 
   return (
@@ -127,9 +127,10 @@ export function Shop() {
       <section className="card" aria-labelledby="set">
         <h2 id="set">Settings</h2>
         <form className="asks" onSubmit={(e) => void save(e)}>
-          <div className="three">
+          <div className="four">
             <Field label="Price in ₹"><input className="field" name="price" inputMode="numeric" defaultValue={s.price} required /></Field>
-            <Field label="Songs"><input className="field" name="songs" inputMode="numeric" defaultValue={s.songs} required /></Field>
+            <Field label="Songs with beats"><input className="field" name="pads" inputMode="numeric" defaultValue={s.songs.pads} required /></Field>
+            <Field label="Without voice"><input className="field" name="track" inputMode="numeric" defaultValue={s.songs.track} required /></Field>
             <Field label="Days"><input className="field" name="days" inputMode="numeric" defaultValue={s.days} required /></Field>
           </div>
           <Field label="Your UPI ID" tip="The money goes there. Customers see it."><input className="field" name="upi" defaultValue={s.upi} placeholder="name@bank" autoCapitalize="none" autoComplete="off" spellCheck={false} /></Field>

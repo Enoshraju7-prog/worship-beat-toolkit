@@ -1,14 +1,16 @@
 // The monthly plan, run by Razorpay. It is switched off until the three keys and the number of songs are set in Vercel.
 // Who has paid is never taken from the page: we ask Razorpay itself, each time.
 import { clientId } from "./google.ts";
+import type { Songs } from "./talk.ts";
 
 const env = process.env;
 const API = env.VERCEL ? "https://api.razorpay.com" : (env.RAZORPAY_API ?? "https://api.razorpay.com");
-export const SONGS = Number(env.PLAN_SONGS ?? 0);
+/** songs with beats, and songs without the voice. If only the first number is set, it is the same for both */
+export const SONGS: Songs = { pads: Number(env.PLAN_SONGS ?? 0), track: Number(env.PLAN_TRACKS ?? env.PLAN_SONGS ?? 0) };
 
 /** a plan belongs to a Google account. Test keys take no real money, so on the public site only live keys count */
 export const planOpen = () =>
-  !!(clientId() && env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET && env.RAZORPAY_PLAN_ID && SONGS > 0) &&
+  !!(clientId() && env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET && env.RAZORPAY_PLAN_ID && SONGS.pads > 0) &&
   (env.VERCEL_ENV !== "production" || env.RAZORPAY_KEY_ID!.startsWith("rzp_live_"));
 
 async function ask<T>(path: string, body?: object): Promise<T> {
@@ -21,7 +23,7 @@ async function ask<T>(path: string, body?: object): Promise<T> {
   return r.json() as Promise<T>;
 }
 
-export type Offer = { price: string; every: string; songs: number };
+export type Offer = { price: string; every: string; songs: Songs };
 let offered: { at: number; offer: Offer } | null = null;
 
 /** the price comes from Razorpay itself, so the page can never show a different one */

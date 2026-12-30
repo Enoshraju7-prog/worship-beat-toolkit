@@ -2,6 +2,7 @@
 // Paying by UPI: the money goes straight to the owner, no payment service is in between. The owner sees it, then sends a code back.
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Icon } from "./icons.tsx";
+import { both, each, songs } from "@/lib/talk.ts";
 import { useMe, type Offer } from "./me.tsx";
 
 /** without `plan` it only asks for a code */
@@ -9,7 +10,7 @@ export function Upi({ plan, close }: { plan: Offer | null; close: () => void }) 
   const { use } = useMe(), dialog = useRef<HTMLDialogElement>(null);
   const [qr, setQr] = useState(""), [copied, setCopied] = useState(false), [busy, setBusy] = useState(false), [note, setNote] = useState<{ text: string; good?: boolean } | null>(null);
   const to = plan?.upi, link = to ? `upi://pay?pa=${to.id}&pn=${encodeURIComponent(to.name)}&am=${to.amount.toFixed(2)}&cu=INR&tn=${encodeURIComponent("Worship Beats")}` : "";
-  const text = plan ? encodeURIComponent(`Hello! I paid ${plan.price} for ${plan.songs} songs on Worship Beats.\nMy name for the invoice: \nUPI reference number: `) : "";
+  const text = plan ? encodeURIComponent(`Hello! I paid ${plan.price} for ${songs(both(plan.songs))} on Worship Beats.\nMy name for the invoice: \nUPI reference number: `) : "";
 
   useEffect(() => dialog.current?.showModal(), []);
   useEffect(() => void (link && import("uqr").then(({ renderSVG }) => setQr(renderSVG(link, { border: 2 })))), [link]);
@@ -32,7 +33,8 @@ export function Upi({ plan, close }: { plan: Offer | null; close: () => void }) 
   return (
     <dialog ref={dialog} className="card sheet" aria-labelledby="upi-title" onClose={close}>
       <button className="round x" aria-label="Close" onClick={() => dialog.current?.close()}><Icon name="close" /></button>
-      <h2 id="upi-title">{plan ? `${plan.songs} songs for ${plan.price}` : "Use your code"}</h2>
+      <h2 id="upi-title">{plan ? `${songs(both(plan.songs))} for ${plan.price}` : "Use your code"}</h2>
+      {plan && <p>{each(plan.songs)}.</p>}
       {!plan ? form : (
         <ol className="pay">
           <li>

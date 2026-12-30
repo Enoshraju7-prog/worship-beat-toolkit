@@ -1,12 +1,12 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { send, type Want } from "@/lib/talk.ts";
+import { both, send, songs, type Songs } from "@/lib/talk.ts";
 import { Icon, Mark } from "./icons.tsx";
 
 /** `every` belongs to the monthly plan, `days` and `upi` to songs that are paid once by UPI */
-export type Offer = { price: string; songs: number; every?: string; days?: number; upi?: { id: string; name: string; amount: number; phone: string; mail: string } };
+export type Offer = { price: string; songs: Songs; every?: string; days?: number; upi?: { id: string; name: string; amount: number; phone: string; mail: string } };
 /** left = the songs you can still make, in each tab. account = signed in with Google */
-export type Me = { kind: "owner" | "friend" | "home" | "nobody" | "plan" | "free" | "unknown"; left: Record<Want, number>; google: string | null; plan: Offer | null; account?: boolean; songs?: number; until?: number; ending?: boolean; code?: boolean };
+export type Me = { kind: "owner" | "friend" | "home" | "nobody" | "plan" | "free" | "unknown"; left: Songs; google: string | null; plan: Offer | null; soon?: Offer; account?: boolean; songs?: Songs; until?: number; ending?: boolean; code?: boolean };
 /** the owner and friends */
 export const noLimit = (me: Me | null) => me?.kind === "owner" || me?.kind === "friend";
 type Note = { text: string; good?: boolean };
@@ -104,7 +104,7 @@ export function MeProvider({ children }: { children: ReactNode }) {
       <dialog ref={dialog} className="card sheet" aria-labelledby="signin-title" onClose={() => (done.current?.(false), (done.current = null))}>
         <button className="round x" aria-label="Close" onClick={() => dialog.current?.close()}><Icon name="close" /></button>
         <h2 id="signin-title">Sign in to make your free song</h2>
-        <p>Every Google account gets one song free in each tab. We use the sign-in only to count songs. We don’t keep your name or e-mail.</p>
+        <p>Every Google account gets two free songs: one with beats, and one without the voice. We use the sign-in only to count songs. We don’t keep your name or e-mail.</p>
         <div ref={spot} className="google" />
         {note && <p className="bad" role="alert">{note}</p>}
       </dialog>
@@ -112,10 +112,8 @@ export function MeProvider({ children }: { children: ReactNode }) {
   );
 }
 
-const count = (n: number, kind = "") => `${n} ${kind}${n === 1 ? "song" : "songs"} left`;
-
 export function Header() {
-  const { me, signIn, leave, hello } = useMe(), free = me ? me.left.pads + me.left.track : 0;
+  const { me, signIn, leave, hello } = useMe(), left = me ? both(me.left) : 0;
   const flip = () => {
     const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = localStorage.theme = t;
@@ -128,7 +126,7 @@ export function Header() {
         {noLimit(me) && <span className={`pill${me!.kind === "owner" ? " hide-s" : ""}`}>No limit</span>}
         {me?.kind === "owner" && <a className="btn small" href="/shop">Your shop</a>}
         {me && !noLimit(me) && me.kind !== "nobody" && me.kind !== "unknown" && (
-          <span className="pill">{me.kind === "home" ? "On this computer" : me.kind === "plan" ? count(me.left.pads) : free ? count(free, "free ") : "Free songs used"}</span>
+          <span className="pill">{me.kind === "home" ? "On this computer" : me.kind === "plan" ? `${songs(left)} left` : left ? `${left} free ${left === 1 ? "song" : "songs"} left` : "Free songs used"}</span>
         )}
         {me?.kind === "nobody" && <button className="btn small" onClick={() => void signIn()}>Sign in</button>}
         {me?.account && <button className="link hide-s" onClick={() => void leave()}>Sign out</button>}
