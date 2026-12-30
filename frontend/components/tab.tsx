@@ -6,12 +6,14 @@ import { Told, alive, carry, newAsk, send, type Job, type Made, type Now, type W
 import { BIGGEST, LONGEST, SHORTEST, SMALL, readTime, showLength, videoId } from "@/lib/time.ts";
 import { useMe } from "./me.tsx";
 import { Pack } from "./pack.tsx";
+import { Report, useReport } from "./report.tsx";
 import { Song, type Chosen } from "./song.tsx";
 import { WANTS, type State } from "./tabs.tsx";
 import { Working } from "./working.tsx";
 
 type View = { kind: "form" } | { kind: "busy"; now: Now; link: boolean; cut: boolean; long: number } | { kind: "done"; made: Made };
-type Trouble = { text: string; plan?: boolean; field?: "from" | "to" };
+/** job = the engine could not do this song, so it can be reported */
+type Trouble = { text: string; plan?: boolean; field?: "from" | "to"; job?: Job };
 type Props = {
   want: Want; open: boolean; song: Chosen; set: (news: Partial<Chosen>) => void; clear: () => void; say: (w: Want, state: State) => void;
   /** the other tab is at work. One song at a time */
@@ -23,7 +25,7 @@ type Props = {
 /** one tab: a song on its way from the form to the finished file. The work goes on while the other tab is open */
 export function Tab({ want, open, song, set, clear, say, waits, too }: Props) {
   const { me, look, signIn, leave } = useMe(), home = me?.kind === "home", { file, part, name, link } = song;
-  const [view, setView] = useState<View>({ kind: "form" }), [trouble, setTrouble] = useState<Trouble | null>(null), [last, setLast] = useState<Made | null>(null);
+  const [view, setView] = useState<View>({ kind: "form" }), [trouble, setTrouble] = useState<Trouble | null>(null), [last, setLast] = useState<Made | null>(null), reports = useReport(trouble?.job);
   const run = useRef({ stop: (): unknown => null, over: Promise.resolve() }), panel = useRef<HTMLDivElement>(null);
   useEffect(() => say(want, view.kind), [say, want, view.kind]);
 
@@ -39,11 +41,11 @@ export function Tab({ want, open, song, set, clear, say, waits, too }: Props) {
         setView({ kind: "done", made });
         void look();
       } catch (e) {
-        const { plan, signin } = e as { plan?: boolean; signin?: boolean };
+        const { plan, signin, wrong = !(e instanceof Told) } = e as { plan?: boolean; signin?: boolean; wrong?: boolean };
         if (!signal.aborted) {
           if (!(e instanceof Told)) console.error(e);
           setView({ kind: "form" });
-          setTrouble({ text: e instanceof Told && e.message ? e.message : "Something went wrong. Please try again.", plan });
+          setTrouble({ text: e instanceof Told && e.message ? e.message : "Something went wrong. Please try again.", plan, job: wrong ? job : undefined });
         }
         if (signin) return void look(); // after signing in, a finished song is still there
         forget(want, job);
@@ -166,6 +168,7 @@ export function Tab({ want, open, song, set, clear, say, waits, too }: Props) {
             {trouble && (
               <div className="bad" role="alert"><p>{trouble.text}</p>{trouble.plan && <a className="btn small" href="#plan">{me?.plan ? "Get more songs" : "See the plan"}</a>}</div>
             )}
+            {trouble && reports && <details className="fix"><summary>Should this song work? Report it</summary><Report key={trouble.job!.ask} want={want} job={trouble.job!} said={trouble.text} /></details>}
             <button className="btn main big" disabled={!chosen || waits}>{WANTS[want].make}{chosen && length >= SHORTEST && length <= LONGEST ? <small>{showLength(length)}</small> : null}</button>
             <p className="small center">{waits ? "Your song in the other tab is still being made. You can start here when it is ready." : me?.kind === "owner" ? "No limit for you." : me?.kind === "free" ? (me.left[want] ? "This song is free." : "Your free song in this tab is used.") : me?.kind === "plan" ? `${me.left[want]} of ${me.songs} songs left.` : " "}{me?.account && <button type="button" className="link show-s" onClick={() => void leave()}>Sign out</button>}</p>
           </form>

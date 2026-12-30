@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Mark } from "@/components/icons.tsx";
+import { DAYS } from "@/lib/report.ts";
 
 export const metadata: Metadata = { title: "Privacy: Worship Beats", description: "What this site does with your song and what it remembers." };
 
@@ -10,7 +11,9 @@ export default function Privacy() {
       <main className="wrap text">
         <h1>Privacy</h1>
         <h2>Your song</h2>
-        <p>If your file is big, your own device takes the sound of the chosen part out of it and sends only that. The pictures of a video never leave your device. The sound goes to a server that is started only for this one song. It makes the pads or the music without the voice, and is deleted after 25 minutes at the latest, with your song on it. We keep no copy of your song. A copy of the finished file waits in a private store, in case your phone loses the connection. It is deleted by itself after two days at the latest. If you change the key of your music, your own device does that and nothing is sent.</p>
+        <p>If your file is big, your own device takes the sound of the chosen part out of it and sends only that. The pictures of a video never leave your device. The sound goes to a server that is started only for this one song. It makes the pads or the music without the voice, and is deleted after 25 minutes at the latest, with your song on it. We keep no copy of your song, unless you report it. A copy of the finished file waits in a private store, in case your phone loses the connection. It is deleted by itself after two days at the latest. If you change the key of your music, your own device does that and nothing is sent.</p>
+        <h2 id="report">If you report a song</h2>
+        <p>Only when you press “Send the report”, we get the part of the song you chose, what the tool made of it, and your words. Nobody but the maker of this site can open it. It is used to find mistakes and to test new versions of the tool. It is deleted from this site after {DAYS} days. The maker may keep a copy longer on their own computer, for these tests. It is never published.</p>
         <h2>What we remember</h2>
         <p>We have to count songs, so we keep one code that is made from your Google account and one that is made from your internet connection, the time of each song and, if you buy songs, which code or plan they belong to. Nobody can turn these codes back into your account or your address. We do not keep your name, your e-mail address or your picture.</p>
         <h2>If you buy songs</h2>

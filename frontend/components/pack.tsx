@@ -6,20 +6,24 @@ import { showTime } from "@/lib/time.ts";
 import { unpack } from "@/lib/unpack.ts";
 import { Icon } from "./icons.tsx";
 import { Pads, two, useLights } from "./pads.tsx";
+import { Report, useReport } from "./report.tsx";
 import { WANTS } from "./tabs.tsx";
 import { Take } from "./take.tsx";
 import { Track } from "./track.tsx";
+
+/** the finished file with its name */
+export function fileOf({ result: r, bytes }: Made) {
+  const [end, type] = hasPads(r) ? [".rmxl", "application/octet-stream"] : [".mp3", "audio/mpeg"];
+  return new File([bytes.subarray(0, r.size) as BlobPart], `${r.name.replace(/[\\/:*?"<>|]/g, " ").trim()}${end}`, { type });
+}
 
 const LOUD = { soft: "soft", medium: "medium", full: "full" } as const;
 
 /** the finished song: the pads, or the music without the voice. `too` opens the other tab, where the same song is still chosen */
 export function Pack({ made, change, again, too }: { made: Made; change: (m: Made) => void; again: () => void; too?: () => void }) {
-  const { result: r, bytes } = made, drums = hasPads(r) ? r : null;
+  const { result: r, bytes, job } = made, drums = hasPads(r) ? r : null, reports = useReport(job);
   const head = useRef<HTMLHeadingElement>(null), [busy, setBusy] = useState(false);
-  const file = useMemo(() => {
-    const [end, type] = hasPads(r) ? [".rmxl", "application/octet-stream"] : [".mp3", "audio/mpeg"];
-    return new File([bytes.subarray(0, r.size) as BlobPart], `${r.name.replace(/[\\/:*?"<>|]/g, " ").trim()}${end}`, { type });
-  }, [bytes, r]);
+  const file = useMemo(() => fileOf({ result: r, bytes }), [bytes, r]);
   const count = (k: Kind, one: string, more: string) => { const n = drums!.pads.filter((p) => p.kind === k).length; return n ? `${n} ${n === 1 ? one : more}` : ""; };
 
   useEffect(() => {
@@ -39,6 +43,7 @@ export function Pack({ made, change, again, too }: { made: Made; change: (m: Mad
         {drums && <Take file={file} send="Send to Remixlive" save="Download .rmxl" />}
       </div>
       {drums ? <Drums r={drums} made={made} change={change} busy={busy} setBusy={setBusy} /> : <Track file={file} />}
+      {reports && <details className="fix"><summary>{drums ? "Still wrong? Report it" : "Is something wrong with it? Report it"}</summary><Report want={drums ? "pads" : "track"} job={job!} made={made} /></details>}
       <div className="row end">
         {drums
           ? <p className="small how"><b>In Remixlive:</b> on an iPhone or iPad, open the file and choose Remixlive in the share menu. The pads appear in the same places as here.</p>
@@ -52,19 +57,14 @@ export function Pack({ made, change, again, too }: { made: Made; change: (m: Mad
   );
 }
 
-/** play the pads, read the beat map, correct the beat */
-function Drums({ r, made, change, busy, setBusy }: { r: WithPads; made: Made; change: (m: Made) => void; busy: boolean; setBusy: (b: boolean) => void }) {
-  const { bytes, job } = made;
-  const [deck, setDeck] = useState<Deck | null>(null), [error, setError] = useState(""), [open, setOpen] = useState(alive(job)), [line, setLine] = useState(false);
+/** play the pads, and read which one comes when */
+export function Stage({ r, bytes, busy = false }: { r: WithPads; bytes: Uint8Array; busy?: boolean }) {
+  const [deck, setDeck] = useState<Deck | null>(null), [line, setLine] = useState(false);
   const box = useRef<HTMLDivElement>(null), lights = useLights(deck, box);
   const kinds = useMemo(() => new Map<number, Kind>(r.pads.map((p) => [p.number, p.kind])), [r]);
   const words = useMemo(() => new Map(r.pads.map((p) => [p.number, p.kind === "beat" ? LOUD[p.word] : `${p.beats} beats`])), [r]);
   const ending = r.pads.some((p) => p.kind === "end");
 
-  useEffect(() => {
-    const t = setInterval(() => setOpen(alive(job)), 5000);
-    return () => clearInterval(t);
-  }, [job]);
   useEffect(() => {
     if (!deck) return;
     const quiet = () => deck.stop();
@@ -90,23 +90,7 @@ function Drums({ r, made, change, busy, setBusy }: { r: WithPads; made: Made; ch
   };
   const stop = () => (deck?.stop(), setLine(false));
 
-  const correct = async (speed: number, move: number) => {
-    if (!job || busy) return;
-    stop();
-    setBusy(true), setError("");
-    try {
-      const before = await status(job);
-      if (!before || !(await fix(job, speed, move))) throw new Told("The server does not answer right now. Please try again in a moment.");
-      change(await carry(job, { after: before.version }));
-    } catch (e) {
-      setError(e instanceof Told ? e.message : "This did not work. Please try again.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
   return (
-    <>
       <div className="stage">
         <div>
           <Pads columns={r.columns} kinds={kinds} words={words} tap={(c, n) => (line && stop(), ready().tap(c, n))} lights={lights} box={box} disabled={busy} />
@@ -128,7 +112,35 @@ function Drums({ r, made, change, busy, setBusy }: { r: WithPads; made: Made; ch
           <p className="small">Tap the next beat while the filler is still playing.</p>
         </div>
       </div>
+  );
+}
 
+/** the pads, and what helps when the beat feels wrong */
+function Drums({ r, made: { bytes, job }, change, busy, setBusy }: { r: WithPads; made: Made; change: (m: Made) => void; busy: boolean; setBusy: (b: boolean) => void }) {
+  const [error, setError] = useState(""), [open, setOpen] = useState(alive(job));
+  useEffect(() => {
+    const t = setInterval(() => setOpen(alive(job)), 5000);
+    return () => clearInterval(t);
+  }, [job]);
+
+  const correct = async (speed: number, move: number) => {
+    if (!job || busy) return;
+    window.dispatchEvent(new Event("quiet"));
+    setBusy(true), setError("");
+    try {
+      const before = await status(job);
+      if (!before || !(await fix(job, speed, move))) throw new Told("The server does not answer right now. Please try again in a moment.");
+      change(await carry(job, { after: before.version }));
+    } catch (e) {
+      setError(e instanceof Told ? e.message : "This did not work. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      <Stage r={r} bytes={bytes} busy={busy} />
       <details className="fix">
         <summary>Does the beat feel wrong?</summary>
         {open ? (

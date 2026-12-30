@@ -241,6 +241,16 @@ summary { padding: 15px 0; color: var(--ink); font-weight: 600; cursor: pointer;
 .enter { display: flex; flex-wrap: wrap; gap: 10px; width: 100%; } .enter .field { flex: 1 1 150px; width: auto; } .enter .bad { flex-basis: 100%; }
 .code, .big-code { font-family: var(--fm); letter-spacing: .04em; text-transform: uppercase; } .code::placeholder { opacity: .45; }
 
+/* ---------- report a wrong beat ---------- */
+.report { display: grid; grid-template-columns: minmax(0, 1fr); gap: 13px; } .report > .btn { justify-self: start; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips button { min-height: 40px; padding: 7px 14px; border: var(--bs) solid var(--line); border-radius: 999px; background: none; color: var(--ink); font-size: 14.5px; font-weight: 600; line-height: 1.25; text-align: left; }
+:root[data-theme="dark"] .chips button { border-color: rgba(252,252,252,.24); }
+.chips button:not(:disabled):hover { background: var(--hover); }
+.chips button[aria-pressed="true"], :root[data-theme="dark"] .chips button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.inside { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding-bottom: 20px; } .inside > .btn, .inside > .link { justify-self: start; }
+.quote { padding-left: 13px; border-left: 3px solid var(--beat-on); color: var(--ink); }
+
 /* ---------- the owner's shop ---------- */
 .shop { display: grid; gap: 24px; max-width: 640px; padding: 22px 0 60px; } .shop h1 { font-size: clamp(32px, 6vw, 46px); }
 .shop .card { display: grid; gap: 16px; box-shadow: var(--shs); } .shop b { color: var(--ink); } .shop .card > .link { justify-self: start; }

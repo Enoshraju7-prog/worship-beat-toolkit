@@ -9,7 +9,7 @@ process.env.APP_SECRET = "only-for-the-tests-0123456789-0123456789";
 
 /** a rented machine. done = its song is finished, counted = and was given to the visitor, state = what it says before that */
 export type Machine = { alive?: boolean; done: boolean; counted: boolean; who: string; net: string; want?: string; cpu: number; at: number; state?: string; error?: string; quiet?: number; version?: number; dead?: boolean; lives?: number; have?: Record<string, number>; size?: number; env?: Record<string, string>; gave?: number };
-type World = { jar: Map<string, string>; ip: string; files: Map<string, { text: string; etag: string }>; machines: Map<string, Machine>; web: string; put?: () => Promise<void> };
+type World = { jar: Map<string, string>; ip: string; files: Map<string, { text: string; etag: string; size?: number }>; machines: Map<string, Machine>; web: string; put?: () => Promise<void> };
 export const world: World = ((globalThis as unknown as { world: World }).world = { jar: new Map(), ip: "49.37.1.1", files: new Map(), machines: new Map(), web: "" });
 export const PADS = "the finished pads", TRACK = "the music without the voice";
 export const result = { name: "Song 90", bpm: 90, size: PADS.length };
@@ -30,9 +30,12 @@ const PRETEND: Record<string, string> = {
     export async function put(path, text, o) {
       await w.put?.();
       const f = w.files.get(path);
-      if (f ? !o.allowOverwrite || o.ifMatch !== f.etag : !!o.ifMatch) throw new Error("someone else was faster");
+      if (f ? !o.allowOverwrite || (o.ifMatch !== f.etag && !path.startsWith("reports/")) : !!o.ifMatch) throw new Error("someone else was faster");
       w.files.set(path, { text, etag: String(++n) });
-    }`,
+    }
+    export async function copy(from, to) { if (!w.files.has(from)) throw new Error("not found"); w.files.set(to, w.files.get(from)); }
+    export async function del(paths) { for (const p of [paths].flat()) w.files.delete(p); }
+    export const list = async ({ prefix }) => ({ blobs: [...w.files].filter(([p]) => p.startsWith(prefix)).map(([pathname, f]) => ({ pathname, size: f.size ?? f.text.length })) });`,
   "@vercel/sandbox": `const w = globalThis.world;
     export class Sandbox {
       constructor(name, m) { Object.assign(this, { name, m }); }
