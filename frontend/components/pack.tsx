@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Deck, speakers, type Kind, type Pad } from "@/lib/play.ts";
-import { Told, alive, carry, fix, hasPads, status, type Made, type WithPads } from "@/lib/talk.ts";
+import { Told, alive, carry, fix, hasPads, status, type Job, type Made, type WithPads } from "@/lib/talk.ts";
 import { showTime } from "@/lib/time.ts";
 import { unpack } from "@/lib/unpack.ts";
 import { Icon } from "./icons.tsx";
@@ -19,8 +19,17 @@ export function fileOf({ result: r, bytes }: Made) {
 
 const LOUD = { soft: "soft", medium: "medium", full: "full" } as const;
 
-/** the finished song: the pads, or the music without the voice. `too` opens the other tab, where the same song is still chosen */
-export function Pack({ made, change, again, too }: { made: Made; change: (m: Made) => void; again: () => void; too?: () => void }) {
+type Redo = (speed: number, move: number) => Promise<Made>;
+type Props = {
+  made: Made; change: (m: Made) => void; again: () => void;
+  /** opens the other tab, where the same song is still chosen */
+  too?: () => void;
+  /** the private page: the Mac cuts the pads again, and `again` goes back to the list */
+  redo?: Redo;
+};
+
+/** the finished song: the pads, or the music without the voice */
+export function Pack({ made, change, again, too, redo }: Props) {
   const { result: r, bytes, job } = made, drums = hasPads(r) ? r : null, reports = useReport(job);
   const head = useRef<HTMLHeadingElement>(null), [busy, setBusy] = useState(false);
   const file = useMemo(() => fileOf({ result: r, bytes }), [bytes, r]);
@@ -42,7 +51,7 @@ export function Pack({ made, change, again, too }: { made: Made; change: (m: Mad
         </div>
         {drums && <Take file={file} send="Send to Remixlive" save="Download .rmxl" />}
       </div>
-      {drums ? <Drums r={drums} made={made} change={change} busy={busy} setBusy={setBusy} /> : <Track file={file} />}
+      {drums ? <Drums r={drums} made={made} change={change} busy={busy} setBusy={setBusy} redo={redo} /> : <Track file={file} />}
       {reports && <details className="fix"><summary>{drums ? "Still wrong? Report it" : "Is something wrong with it? Report it"}</summary><Report want={drums ? "pads" : "track"} job={job!} made={made} /></details>}
       <div className="row end">
         {drums
@@ -50,7 +59,7 @@ export function Pack({ made, change, again, too }: { made: Made; change: (m: Mad
           : <p className="small how"><b>Before you use it:</b> listen to it once. Backing singers go out too, and a little voice can stay in. The drums are in it already, so play this MP3 or the pads, not both.</p>}
         <div className="take">
           {too && <button className="btn" onClick={too}>{WANTS[drums ? "track" : "pads"].too}</button>}
-          <button className="btn ghost" onClick={again}>Make another song</button>
+          <button className="btn ghost" onClick={again}>{redo ? "Back to the list" : "Make another song"}</button>
         </div>
       </div>
     </section>
@@ -116,21 +125,26 @@ export function Stage({ r, bytes, busy = false }: { r: WithPads; bytes: Uint8Arr
 }
 
 /** the pads, and what helps when the beat feels wrong */
-function Drums({ r, made: { bytes, job }, change, busy, setBusy }: { r: WithPads; made: Made; change: (m: Made) => void; busy: boolean; setBusy: (b: boolean) => void }) {
-  const [error, setError] = useState(""), [open, setOpen] = useState(alive(job));
+function Drums({ r, made: { bytes, job }, change, busy, setBusy, redo }: { r: WithPads; made: Made; change: (m: Made) => void; busy: boolean; setBusy: (b: boolean) => void; redo?: Redo }) {
+  const [error, setError] = useState(""), [open, setOpen] = useState(!!redo || alive(job));
   useEffect(() => {
+    if (redo) return;
     const t = setInterval(() => setOpen(alive(job)), 5000);
     return () => clearInterval(t);
-  }, [job]);
+  }, [job, redo]);
+
+  const onServer = async (job: Job, speed: number, move: number) => {
+    const before = await status(job);
+    if (!before || !(await fix(job, speed, move))) throw new Told("The server does not answer right now. Please try again in a moment.");
+    return carry(job, { after: before.version });
+  };
 
   const correct = async (speed: number, move: number) => {
-    if (!job || busy) return;
+    if (busy || !(redo || job)) return;
     window.dispatchEvent(new Event("quiet"));
     setBusy(true), setError("");
     try {
-      const before = await status(job);
-      if (!before || !(await fix(job, speed, move))) throw new Told("The server does not answer right now. Please try again in a moment.");
-      change(await carry(job, { after: before.version }));
+      change(await (redo ? redo(speed, move) : onServer(job!, speed, move)));
     } catch (e) {
       setError(e instanceof Told ? e.message : "This did not work. Please try again.");
     } finally {
@@ -147,7 +161,7 @@ function Drums({ r, made: { bytes, job }, change, busy, setBusy }: { r: WithPads
           <>
             <div className="fix-row"><span id="speed">Speed</span><div className="seg" role="group" aria-labelledby="speed">{[[0.5, "Half"], [1, "As found"], [2, "Double"]].map(([v, t]) => <button key={v} aria-pressed={r.speed === v} disabled={busy} onClick={() => r.speed !== v && void correct(v as number, 0)}>{t}</button>)}</div></div>
             <div className="fix-row"><span id="one">Beat 1</span><div className="seg" role="group" aria-labelledby="one"><button disabled={busy || r.move <= -5} onClick={() => void correct(r.speed, r.move - 1)}>One beat earlier</button><button disabled={busy || r.move >= 5} onClick={() => void correct(r.speed, r.move + 1)}>One beat later</button></div></div>
-            <p className="small">{busy ? "Cutting the pads again…" : "This takes up to half a minute and does not use up a song."}</p>
+            <p className="small">{busy ? "Cutting the pads again…" : redo ? "This takes up to a minute." : "This takes up to half a minute and does not use up a song."}</p>
           </>
         ) : <p className="small">The server for this song has stopped, so the pads can no longer be changed here.</p>}
         {error && <p className="bad" role="alert">{error}</p>}

@@ -264,6 +264,16 @@ textarea.field { font: inherit; color: var(--ink); resize: vertical; }
 .sales summary { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 13px 0; cursor: pointer; list-style: none; } .sales summary::-webkit-details-marker { display: none; } .sales summary small { grid-column: 1 / -1; color: var(--muted); font-size: 13.5px; }
 .sales details[open] { padding-bottom: 16px; } .sales details > :not(summary) { margin-bottom: 11px; }
 
+/* ---------- the private page for YouTube links ---------- */
+.us:has(.pack) { max-width: 1120px; } .us > div:first-child { display: grid; gap: 14px; } .us:has(.pack) > div:first-child { display: none; } .us .lede { margin: 0; } .us .list { gap: 18px; }
+.us .form { display: block; } .room { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; } .room[hidden] { display: none; }
+.seg.wide { display: grid; grid-template-columns: 1fr 1fr; }
+.mac { display: inline-flex; align-items: center; gap: 8px; } .mac i { width: 9px; height: 9px; border-radius: 99px; background: var(--muted); } .mac.on i { background: var(--good-t); }
+.songs { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
+.songs li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; padding: 15px 0; border-top: 1.5px solid var(--rule); } .songs li:last-child { padding-bottom: 0; }
+.songs .row { flex-wrap: nowrap; } .songs .what { display: grid; min-width: 0; } .songs .what a { color: inherit; } .us .quiet { justify-self: start; padding-inline: 0; min-height: 28px; font-size: 13.5px; font-weight: 500; color: var(--muted); }
+.doing { display: grid; gap: 7px; } .doing p { font-size: 14.5px; font-weight: 600; color: var(--ink); } .doing b { font: 500 13.5px/1 var(--fm); }
+
 /* ---------- the invoice: always black on white, on the screen and on paper ---------- */
 .paper { --beat-on: #2f4fd8; --fill-on: #ffb81f; --end-on: #6b4fd6; max-width: 720px; margin: 34px auto 26px; padding: clamp(24px, 6vw, 52px); border-radius: 12px; background: #fff; color: #2b2923; box-shadow: 0 0 0 1px rgba(0,0,0,.1), 0 14px 40px rgba(0,0,0,.12); display: grid; gap: 26px; }
 .paper h1 { font-size: 36px; color: #141414; } .paper h2 { margin-bottom: 4px; font: 600 13px/1.4 var(--f); letter-spacing: 0; color: #6b6455; } .paper b { color: #141414; } .paper .brand b { font-size: 16px; }

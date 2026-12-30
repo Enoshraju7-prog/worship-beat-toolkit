@@ -150,14 +150,45 @@ async function fromServer(job: Job, key: string, size: number, pace: Pace, share
   return good ? all : null;
 }
 
-/** the copy in the store: one line about the song, then the file */
-export async function fromStore(link: string) {
+/** the copy in the store: one line about the song, then the file. null = the line broke, or nothing moved for half a minute */
+export async function fromStore(link: string, share?: (v: number) => void) {
+  const halt = new AbortController(), later = () => setTimeout(() => halt.abort(), QUIET);
+  let still = later(), have = 0;
   try {
-    const all = new Uint8Array(await (await fetch(link, { signal: AbortSignal.timeout(120_000) })).arrayBuffer()), cut = all.indexOf(10);
+    const r = await fetch(link, { signal: halt.signal }), size = Number(r.headers.get("content-length")), parts: BlobPart[] = [];
+    for (const body = r.body!.getReader(); ; ) {
+      const { done, value } = await body.read();
+      if (done) break;
+      clearTimeout(still), (still = later());
+      parts.push(value), (have += value.length);
+      if (size) share?.(have / size);
+    }
+    const all = new Uint8Array(await new Blob(parts).arrayBuffer()), cut = all.indexOf(10);
     return { song: JSON.parse(new TextDecoder().decode(all.subarray(0, cut))) as Status, bytes: all.slice(cut + 1) };
   } catch {
     return null;
+  } finally {
+    clearTimeout(still);
   }
+}
+
+/** put one file into the store, with a link that can do only this. A broken line is tried again. false = it did not get through */
+export async function toStore(link: string, file: Blob, moved: (bytes: number) => void, signal?: AbortSignal) {
+  for (let turn = 0; turn < 4 && !signal?.aborted; turn++) {
+    if (turn) await nap(1000 * 2 ** (turn - 1));
+    const good = await new Promise<boolean>((done) => {
+      const x = new XMLHttpRequest(), stop = () => x.abort(), later = () => setTimeout(stop, QUIET * 2 ** turn);
+      let still = later(); // nothing moves any more: give up and start again
+      x.open("PUT", link);
+      x.setRequestHeader("Content-Type", file.type || "application/octet-stream");
+      x.upload.onprogress = (e) => (clearTimeout(still), (still = later()), moved(e.loaded));
+      x.onloadend = () => (clearTimeout(still), signal?.removeEventListener("abort", stop), done(x.status === 200));
+      signal?.addEventListener("abort", stop);
+      x.send(file);
+    });
+    if (good) return true;
+  }
+  return false;
 }
 
 export async function fix(job: Job, speed: number, move: number) {
@@ -184,7 +215,7 @@ export async function carry(job: Job, { file, say, note, signal, after = 0, paus
   const take = async (at: Place, s: Status | null): Promise<Made | null> => {
     tell({ step: "file", share: 0 });
     if (at.file) {
-      const copy = await fromStore(at.file);
+      const copy = await fromStore(at.file, (share) => tell({ step: "file", share }));
       if (copy && !(copy.song.result && copy.song.version > after)) throw new Told("The server for this song has stopped. Make the song again to change it.");
       return copy && { result: copy.song.result!, bytes: copy.bytes, job };
     }

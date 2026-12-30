@@ -5,7 +5,8 @@ import { planOpen } from "@/lib/pay.ts";
 import { settings } from "@/lib/shop.ts";
 import { foreign, read, reply } from "@/lib/reply.ts";
 import { HOME } from "@/lib/home.ts";
-import { LONGEST, SHORTEST, videoId } from "@/lib/time.ts";
+import { wrongPart } from "@/lib/part.ts";
+import { videoId } from "@/lib/time.ts";
 import { visitor } from "@/lib/visitor.ts";
 
 export const maxDuration = 60;
@@ -19,9 +20,8 @@ export async function POST(req: Request) {
   const want = b.want === "track" ? "track" : "pads";
   const link = HOME && b.link ? String(b.link).slice(0, 300) : undefined;
   const id = songId(/^[0-9a-f]{32}$/.test(String(b.ask)) ? String(b.ask) : random(16));
-  if (!(start >= 0) || !(end > start) || end > 24 * 3600 || !(skip > -1) || skip > start) return reply({ error: "Check the start and end times." }, 400);
-  if (end - start < SHORTEST) return reply({ error: `Choose at least ${SHORTEST} seconds. A whole song works best.` }, 400);
-  if (end - start > LONGEST + 1) return reply({ error: `Choose at most ${LONGEST / 60} minutes.` }, 400);
+  const wrong = wrongPart(start, end) ?? (!(skip > -1) || skip > start ? "Check the start and end times." : null);
+  if (wrong) return reply({ error: wrong }, 400);
   if (link && !videoId(link)) return reply({ error: "That does not look like a YouTube link." }, 400);
   try {
     const [who, all] = await Promise.all([visitor(), seen()]);

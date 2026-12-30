@@ -1,3 +1,4 @@
+import { noLimit } from "@/lib/limits.ts";
 import { buy, cancel, planOf, planOpen, publicKey } from "@/lib/pay.ts";
 import { change, person } from "@/lib/people.ts";
 import { foreign, read, reply } from "@/lib/reply.ts";
@@ -11,7 +12,7 @@ export async function POST(req: Request) {
     if (!planOpen()) return reply({ error: "The plan is not open yet." }, 503);
     const v = await visitor();
     if (v.kind === "nobody") return reply({ error: "Sign in with Google first.", signin: true }, 401);
-    if (v.kind === "owner" || v.kind === "home") return reply({ error: "This is your own site. You need no plan." }, 400);
+    if (noLimit(v)) return reply({ error: "You have no limit here, so you need no plan." }, 400);
     if (b.do === "buy") {
       if (v.kind === "plan" && !v.ending) return reply({ error: "You already have the plan." }, 409);
       // someone who closed the payment window comes back to the same order, so nobody can pay twice

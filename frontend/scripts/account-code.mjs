@@ -1,5 +1,5 @@
-// No limit for a Google account: this makes the code for the setting OWNER_ACCOUNTS from its e-mail address.
-//   npm run -s owner-account         it asks for the address. Nothing is sent or saved
+// No limit for a Google account: this makes the code for the settings OWNER_ACCOUNTS and FRIEND_ACCOUNTS from its e-mail address.
+//   npm run -s account-code         it asks for the address. Nothing is sent or saved
 // The code only works with your APP_SECRET. Nobody can turn it back into the address.
 import { createInterface } from "node:readline";
 import { mailCode } from "../lib/google.ts";
@@ -11,7 +11,7 @@ for await (const line of createInterface({ input: process.stdin })) {
     process.exit(1);
   }
   process.stdout.write(mailCode(line));
-  if (process.stdout.isTTY) console.log("\n\nPut this into OWNER_ACCOUNTS, deploy the site, and sign in with this account.");
+  if (process.stdout.isTTY) console.log("\n\nPut this into OWNER_ACCOUNTS (your own) or FRIEND_ACCOUNTS (family and friends), deploy the site, and sign in with this account.");
   break;
 }
 process.exit(0);

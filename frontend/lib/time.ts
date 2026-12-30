@@ -49,5 +49,7 @@ export const SHORTEST = 20;
 export const LONGEST = 15 * 60;
 /** the biggest file, in MB */
 export const BIGGEST = 900;
+/** the biggest sound that waits in the store for the Mac, in MB: 15 minutes of a WAV file */
+export const WAITS = 160;
 /** a bigger file is cut on the device first (only-sound.ts). A smaller one is sent in a few seconds */
 export const SMALL = 6;

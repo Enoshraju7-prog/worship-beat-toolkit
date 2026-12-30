@@ -4,17 +4,21 @@ import { BIGGEST, LONGEST, linkTime, readTime, showTime, videoId } from "@/lib/t
 import { Icon } from "./icons.tsx";
 import { Player, useSound } from "./sound.tsx";
 
-/** link = a YouTube link instead of a file: only when the site runs on your own computer */
+/** link = a YouTube link instead of a file: on your own computer, and on the private page */
 export type Chosen = { file: File | null; part: { from: string; to: string }; name: string; link: string | null };
 
 type Props = {
-  song: Chosen; set: (news: Partial<Chosen>) => void; bad?: "from" | "to"; home: boolean;
+  song: Chosen; set: (news: Partial<Chosen>) => void; bad?: "from" | "to";
+  /** YouTube links work here too */
+  links: boolean;
   /** we do not know yet who is there, so we do not know either whether they have to sign in */
-  wait: boolean;
+  wait?: boolean;
+  /** the owner and friends have a page of their own */
+  us?: boolean;
 };
 
 /** listen to the file on this device and mark where the song starts and ends. Nothing is sent yet */
-export function Song({ song: { file, part, link }, set, bad, home, wait }: Props) {
+export function Song({ song: { file, part, link }, set, bad, links, wait, us }: Props) {
   const input = useRef<HTMLInputElement>(null), [over, setOver] = useState(false);
   const setPart = (part: Chosen["part"]) => set({ part });
   const sound = useSound(file, (d) => part.to || setPart({ from: "0:00", to: Math.floor(d) <= LONGEST ? showTime(Math.floor(d)) : "" })), { now, long, mute, jump } = sound;
@@ -29,8 +33,8 @@ export function Song({ song: { file, part, link }, set, bad, home, wait }: Props
         <span className="n">1</span>
         <div>
           <h3>{link !== null ? <label htmlFor="link">Paste the YouTube link</label> : file ? "Your song" : <label htmlFor="file">Choose the song</label>}</h3>
-          {home && (
-            <div className="seg" role="group" aria-label="Where the song comes from">
+          {links && (
+            <div className="seg wide" role="group" aria-label="Where the song comes from">
               <button type="button" aria-pressed={link !== null} onClick={() => set({ file: null, link: link ?? "" })}>YouTube link</button>
               <button type="button" aria-pressed={link === null} onClick={() => set({ link: null })}>File</button>
             </div>
@@ -48,7 +52,8 @@ export function Song({ song: { file, part, link }, set, bad, home, wait }: Props
           ) : (
             <div className="chosen"><Icon name="file" /><span className="cut">{file.name}</span><button type="button" className="link" onClick={() => input.current?.click()}>Change</button></div>
           )}
-          {!home && !wait && !file && <p className="small only">Only have a YouTube link? <a href="#youtube" onClick={() => document.getElementById("youtube")?.setAttribute("open", "")}>Why it needs a file</a></p>}
+          {us && !links && <p className="small">On <a href="/us">our private page</a> the Mac makes the song, also from a YouTube link.</p>}
+          {!us && !links && !wait && !file && <p className="small only">Only have a YouTube link? <a href="#youtube" onClick={() => document.getElementById("youtube")?.setAttribute("open", "")}>Why it needs a file</a></p>}
         </div>
       </div>
       {(file || (link !== null && videoId(link))) && (

@@ -9,8 +9,9 @@ process.env.APP_SECRET = "only-for-the-tests-0123456789-0123456789";
 
 /** a rented machine. done = its song is finished, counted = and was given to the visitor, state = what it says before that */
 export type Machine = { alive?: boolean; done: boolean; counted: boolean; who: string; net: string; want?: string; cpu: number; at: number; state?: string; error?: string; quiet?: number; version?: number; dead?: boolean; lives?: number; have?: Record<string, number>; size?: number; env?: Record<string, string>; gave?: number };
-type World = { jar: Map<string, string>; ip: string; files: Map<string, { text: string; etag: string; size?: number }>; machines: Map<string, Machine>; web: string; put?: () => Promise<void> };
-export const world: World = ((globalThis as unknown as { world: World }).world = { jar: new Map(), ip: "49.37.1.1", files: new Map(), machines: new Map(), web: "" });
+/** memory: null = the fast memory is switched off, as when its free month is used up */
+type World = { memory: Map<string, unknown> | null; asked: number; jar: Map<string, string>; ip: string; files: Map<string, { text: string; etag: string; size?: number }>; machines: Map<string, Machine>; web: string; put?: () => Promise<void> };
+export const world: World = ((globalThis as unknown as { world: World }).world = { memory: new Map(), asked: 0, jar: new Map(), ip: "49.37.1.1", files: new Map(), machines: new Map(), web: "" });
 export const PADS = "the finished pads", TRACK = "the music without the voice";
 export const result = { name: "Song 90", bpm: 90, size: PADS.length };
 /** what a machine makes depends on the tab */
@@ -23,16 +24,19 @@ const PRETEND: Record<string, string> = {
   "next/headers": `const w = globalThis.world;
     export const cookies = async () => ({ get: (k) => (w.jar.has(k) ? { value: w.jar.get(k) } : undefined), set: (k, v) => void w.jar.set(k, v), delete: (k) => void w.jar.delete(k) });
     export const headers = async () => new Headers({ "x-real-ip": w.ip });`,
+  "@vercel/functions": `const w = globalThis.world;
+    export const getCache = () => ({ get: async (k) => structuredClone(w.memory?.get(k)) ?? null, set: async (k, v) => void w.memory?.set(k, structuredClone(v)) });`,
   "@vercel/blob": `const w = globalThis.world; let n = 0;
     export const issueSignedToken = async (o) => o;
     export const presignUrl = async (ticket, o) => ({ presignedUrl: w.web + "/store/" + o.operation + "/" + o.pathname });
-    export async function get(path) { const f = w.files.get(path); return f ? { stream: new Response(f.text).body, blob: { etag: f.etag } } : null; }
+    export async function get(path) { w.asked++; const f = w.files.get(path); return f ? { stream: new Response(f.text).body, blob: { etag: f.etag } } : null; }
     export async function put(path, text, o) {
       await w.put?.();
       const f = w.files.get(path);
       if (f ? !o.allowOverwrite || (o.ifMatch !== f.etag && !path.startsWith("reports/")) : !!o.ifMatch) throw new Error("someone else was faster");
       w.files.set(path, { text, etag: String(++n) });
     }
+    export async function head(path) { if (!w.files.has(path)) throw new Error("not found"); return { size: w.files.get(path).size ?? w.files.get(path).text.length }; }
     export async function copy(from, to) { if (!w.files.has(from)) throw new Error("not found"); w.files.set(to, w.files.get(from)); }
     export async function del(paths) { for (const p of [paths].flat()) w.files.delete(p); }
     export const list = async ({ prefix }) => ({ blobs: [...w.files].filter(([p]) => p.startsWith(prefix)).map(([pathname, f]) => ({ pathname, size: f.size ?? f.text.length })) });`,

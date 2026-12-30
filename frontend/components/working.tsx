@@ -9,6 +9,9 @@ const STEPS: Record<Want, string[][]> = {
   track: [...BEGIN, ["voice", "Taking the voice out"], ["track", "Writing the MP3"], ...END],
 };
 
+/** one step in words, when the owner's Mac makes the song */
+export const stepName = (want: Want, step: string, file: boolean) => (step === "fetch" ? (file ? "Bringing your file to the Mac" : "Getting the song from YouTube") : step === "file" ? "Sending the file" : STEPS[want].find(([s]) => s === step && s !== "start")?.[1] ?? "Starting");
+
 /** the list of steps while a song is being made. `link` = it comes from YouTube, `cut` = it was a big file, `long` = the seconds of the chosen part */
 export function Working({ want, now: { step, share, sent, lost }, link, cut, long, home, cancel }: { want: Want; now: Now; link: boolean; cut: boolean; long: number; home: boolean; cancel: () => void }) {
   const steps = STEPS[want].filter(([s]) => s !== "sound" || cut), at = steps.findIndex(([s]) => s === step), moves = share > 0 && share < 1; // sent, but not there yet: the bar wanders

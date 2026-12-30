@@ -6,7 +6,9 @@ import { Icon, Mark } from "./icons.tsx";
 /** `every` belongs to the monthly plan, `days` and `upi` to songs that are paid once by UPI */
 export type Offer = { price: string; songs: number; every?: string; days?: number; upi?: { id: string; name: string; amount: number; phone: string; mail: string } };
 /** left = the songs you can still make, in each tab. account = signed in with Google */
-export type Me = { kind: "owner" | "home" | "nobody" | "plan" | "free" | "unknown"; left: Record<Want, number>; google: string | null; plan: Offer | null; account?: boolean; songs?: number; until?: number; ending?: boolean; code?: boolean };
+export type Me = { kind: "owner" | "friend" | "home" | "nobody" | "plan" | "free" | "unknown"; left: Record<Want, number>; google: string | null; plan: Offer | null; account?: boolean; songs?: number; until?: number; ending?: boolean; code?: boolean };
+/** the owner and friends */
+export const noLimit = (me: Me | null) => me?.kind === "owner" || me?.kind === "friend";
 type Note = { text: string; good?: boolean };
 type Shared = { me: Me | null; look: () => Promise<Me | null>; signIn: () => Promise<boolean>; leave: () => Promise<void>; use: (code: string) => Promise<Note>; hello: Note | null };
 const Ctx = createContext<Shared>(null!);
@@ -123,8 +125,9 @@ export function Header() {
     <header className="top wrap">
       <a href="/" className="brand"><Mark /><b>Worship Beats</b></a>
       <div className="top-r">
-        {me?.kind === "owner" && <><span className="pill hide-s">No limit</span><a className="btn small" href="/shop">Your shop</a></>}
-        {me && me.kind !== "owner" && me.kind !== "nobody" && me.kind !== "unknown" && (
+        {noLimit(me) && <span className={`pill${me!.kind === "owner" ? " hide-s" : ""}`}>No limit</span>}
+        {me?.kind === "owner" && <a className="btn small" href="/shop">Your shop</a>}
+        {me && !noLimit(me) && me.kind !== "nobody" && me.kind !== "unknown" && (
           <span className="pill">{me.kind === "home" ? "On this computer" : me.kind === "plan" ? count(me.left.pads) : free ? count(free, "free ") : "Free songs used"}</span>
         )}
         {me?.kind === "nobody" && <button className="btn small" onClick={() => void signIn()}>Sign in</button>}

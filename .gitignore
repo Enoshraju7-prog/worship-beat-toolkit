@@ -17,6 +17,7 @@ next-env.d.ts
 !.env.example
 cookies*
 my-private-link.txt
+.helper/
 
 # never songs, stems or packs
 /reports/
