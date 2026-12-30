@@ -122,9 +122,15 @@ export function MeProvider({ children }: { children: ReactNode }) {
 
 export function Header() {
   const { me, signIn, leave, hello } = useMe(), left = me ? both(me.left) : 0;
-  const flip = () => {
-    const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = localStorage.theme = t;
+  /** the new light spreads over the page from the button, like a sunrise or a sunset */
+  const flip = (e: { currentTarget: Element }) => {
+    const root = document.documentElement, t = root.dataset.theme === "dark" ? "light" : "dark", change = () => void (root.dataset.theme = localStorage.theme = t);
+    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return change();
+    const b = e.currentTarget.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2, far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    root.classList.add("sunrise");
+    const show = document.startViewTransition(change);
+    void show.ready.then(() => root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] }, { duration: 750, easing: "cubic-bezier(.45,0,.2,1)", pseudoElement: "::view-transition-new(root)" })).catch(() => {});
+    void show.finished.finally(() => root.classList.remove("sunrise"));
   };
   return (
     <>

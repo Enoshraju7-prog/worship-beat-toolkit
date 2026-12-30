@@ -1,14 +1,18 @@
+import { Beat } from "@/components/beat.tsx";
 import { Demo } from "@/components/demo.tsx";
+import { Paper } from "@/components/dots.tsx";
 import { Mark } from "@/components/icons.tsx";
 import { Maker } from "@/components/maker.tsx";
 import { Header, MeProvider } from "@/components/me.tsx";
 import { NextVersion } from "@/components/next-version.tsx";
 import { Plan } from "@/components/plan.tsx";
 import { Questions } from "@/components/questions.tsx";
+import { Story } from "@/components/story.tsx";
 
 export default function Page() {
   return (
     <MeProvider>
+      <Paper />
       <a className="skip" href="#main">Skip to the tool</a>
       <Header />
       <main className="wrap" id="main">
@@ -21,6 +25,7 @@ export default function Page() {
           <Maker />
           <Demo />
         </div>
+        <Story />
         <NextVersion />
         <Plan />
         <Questions />
@@ -31,6 +36,7 @@ export default function Page() {
             <p>Worship Beats turns the drums of a song into pads, so worship teams can play them live. It can also take the voice out of a song, so you can sing with the music. Created by <b>Enosh RD</b>.</p>
           </div>
         </section>
+        <Beat />
       </main>
       <footer className="wrap foot"><p>Worship Beats is an independent tool. It is not connected to Remixlive, Mixvibes, Ableton or YouTube.</p><p><a href="/privacy">Privacy</a></p></footer>
     </MeProvider>

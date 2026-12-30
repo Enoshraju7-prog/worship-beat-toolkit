@@ -87,7 +87,7 @@ const WINDOWS = [[380, 330, 176, 306], [132, 330, 112, 244], [628, 330, 112, 244
 const Room = () => (
   <g aria-hidden="true">
     <rect width="760" height="520" fill="url(#r-wall)" /><rect y="404" width="760" height="116" fill="url(#r-floor)" /><path d="M0 404H760" className="r-skirt" />
-    {WINDOWS.map(([x, y, w, h]) => <g key={x}><path d={arch(x, y + 6, w + 18, h + 15)} className="r-frame" /><path d={arch(x, y, w, h)} fill="url(#r-glass)" /><path d={`M${x} ${y}V${y - h}M${x - w / 2} ${y - h * 0.34}H${x + w / 2}M${x - w / 2} ${y - h * 0.64}H${x + w / 2}`} className="r-bars" /></g>)}
+    <g className="far">{WINDOWS.map(([x, y, w, h]) => <g key={x}><path d={arch(x, y + 6, w + 18, h + 15)} className="r-frame" /><path d={arch(x, y, w, h)} fill="url(#r-glass)" /><path d={`M${x} ${y}V${y - h}M${x - w / 2} ${y - h * 0.34}H${x + w / 2}M${x - w / 2} ${y - h * 0.64}H${x + w / 2}`} className="r-bars" /></g>)}</g>
     <ellipse className="glow" cx="380" cy="230" rx="330" ry="250" fill="url(#r-glow)" />
     {WINDOWS.map(([x, , w]) => { const to = 380 + (x - 380) * 1.12; return <path key={x} d={`M${r1(x - w / 2)} 407H${r1(x + w / 2)}L${r1(to + w * 0.62)} 520H${r1(to - w * 0.62)}Z`} fill="url(#r-beam)" />; })}
     <ellipse cx="380" cy="470" rx="338" ry="34" className="r-rug" /><ellipse cx="380" cy="470" rx="316" ry="28" className="r-rug-line" />
@@ -99,16 +99,79 @@ const Fade = ({ id, stops, down }: { id: string; stops: [number, string, number?
   <linearGradient id={id} x2={down ? 0 : 1} y2={down ? 1 : 0}>{stops.map(([o, c, a]) => <stop key={o} offset={o} style={{ stopColor: `var(--${c})`, stopOpacity: a ?? 1 }} />)}</linearGradient>
 );
 
-/** tell the page that drums were hit, one letter for each */
-export const call = (letters: string) => letters && window.dispatchEvent(new CustomEvent("drum", { detail: letters }));
+export type Heard = { letters: string; from?: Element | null };
+/** tell the page that drums were hit, one letter for each. from = the thing on the page they come from; else it is the kit */
+export const call = (letters: string, from?: Element | null) => letters && window.dispatchEvent(new CustomEvent<Heard>("drum", { detail: { letters, from } }));
+
+/** tell the kit which drums come next, so that the sticks are there in time */
+export const soon = (letters: string, ms: number) => letters && window.dispatchEvent(new CustomEvent("drum-soon", { detail: { letters, ms } }));
+
+type Spot = [x: number, y: number];
+const SPOTS: Record<string, Spot> = { s: [SNARE.x - 8, SNARE.y - 4], h: [HAT.x - 16, HAT.y - 3], c: [CRASH.x - 34, CRASH.y - 12], r: [RIDE.x + 34, RIDE.y - 10], 1: [TOM1.x, TOM1.y - 2], 2: [TOM2.x, TOM2.y - 2], 3: [FLOOR.x + 10, FLOOR.y - 3] };
+/** where the two sticks lie while nobody plays: tip and end */
+const REST: [Spot, Spot][] = [[[640, 300], [522, 330]], [[648, 316], [528, 312]]];
+const LONG = 122, mix = (a: number, b: number, t: number) => a + (b - a) * t;
+
+/** Two sticks without a drummer. They fly to the drum before it sounds, hit it, and lie down on the snare again when the beat is over */
+function useSticks(svg: React.RefObject<SVGSVGElement | null>) {
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const drawn = [...svg.current!.querySelectorAll<SVGGElement>(".stick")];
+    const hands = REST.map(([tip, end], i) => ({ i, tip: [...tip] as Spot, end: [...end] as Spot, from: [tip, end] as [Spot, Spot], to: null as Spot | null, start: 0, at: -1e4, used: -1e4 }));
+    let frame = 0, last = 1;
+    /** the end of the stick is held behind the kit, above its middle */
+    const end = (t: Spot, i: number): Spot => { const x = (i ? 452 : 318) - t[0], y = 34 - t[1], l = Math.hypot(x, y) || 1; return [t[0] + (x / l) * LONG, t[1] + (y / l) * LONG]; };
+    const draw = (now: number) => {
+      let busy = false;
+      for (const h of hands) {
+        const idle = now - h.at > 1100, target: [Spot, Spot] = idle || !h.to ? REST[h.i] : [h.to, end(h.to, h.i)], t = idle ? Math.min(1, (now - h.at - 1100) / 520) : Math.min(1, Math.max(0, (now - h.start) / Math.max(1, h.at - h.start))), e = idle ? t * t * (3 - 2 * t) : 1 - (1 - t) ** 3;
+        if (idle && h.to) (h.from = [h.tip, h.end]), (h.to = null);
+        h.tip = [mix(h.from[0][0], target[0][0], e), mix(h.from[0][1], target[0][1], e)]; h.end = [mix(h.from[1][0], target[1][0], e), mix(h.from[1][1], target[1][1], e)];
+        const since = now - h.at, lift = idle ? Math.sin(Math.PI * t) * 12 : since < 0 ? Math.sin(Math.PI * Math.min(1, t * 1.14)) * 34 * Math.min(1, (h.at - h.start) / 110) : 17 * (1 - Math.exp(-since / 90)); // up before the hit, a little up after it
+        const [tx, ty] = h.tip, [ex, ey] = h.end, turn = (tx > ex ? -1 : 1) * lift, deg = (Math.atan2(ey - ty, ex - tx) * 180) / Math.PI;
+        drawn[h.i].setAttribute("transform", `rotate(${turn.toFixed(2)} ${ex.toFixed(1)} ${ey.toFixed(1)}) translate(${tx.toFixed(1)} ${ty.toFixed(1)}) rotate(${deg.toFixed(2)})`);
+        if (!idle || t < 1) busy = true;
+      }
+      frame = busy ? requestAnimationFrame(draw) : 0;
+    };
+    const plan = (letters: string, ms: number) => {
+      const now = performance.now(), free = new Set([0, 1]);
+      for (const who of [..."crh123s"].filter((d) => letters.includes(d))) { // cymbals first: they are the right hand, as with most drummers
+        if (hands.some((h) => h.to === SPOTS[who] && Math.abs(h.at - now - ms) < 110)) continue; // it is on its way already
+        const wish = "crh".includes(who) ? 0 : who === "s" && (letters.includes("h") || now + ms - hands[1].used > 260) ? 1 : 1 - last, i = free.has(wish) ? wish : [...free][0];
+        if (i === undefined) break;
+        free.delete(i);
+        const h = hands[i]; last = i;
+        (h.from = [h.tip, h.end]), (h.to = SPOTS[who]), (h.start = now), (h.at = now + ms), (h.used = h.at);
+      }
+      frame ||= requestAnimationFrame(draw);
+    };
+    const next = (e: Event) => { const { letters, ms } = (e as CustomEvent<{ letters: string; ms: number }>).detail; plan(letters, ms); }, now = (e: Event) => plan((e as CustomEvent<Heard>).detail.letters, 40);
+    draw(performance.now());
+    window.addEventListener("drum-soon", next); window.addEventListener("drum", now);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener("drum-soon", next); window.removeEventListener("drum", now); };
+  }, [svg]);
+}
+
+/** the room gets depth: what is far away moves a little less with the mouse than what is near */
+function useDepth(svg: React.RefObject<SVGSVGElement | null>) {
+  useEffect(() => {
+    if (!matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return;
+    const move = (e: PointerEvent) => { const r = svg.current!.getBoundingClientRect(), part = (v: number) => Math.max(-1, Math.min(1, v)); if (r.bottom < 0 || r.top > innerHeight) return; svg.current!.style.setProperty("--mx", part((e.clientX - r.x - r.width / 2) / (innerWidth / 2)).toFixed(3)); svg.current!.style.setProperty("--my", part((e.clientY - r.y - r.height / 2) / (innerHeight / 2)).toFixed(3)); };
+    window.addEventListener("pointermove", move, { passive: true });
+    return () => window.removeEventListener("pointermove", move);
+  }, [svg]);
+}
 
 export function Kit() {
   const box = useRef<SVGSVGElement>(null), mouse = useRef(false);
+  useSticks(box);
+  useDepth(box);
 
   useEffect(() => {
     const calm = matchMedia("(prefers-reduced-motion: reduce)");
     const heard = (e: Event) => {
-      const letters = (e as CustomEvent<string>).detail;
+      const { letters } = (e as CustomEvent<Heard>).detail;
       for (const who of letters) {
         const part = box.current?.querySelector<SVGGElement>(`[data-drum="${who}"]`);
         if (!part) continue;
@@ -145,6 +208,7 @@ export function Kit() {
         <radialGradient id="r-glow"><stop style={{ stopColor: "var(--r-light)", stopOpacity: 0.55 }} /><stop offset="1" style={{ stopColor: "var(--r-light)", stopOpacity: 0 }} /></radialGradient>
       </defs>
       <Room />
+      <g className="near">
       <g aria-hidden="true">
         <Tube d="M112 214V458M112 216L166 152M112 430L82 474M112 430L138 470" /><Tube d="M628 208V458M628 212L586 128M628 430L604 470M628 430L650 470" />
         <Tube d="M664 226V462" w={3.4} /><Tube d="M664 284V440" w={6} /><Tube d="M664 430L634 478M664 430L696 478" />
@@ -155,7 +219,10 @@ export function Kit() {
       {PARTS.map(([who, name, move, { x, y }, art, turn], i) => (
         <g key={who} transform={turn}><g data-drum={who} data-move={move} className="part" style={{ transformOrigin: `${x}px ${y}px` }} role="button" tabIndex={i ? -1 : 0} aria-label={name} onKeyDown={keys}>{art}</g></g>
       ))}
-      <g aria-hidden="true" pointerEvents="none" className="k-stick"><path d="M522 330L640 300M528 312L648 316" /></g>
+      <g aria-hidden="true" pointerEvents="none">
+        {REST.map(([[x, y], [a, b]], i) => <g key={i} className="stick" transform={`translate(${x} ${y}) rotate(${r1((Math.atan2(b - y, a - x) * 180) / Math.PI)})`}><path d={`M3 0H${LONG}`} className="k-line" strokeWidth="7.4" /><path d={`M3 0H${LONG}`} className="k-wood" strokeWidth="4.8" /><ellipse cx="2" rx="6" ry="3.9" className="k-bead" /></g>)}
+      </g>
+      </g>
     </svg>
   );
 }

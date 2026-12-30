@@ -16,6 +16,7 @@ How https://worship-beats.vercel.app works behind the page, which rules it has, 
 - [What is remembered](#what-is-remembered)
 - [All settings](#all-settings)
 - [Put your own copy online](#put-your-own-copy-online)
+- [The parts of the page that move](#the-parts-of-the-page-that-move)
 
 ---
 
@@ -330,3 +331,18 @@ You need a Vercel account and [part B of the quick start](01-quick-start.md#b-yo
    ```
 
 The beat engine is sent to the server with every song. So a change in `backend/app` needs only step 5.
+
+## The parts of the page that move
+
+They show what the tool does, so that nobody has to read much. All of them are drawn by the page itself: there are no pictures or sounds to download, and no song is used.
+
+| What you see | How it works | File in `frontend/` |
+|---|---|---|
+| The drum kit in the church room. It plays along with the pads, two sticks hit the drums, and you can tap every drum | every hit on the page is called out as the event `drum`; `drum-soon` comes 0.14 seconds earlier, so the sticks are there in time | `components/kit.tsx`, `lib/drums.ts` |
+| The dots of the paper join up near the mouse and in waves around a kick or snare | the dots under words are left out, so everything can be read | `components/dots.tsx` |
+| The question mark that turns into a picture for every question | all pictures lie on the same net of dots | `lib/figures.ts`, `components/dots.tsx` |
+| What happens to your song | the same dots in three places: in the mix, in their own line, at the end | `components/story.tsx` |
+| Draw your own beat | eight steps, four drums. *Send this beat* puts the beat into the link (`#beat=…`), *Save as WAV* makes one bar that loops | `components/beat.tsx`, `lib/groove.ts` |
+| The page moves with your own song | the page listens to the pads that are playing and finds the kick and the snare | `useEar` in `components/pack.tsx` |
+
+On a computer the keys Q W E, A S D and Z X C play the nine demo pads. Who has asked their device for less motion sees everything without the movement.

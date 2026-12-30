@@ -6,6 +6,7 @@ import { readPart, type Wrong } from "@/lib/part.ts";
 import { Told, fromStore, nap, newAsk, send, toStore, type Made, type Want } from "@/lib/talk.ts";
 import { BIGGEST, LONGEST, SHORTEST, SMALL, readTime, showLength, showTime, videoId } from "@/lib/time.ts";
 import type { Entry, Now } from "@/lib/us.ts";
+import { DotFigure } from "./dots.tsx";
 import { noLimit, useMe } from "./me.tsx";
 import { Pack } from "./pack.tsx";
 import { Song as Choose, type Chosen } from "./song.tsx";
@@ -106,12 +107,12 @@ function Room() {
       <Order tell={tell} />
       <section className="card list" aria-labelledby="list-title">
         <div className="row">
-          <h2 id="list-title">Our songs</h2>
+          <div className="sky">{now && <DotFigure name={awake ? "sun" : "moon"} />}<h2 id="list-title">Our songs</h2></div>
           {now && <span className={`pill mac${awake ? " on" : ""}`}><i />{awake ? "The Mac is awake" : "The Mac is asleep"}</span>}
         </div>
         {now && !awake && <p className={waits ? "bad" : "small"} role="status">{now.helper === null ? "The helper is not set up yet. On the Mac, double-click Helper.command once." : "You can still add songs. They wait here and start by themselves as soon as the Mac is on and has internet."}{waits && <> In a hurry? <a href="/">The first page</a> makes a song from a file without the Mac.</>}</p>}
         {bad && <p className="bad" role="alert">{bad}</p>}
-        {!now ? !bad && <p>One moment…</p> : now.songs.length ? <ul className="songs">{now.songs.map((s) => <Row key={s.id} s={s} awake={awake} tell={tell} open={(made) => open(s.id, made)} />)}</ul> : <p className="small">Nothing here yet. Your first song will appear here.</p>}
+        {!now ? !bad && <p>One moment…</p> : now.songs.length ? <ul className="songs">{now.songs.map((s) => <Row key={s.id} s={s} awake={awake} tell={tell} open={(made) => open(s.id, made)} />)}</ul> : <div className="empty"><DotFigure name="note" /><p>Nothing here yet.<br />Your first song will appear here.</p></div>}
       </section>
     </div>
     </>
