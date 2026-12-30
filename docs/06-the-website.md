@@ -158,7 +158,7 @@ One song with beats and one without the voice are free. If you want to sell more
 
 | | Songs by UPI | A monthly plan |
 | --- | --- | --- |
-| The customer | pays once, for example ₹1,200 for 8 songs with beats and 4 without the voice | is charged every month |
+| The customer | pays once, for example ₹999 for 8 songs with beats and 4 without the voice | is charged every month |
 | The money | goes straight to your UPI ID | goes through Razorpay, which keeps a fee |
 | Your work | you check each payment and send a code | none |
 | You need | a UPI ID and a WhatsApp number or an e-mail address | a Razorpay account and Google sign-in |
@@ -169,7 +169,7 @@ If both are switched on, the page offers the songs by UPI.
 
 You do everything on the page **Your shop**, best on your phone. Sign in as [the owner](#you-are-the-owner), then tap *Your shop* at the top.
 
-![Three phone screens: the customer pays 1,200 rupees with a QR code, you make the code, the customer gets an invoice](images/shop.jpg)
+![Three phone screens: the customer pays 999 rupees with a QR code, you make the code, the customer gets an invoice](images/shop.jpg)
 
 **Set it up, once**
 
