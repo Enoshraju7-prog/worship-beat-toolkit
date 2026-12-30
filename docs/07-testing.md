@@ -139,14 +139,14 @@ An iPhone can cut the connection between a page and the loudspeaker when another
 
 ## Opening a finished song
 
-A real pack of 12.5 MB, on a line that was made slow on purpose: 1.2 MB a second. The first page, in the size of a phone, in Chrome on a Mac:
+A real pack of 12.5 MB, on a line that was made slow on purpose: 1.2 MB a second. The first page, in the size of a phone, in Chrome on a Mac. The numbers of *Now* were the same on the real website, with a pretend song server:
 
 | Test | Before | Now |
 | --- | --- | --- |
 | The pads are on the page | after 11.1 seconds | after 0.5 seconds |
 | The first pad plays | after 11.4 seconds | after 1.6 seconds, while the rest is still coming |
-| The line is cut at 39 % | the file comes from the front again, and until then there is only the waiting list | the page says that there is no connection, the pads that are here play on, and afterwards only the missing part comes |
-| The page is loaded again in the middle | the waiting list again, until the whole file is here | the pads are there again after 0.1 seconds |
+| The line is cut at 39 % | after a longer break the file comes from the front again, and until then there is only the waiting list | the page says that there is no connection, the pads that are here play on, and afterwards only the missing part comes |
+| The page is loaded again in the middle | the waiting list again, until the whole file is here | the pads are there again 0.1 seconds after the page itself |
 
 ## Big videos
 
