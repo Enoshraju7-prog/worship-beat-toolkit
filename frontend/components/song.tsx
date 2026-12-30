@@ -54,7 +54,6 @@ export function Song({ song: { file, part, link }, set, bad, links, wait, us, mo
           ) : (
             <div className="chosen"><Icon name="file" /><span className="cut">{file.name}</span><button type="button" className="link" onClick={() => input.current?.click()}>Change</button></div>
           )}
-          {us && !links && <p className="small">On <a href="/us">our private page</a> the Mac makes the song, also from a YouTube link.</p>}
           {!us && !links && !wait && !file && <p className="small only">Only have a YouTube link? <a href="#youtube" onClick={() => document.getElementById("youtube")?.setAttribute("open", "")}>Why it needs a file</a></p>}
         </div>
       </div>

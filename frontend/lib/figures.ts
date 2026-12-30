@@ -19,6 +19,7 @@ const LINES = {
   clock: [arc(50, 66, 44, -90, 270), [[50, 42], [50, 66], [66, 76]]],
   film: [box(4, 40, 62, 52), [[66, 58], [96, 42], [96, 90], [66, 74]]],
   star: [star, ...[0, 2, 4, 6, 8].map((i): Point[] => [star[i], [50, 66]])],
+  levels: [[[12, 106], [12, 68]], [[37, 106], [37, 26]], [[62, 106], [62, 50]], [[87, 106], [87, 82]]],
   mic: [[[50, 26], [50, 62]], [[44, 28], [44, 60]], [[56, 28], [56, 60]], arc(50, 60, 31, 0, 180), [[50, 91], [50, 112]], [[32, 112], [68, 112]]],
   both: [arc(34, 66, 30, 0, 360), arc(66, 66, 30, 0, 360)],
   keys: [box(6, 34, 88, 64), [[28, 98], [28, 34]], [[50, 34], [50, 98]], [[72, 98], [72, 34]]],
@@ -34,7 +35,7 @@ export type FigureName = keyof typeof LINES;
 export const NAMES = Object.keys(LINES) as FigureName[];
 
 /** how thick the lines of a picture are */
-const THICK: Partial<Record<FigureName, number>> = { ask: 10, pads: 9.5, star: 6, mic: 7, note: 6.5, drum: 5.8 };
+const THICK: Partial<Record<FigureName, number>> = { ask: 10, pads: 9.5, star: 6, levels: 6.5, mic: 7, note: 6.5, drum: 5.8 };
 /** always the same number between 0 and 1 for the same place */
 export const luck = (x: number, y: number) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
 
