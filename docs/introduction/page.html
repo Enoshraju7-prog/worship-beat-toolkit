@@ -1,0 +1,264 @@
+<!doctype html>
+<!-- The introduction for small churches. Each section is one page (A5). build.mjs puts the pictures and the price in, make.sh prints the PDF. -->
+<html lang="en" class="{{LOOK}}">
+<head>
+<meta charset="utf-8">
+<title>Worship Beats: drums on Sunday, without a drummer</title>
+<meta name="author" content="Enosh RD">
+<meta name="description" content="How a small church plays live worship beats from one phone">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Geist+Mono:wght@500;600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=block">
+<style>
+@page { size: 148mm 210mm; margin: 0; }
+:root { --sans: Inter, sans-serif; --head: "Space Grotesk", sans-serif; --mono: "JetBrains Mono", monospace; --bold: 700;
+  --bg: #f4efe3; --card: #fffdf7; --ink: #141414; --text: #2b2923; --muted: #5d5649; --rule: #d8cfbb; --main: #2f4fd8; --beat: #dfe5ff; --beat-t: #1f36a3; --beat-on: #2f4fd8; --fill: #fbe6a2; --fill-t: #6d4500; --fill-on: #ffb81f; --end: #e3dafc; --end-t: #4b32ad; --end-on: #6b4fd6; --good: #c8efe0; --good-t: #0a5842; --plan: #2442bd; --plan-line: #fff; --plan-grid: rgba(255,255,255,.1); --plan-thin: rgba(255,255,255,.6); --soft: var(--beat); --strike: #d8472a; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; color: var(--text); font: 16.5px/1.48 var(--sans); }
+h1, h2, h3, p, ol, ul { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+h1, h2, h3 { font-family: var(--head); font-weight: var(--bold); color: var(--ink); letter-spacing: -.025em; line-height: 1.12; }
+h1 { font-size: 36px; } h2 { font-size: 22px; } h3 { font-size: 18px; letter-spacing: -.01em; }
+h1 em { font-style: normal; display: inline-block; background: var(--fill); border: 2.5px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 0 11px 4px; transform: rotate(-1.2deg); }
+b { font-weight: 600; color: var(--ink); } a { color: inherit; }
+.page { position: relative; width: 148mm; height: 210mm; padding: 32px 34px 42px; background: var(--bg); overflow: hidden; display: flex; flex-direction: column; gap: 16px; break-after: page; }
+.page:last-child { break-after: auto; }
+.foot { position: absolute; left: 34px; right: 34px; bottom: 15px; display: flex; justify-content: space-between; font: 500 10.5px/1 var(--mono); color: var(--muted); } .foot b { font-weight: 700; }
+.push { margin-top: auto; }
+.card { background: var(--card); border: 2.5px solid var(--ink); border-radius: 14px; box-shadow: 5px 5px 0 var(--ink); padding: 14px 16px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.small { font-size: 14px; line-height: 1.45; color: var(--muted); }
+.blue { background: var(--beat); } .yellow { background: var(--fill); } .violet { background: var(--end); }
+svg { display: block; width: 100%; height: auto; flex: none; } svg text { font-family: var(--sans); }
+.tag { display: inline-flex; align-items: center; gap: 5px; vertical-align: -4px; font: var(--bold) 15px/1 var(--head); border: 2px solid var(--ink); border-radius: 7px; padding: 4px 7px; background: var(--beat); color: var(--beat-t); } .tag.f { background: var(--fill); color: var(--fill-t); } .tag svg { width: 15px; }
+.note { border-left: 6px solid var(--main); background: var(--beat); border-radius: 0 10px 10px 0; padding: 11px 15px 12px; font-size: 15.5px; line-height: 1.45; }
+
+/* the drum kit of the website, in its morning colours */
+.kit { --r-wall-1: #efe5cf; --r-wall-2: #e9dcc0; --r-floor-1: #d9c7a3; --r-floor-2: #e6d8ba; --r-glass-1: #fff9e6; --r-glass-2: #fde9ab; --r-light: #fff6d6; --r-frame: #dccba8; --r-bar: #d3bf97; --r-rug: #54699f; --r-shade: rgba(40,28,8,.3); --glow: .75;
+  --k-wood-1: #6c86f2; --k-wood-2: #2f4fd8; --k-wood-3: #1c2f8f; --k-steel: #d6cfbf; --k-steel-2: #a89f8c; --k-head-1: #fffdf7; --k-head-2: #ece3cf; --k-brass-1: #ffdf8c; --k-brass-2: #e3a52e; --k-under: #a8741a; --k-line: #141414; --k-edge: 1.9px; --k-mark: #2f4fd8; }
+.k-line { stroke: var(--k-line); } .k-steel-line { stroke: var(--k-steel); } .k-steel { fill: var(--k-steel); } .k-edge { stroke: var(--k-line); stroke-width: var(--k-edge); } .k-inlay { stroke: var(--k-brass-1); stroke-width: 1.8px; opacity: .8; }
+.k-brass-under { fill: var(--k-under); } .k-groove { stroke: var(--k-under); stroke-width: .8px; opacity: .5; } .k-cross { stroke: var(--k-mark); stroke-width: 9px; stroke-linecap: butt; }
+.k-wood { stroke: #dfae6d; } .k-bead { fill: #ebc083; stroke: var(--k-line); stroke-width: 1.4px; } .r-frame { fill: var(--r-frame); } .r-bars { stroke: var(--r-bar); stroke-width: 3.4px; } .r-skirt { stroke: var(--r-frame); stroke-width: 5px; }
+.r-rug { fill: var(--r-rug); opacity: .9; } .r-rug-line { stroke: var(--k-brass-1); stroke-width: 1.6px; opacity: .55; } .r-shade { fill: var(--r-shade); } .glow { opacity: var(--glow); } .ring { display: none; }
+
+/* 1 cover */
+.cover { padding: 0; gap: 0; }
+.cover > div { padding: 32px 34px 0; display: grid; gap: 17px; }
+.top { display: flex; justify-content: space-between; align-items: center; }
+.brand { display: flex; align-items: center; gap: 11px; font: var(--bold) 20px/1 var(--head); color: var(--ink); letter-spacing: -.02em; } .brand svg { width: 32px; }
+.top a { font: 700 13px/1 var(--mono); letter-spacing: -.03em; color: var(--main); }
+.cover h1 { font-size: 52px; line-height: 1.06; margin-top: 7px; } .cover h1 em { margin-top: 7px; padding: 0 14px 6px; }
+.lede { font-size: 20px; line-height: 1.4; color: var(--muted); text-wrap: balance; }
+.cover > svg { position: absolute; left: 0; bottom: 0; width: 100%; border-top: 2.5px solid var(--ink); }
+
+/* 3 what you need */
+.under { display: grid; grid-template-columns: 160px 1fr 154px; font-weight: 600; font-size: 15px; line-height: 1.3; color: var(--ink); text-align: center; margin-top: -8px; }
+.ticks { display: grid; gap: 9px; } .ticks li { display: grid; grid-template-columns: 23px 1fr; gap: 11px; } .ticks svg { width: 23px; margin-top: 1px; }
+
+.no { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-weight: 600; color: var(--ink); } .no s { border: 2px solid var(--ink); border-radius: 99px; background: var(--card); padding: 3px 12px; font-weight: 500; font-size: 15px; text-decoration-thickness: 2px; text-decoration-color: var(--strike); }
+.cost { display: grid; gap: 10px; } .cost .two { gap: 14px; } .cost .card { padding: 11px 15px 12px; } .cost .card p { font-size: 15px; line-height: 1.42; } .cost b { white-space: nowrap; } .cost .card .sum { font: var(--bold) 27px/1.15 var(--head); letter-spacing: -.03em; color: var(--ink); margin-bottom: 3px; } .sum small { font: 600 15px/1 var(--sans); letter-spacing: 0; }
+
+/* 4 make your pads */
+.make { display: grid; gap: 9px; } .make li { display: grid; grid-template-columns: 36px 1fr 204px; gap: 13px; align-items: start; } .make h3 { padding-top: 7px; }
+.make i { display: grid; place-items: center; align-self: start; width: 36px; height: 36px; border: 2.5px solid var(--ink); border-radius: 10px; background: var(--fill); box-shadow: 2px 2px 0 var(--ink); font: var(--bold) 18px/1 var(--head); color: var(--ink); }
+.make p { font-size: 15.5px; line-height: 1.42; margin-top: 3px; } .make a { font: 700 13px/1.4 var(--mono); letter-spacing: -.05em; color: var(--main); white-space: nowrap; }
+.make div:last-child { background: var(--card); border: 2.5px solid var(--ink); border-radius: 12px; box-shadow: 4px 4px 0 var(--ink); padding: 7px; } .make img { display: block; width: 100%; }
+
+/* 5 the pads: left as on the website, right with the signs and colours of Remixlive */
+.pads { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.pad { border: 2.5px solid var(--ink); border-radius: 11px; box-shadow: 3px 3px 0 var(--ink); background: var(--beat); color: var(--beat-t); padding: 6px 9px 7px; min-height: 60px; display: flex; flex-direction: column; justify-content: space-between; font: 600 12.5px/1.1 var(--sans); } .pad b { font: var(--bold) 22px/1 var(--head); letter-spacing: -.03em; color: inherit; }
+.pad.f { background: var(--fill); color: var(--fill-t); } .pad.e { background: var(--end); color: var(--end-t); }
+.live { background: #1b1c20; border-radius: 11px; padding: 6px; gap: 5px; } .live span { display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 61px; border-radius: 4px; background: var(--p); color: var(--s); } .live b { font: 500 13px/1 var(--sans); color: var(--n); } .live svg { width: 25px; height: 25px; }
+.c0 { --p: #533334; --s: #b3524d; --n: #f7837b; } .c1 { --p: #553f38; --s: #b06d54; --n: #f5a17e; } .c2 { --p: #57523c; --s: #b3a262; --n: #fbdc80; }
+.kinds { display: grid; gap: 9px; } .kinds li { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: center; } .kinds i { display: grid; place-items: center; width: 34px; height: 30px; border: 2.5px solid var(--ink); border-radius: 8px; color: var(--ink); } .kinds svg { width: 19px; }
+.count { display: grid; gap: 11px; counter-reset: n; } .count li { counter-increment: n; display: grid; grid-template-columns: 27px 1fr; gap: 11px; } .count li::before { content: counter(n); display: grid; place-items: center; width: 27px; height: 27px; border: 2.5px solid var(--ink); border-radius: 50%; background: var(--card); font: var(--bold) 14px/1 var(--head); color: var(--ink); }
+
+/* 6 one song: the coloured band shows what plays */
+.way { display: grid; } .way li { display: grid; grid-template-columns: 22px 1fr; gap: 16px; }
+.way li::before { content: ""; border: solid var(--ink); border-width: 0 2.5px; background: var(--c); } .way li:first-child::before { border-top-width: 2.5px; border-radius: 11px 11px 0 0; } .way li:last-child::before { border-bottom-width: 2.5px; border-radius: 0 0 11px 11px; }
+.way div { display: grid; grid-template-columns: 116px 1fr; gap: 14px; padding: 9px 0 10px; border-top: 1.5px solid var(--rule); align-items: start; } .way li:first-child div { border-top: 0; padding-top: 4px; } .way li:last-child div { padding-bottom: 2px; }
+.way h3 { font-size: 17px; line-height: 1.25; } .way .tag { margin: -3px 3px 0 0; }
+.calm { display: grid; gap: 7px; font-size: 15.5px; line-height: 1.42; }
+
+/* 7 the week: seven pads */
+.low { margin-top: 8px; }
+.week { display: grid; gap: 8px; } .week li { display: grid; grid-template-columns: 84px 1fr; gap: 15px; align-items: center; }
+.week .pad { min-height: 0; padding: 9px 11px 10px; font: var(--bold) 17px/1 var(--head); border-radius: 10px; box-shadow: 3px 3px 0 var(--ink); display: block; }
+.week .on { background: var(--beat-on); color: #fff; }
+.boxes { display: grid; gap: 8px; } .boxes li { display: grid; grid-template-columns: 20px 1fr; gap: 11px; font-size: 15.5px; line-height: 1.4; } .boxes li::before { content: ""; width: 20px; height: 20px; margin-top: 1px; border: 2.5px solid var(--ink); border-radius: 5px; background: var(--card); }
+
+/* 8 the plan of the architect */
+.start { display: grid; grid-template-columns: 96px 1fr; gap: 17px; align-items: center; padding: 13px 15px; } .start img { width: 96px; display: block; } .start a { display: block; font: 700 17px/1.2 var(--mono); letter-spacing: -.045em; color: var(--main); margin-bottom: 5px; }
+.sheet { position: relative; flex: 1; border: 2.5px solid var(--ink); border-radius: 6px; box-shadow: 5px 5px 0 var(--ink); background: var(--plan); overflow: hidden; }
+.sheet::before { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--plan-grid) 1px, transparent 1px) 0 0 / 100% 15px, linear-gradient(90deg, var(--plan-grid) 1px, transparent 1px) 0 0 / 15px 100%; }
+.drawing { position: absolute; left: 0; top: 0; --k-edge: 2.4px; } .drawing text { font: 400 14px "Architects Daughter", cursive; fill: var(--plan-line); }
+.drawing :is(.near, .part) :is(path, ellipse, circle, rect) { fill: var(--plan); stroke: var(--plan-line); } .drawing .near .k-line { stroke: var(--plan-line); fill: none; } .drawing .near .k-steel-line { stroke: var(--plan); fill: none; } .drawing .near .k-groove, .drawing .near .k-inlay { fill: none; opacity: .55; stroke-width: 1.4px; } .drawing .near .k-cross { stroke: var(--plan-line); stroke-width: 9px; } .drawing .near .k-steel { stroke-width: 2px; }
+.drawing .part [fill^="url"] { stroke-width: 2.4px; } .drawing .stick .k-wood { stroke: var(--plan); }
+.drawing .thin { opacity: .5; } .drawing .thin .r-frame, .drawing .thin [fill^="url"] { fill: none; stroke: var(--plan-line); stroke-width: 1.8px; } .drawing .thin .r-bars { stroke: var(--plan-line); stroke-width: 1.5px; } .drawing .r-rug { fill: none; stroke: var(--plan-line); stroke-width: 1.8px; stroke-dasharray: 9 8; opacity: .6; } .drawing .mask { fill: var(--plan); }
+.block { position: absolute; right: 13px; bottom: 13px; width: 294px; border: 2px solid var(--plan-line); background: var(--plan); color: var(--plan-line); display: grid; grid-template-columns: 84px 1fr; font: 400 15.5px/1.25 "Architects Daughter", cursive; }
+.block > * { padding: 5px 9px 4px; border-top: 1.2px solid var(--plan-thin); } .block > :nth-child(-n+2) { border-top: 0; } .block > :nth-child(odd) { border-right: 1.2px solid var(--plan-thin); font-size: 13px; opacity: .85; display: flex; align-items: center; }
+.block .name { font-size: 25px; line-height: 1.15; color: var(--fill-on); }
+
+/* the dark look: the evening colours of the website. Soft cards instead of lines and shadows, and yellow where the light look has a yellow box */
+.dark { --sans: Manrope, sans-serif; --head: Manrope, sans-serif; --mono: "Geist Mono", monospace; --bold: 600;
+  --bg: #131211; --card: #1b1a18; --ink: #fcfcfc; --text: #cbc8c2; --muted: #a3a19d; --rule: #2b2925; --main: #f5c451; --beat: #20253d; --beat-t: #b9c4ff; --beat-on: #b9c4ff; --fill: #2e2613; --fill-t: #f5c451; --fill-on: #f5c451; --end: #292142; --end-t: #c9bcff; --end-on: #c9bcff; --good: #10291d; --good-t: #7be0a8;
+  --plan: #1b1a18; --plan-line: #f0d698; --plan-grid: rgba(245,196,81,.07); --plan-thin: rgba(240,214,152,.4); --soft: #46549c; --strike: #f5c451; }
+.dark .kit { --r-wall-1: #131211; --r-wall-2: #2a241c; --r-floor-1: #1d1914; --r-floor-2: #171411; --r-glass-1: #6b4c1d; --r-glass-2: #d99a3a; --r-light: #f0b45a; --r-frame: #37301f; --r-bar: #3d321f; --r-rug: #20253d; --r-shade: rgba(0,0,0,.5); --glow: .42;
+  --k-wood-1: #7486d6; --k-wood-2: #35427f; --k-wood-3: #1b2145; --k-steel: #a39c8e; --k-steel-2: #5d574c; --k-head-1: #f3ead7; --k-head-2: #cdbf9f; --k-brass-1: #f7d685; --k-brass-2: #b98225; --k-under: #6e4a12; --k-line: #12100d; --k-edge: 1.3px; --k-mark: #35427f; }
+.dark h1, .dark h2, .dark h3 { letter-spacing: -.02em; }
+.dark h1 em { background: none; border: 0; box-shadow: none; padding: 0; transform: none; color: var(--fill-on); } .dark .cover h1 em { padding: 0; margin-top: 0; }
+.dark :is(.card, .pad, .tag, .make i, .make div:last-child, .kinds i, .no s, .sheet, .cover > svg), .dark :is(.count, .boxes, .way) li::before { border-width: 0; box-shadow: none; }
+.dark .card { border-radius: 20px; } .dark .make div:last-child { border-radius: 16px; } .dark .pad { border-radius: 14px; } .dark .tag { border-radius: 8px; }
+.dark .note { border-left: 0; border-radius: 16px; background: var(--fill); } .dark .make i { background: var(--fill); color: var(--fill-t); border-radius: 50%; } .dark .count li::before { background: var(--fill); color: var(--fill-t); }
+.dark .way li:first-child::before { border-top-width: 0; } .dark .way li:last-child::before { border-bottom-width: 0; }
+.dark .boxes li::before { background: none; box-shadow: inset 0 0 0 2px var(--fill-on); } .dark .kinds .blue { color: var(--beat-t); } .dark .kinds .yellow { color: var(--fill-t); } .dark .kinds .violet { color: var(--end-t); }
+.dark .make { gap: 13px; } .dark .low { margin-top: 0; } .dark .week { gap: 17px; }
+.dark .yellow .sum { color: var(--fill-t); } .dark .week .on { background: var(--fill-on); color: #211803; }
+.dark .start img { background: #fcfcfc; border-radius: 12px; padding: 7px; } .dark .sheet { border-radius: 20px; } .dark .block .name { color: var(--fill-on); }
+</style>
+</head>
+<body>
+
+<section class="page cover">
+  <div>
+    <div class="top"><span class="brand"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="2" width="10" height="10" rx="3" fill="var(--beat-on)"/><rect x="14" y="2" width="10" height="10" rx="3" fill="var(--fill-on)"/><rect x="2" y="14" width="10" height="10" rx="3" fill="var(--end-on)"/><rect x="14" y="14" width="10" height="10" rx="3" fill="var(--beat-on)"/></svg>Worship Beats</span><a href="https://worship-beats.vercel.app">worship-beats.vercel.app</a></div>
+    <h1>Drums on Sunday, <em>without a drummer</em></h1>
+    <p class="lede">How a small church plays live worship beats from one phone.</p>
+  </div>
+  {{COVER}}
+</section>
+
+<section class="page">
+  <h1>A church, but <em>no drummer</em></h1>
+  <p>Meet <b>Joel and Anu</b>, our example. Their church has thirty people, one guitar and no drummer. A drummer and a drum kit cost money, and a small church may not have it.</p>
+  <p>But most recorded songs have a drummer already. <b>Worship Beats takes the drums out of a song</b> and puts them on Joel’s phone as pads. Joel taps, and the drums play.</p>
+  {{SONG}}
+  <h2 class="push">What does your church need?</h2>
+  <div class="two">
+    <div class="card blue"><h3>Somebody plays guitar or keys</h3><p style="margin-top: 6px">Take the <b>drum pads</b>. You play and sing, and the phone drums.</p></div>
+    <div class="card yellow"><h3>Nobody plays an instrument</h3><p style="margin-top: 6px">Take the <b>music without the voice</b>. The band plays, and you sing.</p></div>
+  </div>
+  <p class="foot"><span>Drums on Sunday, without a drummer</span><b>2 / 8</b></p>
+</section>
+
+<section class="page">
+  <h1>What you <em>need</em></h1>
+  {{CABLE}}
+  <div class="under"><span>Your phone</span><span>A cable, with adapter</span><span>A speaker</span></div>
+  <ul class="ticks">
+    <li>{{TICK}}<span>For the drum pads: an <b>iPhone or iPad</b> with the app <b>Remixlive</b>. We have not tried Android yet.</span></li>
+    <li>{{TICK}}<span>For the music without the voice: <b>any phone</b></span></li>
+    <li>{{TICK}}<span>Your song as a <b>file</b>: MP3, M4A or video. No YouTube links.</span></li>
+    <li>{{TICK}}<span>A <b>Google account</b>, to sign in</span></li>
+  </ul>
+  <p class="no">Not needed: <s>drummer</s> <s>drum kit</s> <s>computer</s></p>
+  <div class="cost push">
+    <h2>What does it cost?</h2>
+    <div class="two">
+      <div class="card"><p class="sum">₹0<small> for 2 songs</small></p><p>One with drum pads, and one without the voice. Free for everybody.</p></div>
+      <div class="card yellow"><p class="sum">{{PRICE}}<small> for {{SONGS}} songs</small></p><p>{{PADS}} with drum pads and {{TRACK}} without the voice. {{SOON}}Pay once, use them within {{DAYS}} days.</p></div>
+    </div>
+    <p class="small">The app <b>Remixlive</b> belongs to another company. It is free to download, but it may ask for a paid upgrade before it opens your own pads. Check this some days before Sunday.</p>
+  </div>
+  <p class="foot"><span>Drums on Sunday, without a drummer</span><b>3 / 8</b></p>
+</section>
+
+<section class="page">
+  <h1>Make your <em>pads</em></h1>
+  <ol class="make">
+    <li><i>1</i><div><h3>Sign in</h3><p>Open <a href="https://worship-beats.vercel.app">worship-beats.vercel.app</a> and press <b>Sign in with Google</b>.</p></div><div><img src="img/{{LOOK}}/1-signin.png" alt="The box Sign in first with the button Sign in with Google"></div></li>
+    <li><i>2</i><div><h3>Choose your song</h3><p>Take the whole song, and only one that you have permission to use.</p></div><div><img src="img/{{LOOK}}/2-file.png" alt="The field Choose an audio or video file"></div></li>
+    <li><i>3</i><div><h3>Make the pads</h3><p>Keep the page open until your song is sent. After about two minutes the pads are ready.</p></div><div><img src="img/{{LOOK}}/3-make.png" alt="The name of the song and the button Make the pads"></div></li>
+    <li><i>4</i><div><h3>Send to Remixlive</h3><p>Choose Remixlive in the row of apps. Now the pads are on your phone.</p></div><div><img src="img/{{LOOK}}/4-send.png" alt="The finished song with the button Send to Remixlive"></div></li>
+  </ol>
+  <div class="note push"><b>Listen before Sunday.</b> Tap every pad once. If the beat feels wrong, press <b>Does the beat feel wrong?</b> below the pads.<br><b>Nobody plays an instrument?</b> Press <b>Without voice</b> at the top of the page. You get an MP3: press play, and sing.</div>
+  <p class="foot"><span>Drums on Sunday, without a drummer</span><b>4 / 8</b></p>
+</section>
+
+<section class="page">
+  <h1>Two signs, <em>that is all</em></h1>
+  <div class="two">
+    <div><h3>On our website</h3><div class="pads"><span class="pad"><b>01</b>Beat</span><span class="pad"><b>01</b>Beat</span><span class="pad"><b>05</b>Beat</span><span class="pad f"><b>02</b>Filler</span><span class="pad f"><b>04</b>Filler</span><span class="pad f"><b>02</b>Filler</span><span class="pad"><b>03</b>Beat</span><span class="pad"><b>03</b>Beat</span><span class="pad e"><b>06</b>Ending</span></div></div>
+    <div><h3>The same pads in Remixlive</h3><div class="pads live"><span class="c0">{{RING}}<b>01</b></span><span class="c1">{{RING}}<b>01</b></span><span class="c2">{{RING}}<b>05</b></span><span class="c0">{{LINE}}<b>02</b></span><span class="c1">{{LINE}}<b>04</b></span><span class="c2">{{LINE}}<b>02</b></span><span class="c0">{{RING}}<b>03</b></span><span class="c1">{{RING}}<b>03</b></span><span class="c2">{{LINE}}<b>06</b></span></div></div>
+  </div>
+  <ul class="kinds">
+    <li><i class="blue">{{RING}}</i><span><b>Ring: a beat.</b> It repeats until you change it.</span></li>
+    <li><i class="yellow">{{LINE}}</i><span><b>Line: a filler.</b> It plays once and leads to the next part.</span></li>
+    <li><i class="violet">{{LINE}}</i><span><b>Also a line: the ending.</b> After it the song is over.</span></li>
+  </ul>
+  <h2 style="margin-top: 6px">Three rules for your finger</h2>
+  <ol class="count">
+    <li><span><b>Stay in one column,</b> so in one colour. The new pad takes over. Two columns at once sound like two drummers.</span></li>
+    <li><span><b>Tap a little early.</b> The change waits for the next bar.</span></li>
+    <li><span><b>To stop, tap again</b> on the beat that is playing.</span></li>
+  </ol>
+  <div class="note push"><b>Try it now, without an account.</b> These nine pads are on the first page of <a href="https://worship-beats.vercel.app">the website</a>. Tap <b>01</b>, then <b>02</b>, and <b>03</b> while the filler plays.</div>
+  <p class="foot"><span>Drums on Sunday, without a drummer</span><b>5 / 8</b></p>
+</section>
+
+<section class="page">
+  <h1>One song, <em>one finger</em></h1>
+  <p>Joel needs only three pads. Read from top to bottom.</p>
+  <ol class="way">
+    <li style="--c: var(--soft)"><div><h3>The song starts</h3><p><span class="tag">{{RING}}01</span> The beat comes in and repeats. Anu sings the verse.</p></div></li>
+    <li style="--c: var(--fill-on)"><div><h3>Last line of the verse</h3><p><span class="tag f">{{LINE}}02</span> The filler plays once.</p></div></li>
+    <li style="--c: var(--beat-on)"><div><h3>While it plays</h3><p><span class="tag">{{RING}}03</span> The big beat takes over. Everybody sings the chorus.</p></div></li>
+    <li style="--c: var(--fill-on)"><div><h3>Last line of the chorus</h3><p><span class="tag f">{{LINE}}02</span> The filler again.</p></div></li>
+    <li style="--c: var(--soft)"><div><h3>While it plays</h3><p><span class="tag">{{RING}}01</span> Back to the soft beat. Anu sings verse two.</p></div></li>
+    <li style="--c: var(--card)"><div><h3>The last word</h3><p><span class="tag">{{RING}}01</span> Once more, and the beat stops. Amen.</p></div></li>
+  </ol>
+  <div class="card push calm yellow">
+    <h2>And if Joel makes a mistake?</h2>
+    <p><b>Wrong pad:</b> tap the right one. It comes in at the next bar.</p>
+    <p><b>Silence after a filler:</b> tap a pad with a ring.</p>
+    <p><b>Two beats at once:</b> tap one of them again, and it stops.</p>
+    <p><b>Lost in the song:</b> do nothing. The beat goes on, and nobody hears that a filler is missing.</p>
+  </div>
+  <p class="foot"><span>Drums on Sunday, without a drummer</span><b>6 / 8</b></p>
+</section>
+
+<section class="page">
+  <h1>One week to your <em class="low">first Sunday</em></h1>
+  <ol class="week">
+    <li><span class="pad">Mon</span><span>Choose <b>one easy song</b> and make its pads.</span></li>
+    <li><span class="pad">Tue</span><span>Tap along at home, for ten minutes.</span></li>
+    <li><span class="pad">Wed</span><span>Do it again, and sing while you tap.</span></li>
+    <li><span class="pad f">Thu</span><span>Play it with your singers and the guitar.</span></li>
+    <li><span class="pad f">Fri</span><span>Rest. Your finger knows the song now.</span></li>
+    <li><span class="pad f">Sat</span><span>Go to the church: cable, speaker, volume.</span></li>
+    <li><span class="pad on">Sun</span><span>Play this <b>one song</b>. Next week you add a second.</span></li>
+  </ol>
+  <div class="card push">
+    <h2>On Sunday morning</h2>
+    <ul class="boxes" style="margin-top: 11px">
+      <li><span>The phone is charged.</span></li>
+      <li><span><b>Flight mode is on,</b> so no call can stop the beat. Try it like this on Saturday.</span></li>
+      <li><span>The drums are softer than the singers.</span></li>
+      <li><span>You know your first pad without looking.</span></li>
+      <li><span>If the phone stops, everybody claps and sings on.</span></li>
+    </ul>
+  </div>
+  <p class="foot"><span>Drums on Sunday, without a drummer</span><b>7 / 8</b></p>
+</section>
+
+<section class="page" style="gap: 15px">
+  <h1>Now it is <em>your turn</em></h1>
+  <div class="card start">
+    <img src="img/qr.svg" alt="QR code for worship-beats.vercel.app">
+    <div><a href="https://worship-beats.vercel.app">worship-beats.vercel.app</a><p class="small"><b>Your first two songs are free.</b> Tap the address, or point a phone at the code. More pictures and every button: <a href="https://worship-beats.vercel.app/guide.pdf" style="display: inline; font: inherit; letter-spacing: 0; color: inherit">the step-by-step guide</a>.</p></div>
+  </div>
+  <div class="sheet">
+    {{PLAN}}
+    <div class="block">
+      <span>Project</span><span>Drums for every church</span>
+      <span>Idea</span><span class="name">Enosh RD</span>
+      <span>Architect</span><span>Enosh again</span>
+      <span>Builder</span><span>still Enosh</span>
+      <span>Drummer</span><span>your phone</span>
+      <span>Singers</span><span>your church</span>
+    </div>
+  </div>
+  <p class="foot"><span>Idea, plan and app: created by Enosh RD</span><b>8 / 8</b></p>
+</section>
+
+</body>
+</html>

@@ -20,7 +20,7 @@ export default function Page() {
           <div className="say">
             <h1>Turn a song into <em>live drum pads</em></h1>
             <p className="lede">Choose a song. You get one Remixlive file with its real drums: beats that keep looping, and fillers that play once. Or take the voice out, and sing with the music in your own key.</p>
-            <p className="first">First time here? <a href="/guide.pdf">Read the small guide</a>: 8 pages with pictures and an example.</p>
+            <p className="first">First time here? <a href="/introduction.pdf">Drums without a drummer</a> shows how a small church uses it. <a href="/guide.pdf">The small guide</a> shows every button.</p>
           </div>
           <Maker />
           <Demo />

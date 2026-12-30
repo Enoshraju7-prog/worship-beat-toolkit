@@ -58,6 +58,7 @@ table { width: 100%; border-collapse: collapse; } td, th { text-align: left; ver
 .keys { position: relative; display: flex; height: 118px; border: 2.5px solid var(--ink); border-radius: 0 0 9px 9px; background: #fff; box-shadow: 4px 4px 0 var(--ink); } .keys u { flex: 1; border-left: 2px solid var(--ink); text-decoration: none; display: flex; align-items: end; justify-content: center; padding-bottom: 8px; font: 700 17px/1 "Space Grotesk", sans-serif; color: var(--ink); } .keys u:first-child { border-left: 0; }
 .keys s { position: absolute; top: 0; width: 17%; height: 62%; background: var(--ink); border-radius: 0 0 6px 6px; text-decoration: none; display: flex; align-items: end; justify-content: center; padding-bottom: 7px; font: 700 14px/1 "Space Grotesk", sans-serif; color: #fff; }
 .keys .from { background: var(--beat); } .keys .to { background: var(--fill); } .keys .over { background: #4a4a4a; }
+.signs { display: grid; gap: 7px; } .signs p { display: flex; align-items: center; gap: 10px; font-size: 15px; line-height: 1.3; } .signs i { flex: none; display: grid; place-items: center; width: 38px; height: 34px; border-radius: 5px; background: var(--p); color: var(--s); } .signs i svg { width: 20px; }
 </style>
 </head>
 <body>
@@ -139,7 +140,12 @@ table { width: 100%; border-collapse: collapse; } td, th { text-align: left; ver
     <div class="frame"><img src="img/6-pads.png" alt="Three columns of numbered pads, blue for beats and yellow for fillers"></div>
     <div style="display: grid; gap: 14px">
       <div class="frame"><img src="img/7-map.png" alt="The list Which pad when, with times and pad numbers"></div>
-      <p class="small">All drums come from the song itself, so they sound like the song.</p>
+      <div class="signs">
+        <h3>In Remixlive</h3>
+        <p><i style="--p: #533334; --s: #e0736c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" role="img" aria-label="Ring"><circle cx="12" cy="12" r="9.6" stroke-dasharray="5.7 1.84"/></svg></i><span><b>Ring:</b> a beat, it repeats</span></p>
+        <p><i style="--p: #533334; --s: #e0736c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" role="img" aria-label="Line"><path d="M3 12H21M3 8.500V15.500M21 8.500V15.500"/></svg></i><span><b>Line:</b> a filler, plays once</span></p>
+        <p class="small">One colour is one column.</p>
+      </div>
     </div>
   </div>
   <div class="tip push"><b>Does the beat feel wrong?</b> Tap this line below the pads. Too fast or too slow: take <b>Half</b> or <b>Double</b>. The “one” is at the wrong place: take <b>One beat earlier</b> or <b>later</b>. It needs half a minute and does not use up a song.</div>
@@ -168,7 +174,7 @@ table { width: 100%; border-collapse: collapse; } td, th { text-align: left; ver
   <h2 style="margin-top: 4px">Five rules</h2>
   <ul class="rules">
     <li><span><b>Tap a little early.</b> Remixlive waits for the next bar, so the change lands in time.</span></li>
-    <li><span><b>One beat at a time.</b> A new pad in the <b>same column</b> stops the old one. In <b>another column</b> both play together.</span></li>
+    <li><span><b>Stay in one column,</b> so in one colour in Remixlive. The new pad stops the old one. In another column both play together.</span></li>
     <li><span><b>A filler does not bring the beat back.</b> Tap the next beat while the filler is still playing.</span></li>
     <li><span><b>Leave the settings</b> of Remixlive as they are.</span></li>
     <li><span><b>Practise it once</b> with the phone that you use on Sunday.</span></li>
@@ -206,7 +212,7 @@ table { width: 100%; border-collapse: collapse; } td, th { text-align: left; ver
     <tr><th>“No steady drum beat was found”</th><td>Take a longer part, or a song with drums. The music without the voice needs none.</td></tr>
     <tr><th>The beat is wrong</th><td>Open <b>Does the beat feel wrong?</b> and try the buttons. Still wrong? Press <b>Report it</b>.</td></tr>
     <tr><th>The page was closed</th><td>Open it again on the same phone within a day. It goes on where it was.</td></tr>
-    <tr><th>What does it cost?</th><td>Every Google account gets two songs free: one with beats, and one without the voice. Remixlive is another app. Opening your own projects may need an upgrade there.</td></tr>
+    <tr><th>What does it cost?</th><td>Two songs are free: one with beats, one without the voice. More songs: ₹1,200 for 12, coming soon. Remixlive is another app. It may ask for an upgrade to open your pads.</td></tr>
     <tr><th>What happens to my song?</th><td>A server works only for you. It is deleted after 25 minutes at the latest, the finished file after two days.</td></tr>
     <tr><th>Which songs may I use?</th><td>Only songs that you have permission to use.</td></tr>
   </table>

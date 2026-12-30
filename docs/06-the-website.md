@@ -174,6 +174,9 @@ You do everything on the page **Your shop**, best on your phone. Sign in as [the
 2. Tick *I am not registered for GST* only if that is true. The invoice then says that no GST is charged.
 3. Tick *Sell songs on the website* and save. From then on, visitors can buy. Before that they see the price with the words *Coming soon*.
 
+**A new price?** Two PDFs on the website name it too. The introduction takes it from `START` in [shop.ts](../frontend/lib/shop.ts), and in the small guide it stands on the last page of
+[guide.html](first-song/guide.html). Change both, run `bash docs/introduction/make.sh` and `bash docs/first-song/make.sh`, and put the website online again.
+
 **For every sale**
 
 ```mermaid
