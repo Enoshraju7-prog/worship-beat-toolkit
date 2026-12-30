@@ -1,7 +1,8 @@
-// The list of songs, day by day.
+// The list of songs, day by day, and whether the Mac is there.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { byDay, clock, dayName } from "../lib/days.ts";
+import { macNow } from "../lib/mac.ts";
 
 const now = new Date(2026, 11, 30, 17, 40).getTime(), at = (day: number, hour: number) => new Date(2026, 11, day, hour).getTime();
 const song = (id: string, day: number, hour: number, state = "ready") => ({ id, at: at(day, hour), state });
@@ -27,4 +28,22 @@ test("a song that is being made or went wrong is never hidden", () => {
   const { days, hidden } = byDay(songs, false, now);
   assert.equal(days.flatMap((d) => d.songs).map((s) => s.id).join(""), "abcef");
   assert.equal(hidden, 1);
+});
+
+test("a little silence is not sleep", () => {
+  const MINUTE = 60_000, is = (minutes: number) => macNow(minutes * MINUTE, true, now).is;
+  assert.deepEqual([0, 1, 2.9, 3, 14.9, 15, 600].map(is), ["awake", "awake", "awake", "slow", "slow", "asleep", "asleep"]);
+  assert.match(macNow(4 * MINUTE, true, now).text!, /^Its last hello was 4 minutes ago\. Its internet may be busy/);
+  assert.equal(macNow(5000, true, now).text, undefined); // all is well: nothing to explain
+});
+
+test("whoever asks about a sleeping Mac reads when it was here for the last time", () => {
+  const said = (day: number, hour: number) => macNow(now - at(day, hour), true, now).text!.split(".")[0];
+  assert.deepEqual([said(30, 9), said(29, 21), said(28, 21)], ["Its last hello was today at 9:00 am", "Its last hello was yesterday at 9:00 pm", "Its last hello was on Monday 28 December at 9:00 pm"]);
+});
+
+test("without any hello: a new page explains the helper, an old one waits", () => {
+  assert.deepEqual([macNow(null, false).is, macNow(null, true).is], ["new", "slow"]);
+  assert.match(macNow(null, false).text!, /double-click Helper\.command/);
+  assert.match(macNow(null, true).text!, /^Its internet may be busy/);
 });

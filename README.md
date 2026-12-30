@@ -37,7 +37,7 @@
 | What the website costs to run | $0 for about 60 songs of five minutes a month (Vercel's free plan). Pads and music count as two, a part of 15 minutes as three |
 | The longest part: 15 minutes of a 698 MB video | pads after 5 minutes on the website. The phone sent only the sound, 20 MB |
 | The longest part where your own Mac does the work: 30 minutes | pads after about 2 minutes on a Mac with an M4 chip. Several songs with different speeds in it? The longest one gives the pads, and the page shows where the others begin |
-| Automatic tests | 81 for the beat engine, the voice and the helper, more than 170 for the website, 3 for the assistant's scripts |
+| Automatic tests | 82 for the beat engine, the voice and the helper, more than 170 for the website, 3 for the assistant's scripts |
 | **Not tested** | How it sounds, the import into Remixlive, and a real iPhone. No program here can listen or open the app: that part is yours |
 
 <p align="center">

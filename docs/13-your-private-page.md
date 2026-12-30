@@ -99,7 +99,9 @@ You need [your own copy of the website](06-the-website.md#put-your-own-copy-onli
 - **You can close the page.** The Mac goes on without it. The song is in the list when you come back, for 14 days.
 - **Send as many as you like.** The Mac makes them one after the other. Up to 20 songs can wait.
 - **Everybody on the page sees the same list.** You can open the songs of the others, and they can open yours.
-- **The Mac is asleep or off?** The page says so. You can still add songs. They wait, and start by themselves when the Mac is on again.
+- **The Mac is asleep or off?** The page says so, and when the Mac was there for the last time. You can still add songs. They wait, and start by themselves when the Mac is on again.
+- **The Mac is *slow to answer*?** Then it is most likely awake, but something else uses its whole internet line, for example a big download. The page knows only when the helper said hello for the last time.
+  It calls it *slow* after 3 minutes without a hello, and *asleep* after 15.
 - **The helper keeps the Mac awake** while the charger is plugged in. The screen may go dark. On battery the Mac sleeps as usual, and a closed lid means asleep.
   With the charger *and* a closed lid our Mac went on working for programs like this one, but we have not tried it with a song. To be sure, leave the lid open.
 - **After switching the Mac on, log in once.** Programs like this one start only then.
@@ -189,6 +191,7 @@ All files that wait for the Mac may be 320 MB together. That is enough for the 2
 
 | What you see | What to do |
 | --- | --- |
+| *The Mac is slow to answer* | Nothing. Your songs start as soon as it answers. To make it quicker, pause the big download on the Mac |
 | *The Mac is asleep* | Switch the Mac on, log in, and check its internet. If it still says so after two minutes, double-click `Helper.command` |
 | *The helper is not set up yet* | Double-click `Helper.command` on the Mac, once |
 | *This page is private, and this account is not on its list* | You are signed in with another Google account, or its code is missing in `FRIEND_ACCOUNTS`. After a change, publish again |
