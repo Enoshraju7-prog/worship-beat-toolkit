@@ -2,13 +2,14 @@
 // Every sale gets an invoice with the next number. Settings, sales and codes are private notes in the store.
 import { randomInt } from "node:crypto";
 import { seal, unseal } from "./keys.ts";
-import { change as note, person } from "./people.ts";
+import { change as note, inPlan, person } from "./people.ts";
 import { change, load } from "./store.ts";
+import { both, type Songs } from "./talk.ts";
 
 const DAY = 86_400_000, INDIA = 5.5 * 3_600_000;
 
-export type Settings = { open: boolean; price: number; songs: number; days: number; upi: string; name: string; address: string; phone: string; mail: string; noGst: boolean };
-export const START: Settings = { open: false, price: 1200, songs: 8, days: 30, upi: "", name: "", address: "", phone: "", mail: "", noGst: false };
+export type Settings = { open: boolean; price: number; songs: Songs; days: number; upi: string; name: string; address: string; phone: string; mail: string; noGst: boolean };
+export const START: Settings = { open: false, price: 1200, songs: { pads: 8, track: 4 }, days: 30, upi: "", name: "", address: "", phone: "", mail: "", noGst: false };
 let known: { at: number; s: Settings } | null = null;
 
 /** the page asks for them all the time, so they are remembered for half a minute */
@@ -22,13 +23,13 @@ export function clean(b: Record<string, unknown>): Settings | string {
   const line = (k: string, most: number) => String(b[k] ?? "").replace(/\s+/g, " ").trim().slice(0, most);
   const digits = line("phone", 30).replace(/\D/g, "").replace(/^0+/, "");
   const s: Settings = {
-    open: b.open === true, price: Number(b.price), songs: Number(b.songs), days: Number(b.days), upi: line("upi", 120), name: line("name", 80),
+    open: b.open === true, price: Number(b.price), songs: { pads: Number(b.pads), track: Number(b.track) }, days: Number(b.days), upi: line("upi", 120), name: line("name", 80),
     address: String(b.address ?? "").split("\n").map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean).join("\n").slice(0, 200),
     phone: digits.length === 10 ? `91${digits}` : digits, mail: line("mail", 120), noGst: b.noGst === true,
   };
   const whole = (n: number, least: number, most: number) => Number.isInteger(n) && n >= least && n <= most;
   if (!whole(s.price, 1, 2000)) return "Choose a price from ₹1 to ₹2,000."; // up to 2,000 rupees UPI costs a seller nothing
-  if (!whole(s.songs, 1, 100)) return "Choose 1 to 100 songs.";
+  if (!whole(s.songs.pads, 0, 100) || !whole(s.songs.track, 0, 100) || !both(s.songs)) return "Choose how many songs of each kind: 0 to 100.";
   if (!whole(s.days, 1, 366)) return "Choose 1 to 366 days.";
   if (s.upi && !/^[a-z0-9._-]{2,}@[a-z][a-z0-9]+$/i.test(s.upi)) return "Check the UPI ID. It looks like name@bank.";
   if (s.phone && !whole(s.phone.length, 11, 15)) return "Check the WhatsApp number.";
@@ -67,7 +68,7 @@ export function readCode(typed: unknown) {
 }
 
 // ---- the book of sales
-export type Sale = { no: number; code: string; at: number; buyer: string; ref: string; price: number; songs: number; until: number; seller: { name: string; address: string; phone: string; mail: string; noGst: boolean }; stopped?: number };
+export type Sale = { no: number; code: string; at: number; buyer: string; ref: string; price: number; songs: Songs; until: number; seller: { name: string; address: string; phone: string; mail: string; noGst: boolean }; stopped?: number };
 type Book = { sales: Sale[] };
 const BOOK = "shop/book.json";
 export const sales = async () => (await load<Book>(BOOK)).note?.sales ?? [];
@@ -103,7 +104,7 @@ export async function stop(no: number) {
   return true;
 }
 
-export const used = async (code: string) => (await person(holder(code))).made.length;
+export const used = async (code: string) => both(inPlan(await person(holder(code)), code, 0));
 
 // ---- the invoice: its address cannot be guessed, and it does not give away the code
 export const number = (no: number) => `WB-${String(no).padStart(4, "0")}`;

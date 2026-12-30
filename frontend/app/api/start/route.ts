@@ -24,7 +24,7 @@ export async function POST(req: Request) {
   if (wrong) return reply({ error: wrong }, 400);
   if (link && !videoId(link)) return reply({ error: "That does not look like a YouTube link." }, 400);
   try {
-    const [who, all] = await Promise.all([visitor(), seen()]);
+    const [who, all] = await Promise.all([visitor(want), seen()]);
     const same = () => again(id).then((m) => (m ? reply(m) : reply({ error: "This server has stopped." }, 410)));
     if (all.some((s) => s.id === id)) return await same();
     // a forgotten machine of the same visitor would block the way for minutes

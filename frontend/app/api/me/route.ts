@@ -10,19 +10,20 @@ import { enter, leave, own, signedIn, visitor } from "@/lib/visitor.ts";
 const selling = async () => (await forSale()) ?? (await offer());
 
 /** the same number in both tabs */
-const each = (n: number) => ({ pads: n, track: n });
+const same = (n: number) => ({ pads: n, track: n });
 
 /** what the page shows at the top: who you are, how many songs are left in each tab, and what more songs cost, now or soon */
 export async function GET(req: Request) {
   const google = clientId();
-  if (HOME) return reply({ kind: "home", left: each(999), google: null, plan: null });
-  if (elsewhere(req)) return reply({ kind: "unknown", left: each(1), google, plan: null });
+  if (HOME) return reply({ kind: "home", left: same(999), google: null, plan: null });
+  if (elsewhere(req)) return reply({ kind: "unknown", left: same(1), google, plan: null });
   try {
     const [v, plan, account] = await Promise.all([visitor(), selling().catch(() => null), signedIn()]), later = plan ? null : await soon().catch(() => null);
-    return reply({ kind: v.kind, account: !!account, left: { pads: left(v, "pads"), track: left(v, "track") }, google, plan, ...(later && { soon: later }), ...(v.kind === "plan" && { songs: v.songs, until: v.until, ending: v.ending, code: v.code }) });
+    const t = v.kind === "plan" && v.code ? await visitor("track") : v; // with two codes, the songs of each kind may come from another one
+    return reply({ kind: v.kind, account: !!account, left: { pads: left(v, "pads"), track: left(t, "track") }, google, plan, ...(later && { soon: later }), ...(v.kind === "plan" && { songs: { ...v.songs, ...(t.kind === "plan" && { track: t.songs.track }) }, until: v.until, ending: v.ending, code: v.code }) });
   } catch (e) {
     console.error("me", e instanceof Error ? e.message : e);
-    return reply({ kind: "unknown", left: each(1), google, plan: null });
+    return reply({ kind: "unknown", left: same(1), google, plan: null });
   }
 }
 

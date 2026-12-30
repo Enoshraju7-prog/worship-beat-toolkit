@@ -18,7 +18,7 @@ export async function POST(req: Request) {
     if (song.state !== "done") return reply({ error: "This song is not finished yet." }, 409);
     if (!song.counted) {
       // a phone may change its internet connection on the way. The free song belongs to the one where the song was started
-      const v: Visitor = song.who.startsWith("n-") ? { kind: "free", who: song.who, net: "", used: { pads: 0, track: 0 } } : await visitor();
+      const v: Visitor = song.who.startsWith("n-") ? { kind: "free", who: song.who, net: "", used: { pads: 0, track: 0 } } : await visitor(song.want);
       if (v.kind === "nobody") return reply({ error: "Please sign in again to get your song.", signin: true }, 401);
       if (!(await count(v, b.id, song.want))) return reply({ error: "You have no song left.", plan: true }, 402);
       await song.count().catch(() => {}); // counting it again would change nothing

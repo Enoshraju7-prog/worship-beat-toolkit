@@ -161,7 +161,7 @@ export function Tab({ want, open, song, set, clear, say, waits, too }: Props) {
             )}
             {trouble && reports && <details className="fix"><summary>Should this song work? Report it</summary><Report key={trouble.job!.ask} want={want} job={trouble.job!} said={trouble.text} /></details>}
             <button className="btn main big" disabled={!chosen || waits}>{WANTS[want].make}{chosen && length >= SHORTEST && length <= LONGEST ? <small>{showLength(length)}</small> : null}</button>
-            <p className="small center">{waits ? "Your other song is still being made. You can start here when it is ready." : noLimit(me) ? "No limit for you." : me?.kind === "free" ? (me.left[want] ? "This song is free." : want === "pads" ? "Your free song with beats is used." : "Your free song without the voice is used.") : me?.kind === "plan" ? `${me.left[want]} of ${me.songs} songs left.` : " "}{me?.account && <button type="button" className="link show-s" onClick={() => void leave()}>Sign out</button>}</p>
+            <p className="small center">{waits ? "Your other song is still being made. You can start here when it is ready." : noLimit(me) ? "No limit for you." : me?.kind === "free" ? (me.left[want] ? "This song is free." : want === "pads" ? "Your free song with beats is used." : "Your free song without the voice is used.") : me?.kind === "plan" ? `${me.left[want]} of ${me.songs?.[want]} left.` : " "}{me?.account && <button type="button" className="link show-s" onClick={() => void leave()}>Sign out</button>}</p>
           </form>
         )}
       </div>

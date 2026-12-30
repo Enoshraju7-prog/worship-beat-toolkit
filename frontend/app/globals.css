@@ -257,7 +257,7 @@ summary { padding: 15px 0; color: var(--ink); font-weight: 600; cursor: pointer;
 .big-code { font-size: clamp(27px, 8vw, 38px); font-weight: 700; color: var(--ink); line-height: 1.2; }
 .asks { display: grid; gap: 17px; justify-items: stretch; } .asks > .btn { justify-self: start; }
 .ask { display: grid; gap: 5px; } .ask > span { font-weight: 600; color: var(--ink); font-size: 15px; } .ask small, .switch small { color: var(--muted); font-size: 13.5px; line-height: 1.45; }
-.two, .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; } .two { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+.two, .four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: start; } .two { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
 textarea.field { font: inherit; color: var(--ink); resize: vertical; }
 .switch { display: grid; grid-template-columns: 24px 1fr; gap: 12px; align-items: start; padding-top: 17px; border-top: 1.5px solid var(--rule); } .switch input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--main); } .switch b, .switch small { display: block; }
 .sales details { border-top: 1.5px solid var(--rule); } .sales details:first-child { border-top: 0; }
@@ -285,6 +285,7 @@ textarea.field { font: inherit; color: var(--ink); resize: vertical; }
 .no-print { padding-bottom: 50px; }
 @media print { @page { margin: 14mm; } :root, :root[data-theme="dark"] { color-scheme: light; } html, body { background: #fff !important; } .no-print { display: none; } .paper { max-width: none; margin: 0; padding: 0; box-shadow: none; } * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 
+dialog.sheet h2, .pay h3 { letter-spacing: .008em; }
 @media (max-width: 860px) {
   .hero, .stage, .next, .plans { grid-template-columns: minmax(0, 1fr); }
   .hero { padding-top: 10px; gap: 24px; }
@@ -302,6 +303,7 @@ textarea.field { font: inherit; color: var(--ink); resize: vertical; }
   .pads, .col { gap: 9px; } .pad { min-height: 68px; padding: 8px 8px 10px; } .pad span { font-size: 12.5px; } .pad i { font-size: 10px; letter-spacing: -.045em; }
   .clips span { padding: 0 7px; font-size: 11.5px; gap: 6px; }
   .fix-row { grid-template-columns: 1fr; gap: 6px; }
+  .four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 359px) { .top { gap: 8px; } .top-r, .brand { gap: 7px; } .brand { font-size: 17px; } .mark { width: 26px; height: 26px; } .pill { padding: 6px 9px; font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; } .wander u, .tabs .at-work { animation: none; } }

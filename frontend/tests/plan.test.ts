@@ -44,7 +44,7 @@ test("free song, then the plan, then its songs, then the end", async () => {
   assert.equal(await make(), 402);
   const shown = (await ask(me)).plan;
   assert.equal(shown.price.replace(/\s/g, ""), "₹99");
-  assert.deepEqual([shown.every, shown.songs], ["month", 3]);
+  assert.deepEqual([shown.every, shown.songs], ["month", { pads: 3, track: 3 }]);
   const { subscription } = await ask(plan, { do: "buy" });
   assert.equal(await make(), 402); // ordered, but not paid
   pay(subscription);
