@@ -316,9 +316,9 @@ def main():
     if not ALONE:
         print("      Keep this window open. With the charger plugged in, the Mac stays awake. To stop: Control + C.", flush=True)
     tidy()
-    engine, first, wait, silent = None, True, 10, False
+    engine, wait, silent = None, 10, False
     while True:
-        answer = web.tell(first=first)
+        answer = web.tell()
         if answer is None:                                                          # no internet, or the website is busy
             if not silent:
                 say("The website does not answer. The helper keeps trying.")
@@ -326,7 +326,7 @@ def main():
         else:
             if silent:
                 say("The website answers again.")
-            silent, first, order = False, False, answer.get("song")
+            silent, order = False, answer.get("song")
             if order and good(order):
                 say(f"A new song: {order.get('name') or 'without a name'}, {order['end'] - order['start']:.0f} seconds of music, {'from YouTube' if 'video' in order else 'from a file'}.")
                 tidy()

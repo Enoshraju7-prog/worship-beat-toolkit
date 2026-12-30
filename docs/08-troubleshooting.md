@@ -21,6 +21,8 @@ flowchart TD
 | Only some pads start on the wrong beat | The song changes its count in the middle. | Make the song in two parts, before and after that place. |
 | Voice or keyboard in the drums | The drums are taken out of a finished recording. Some rest always stays. It is least in songs that play their drums from a loop. | Take the **whole song**: the more often a beat comes back, the cleaner it gets. Or try another recording, best one with loud drums. |
 | A beat you know is missing | It repeats too little, or it is nearly the same as another one. | Make only that part of the song, for example 30 seconds around it. |
+| Only one or two beats, and very many fillers | The bar was counted wrongly, so no two bars are alike. Until 30 December 2026 that happened with songs that count in 7. | Try *Half* or *Double*. If that does not help, [report the song](12-when-a-beat-is-wrong.md). |
+| Remixlive shows a strange speed, for example 107.43 | The song counts in 3, 5, 6 or 7. Remixlive always counts in 4, so its number must be another one. | Nothing. The pads fit exactly. |
 | A filler sounds like a normal bar | Small changes count as fillers when the song has no big ones. | Leave it out, or use a filler of another column. |
 | It gets slowly out of time | The band changes the speed a lot. | Take a shorter part. |
 | The start of a pad sounds cut | The hit comes earlier than the beat. | Report it with the pad number, or let [an AI assistant](01-quick-start.md#c-an-ai-assistant) cut that pad again. |

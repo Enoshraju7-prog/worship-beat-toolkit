@@ -118,7 +118,8 @@ A program that always answers must notice when it may be wrong.
 
 | Doubt | What it does |
 | --- | --- |
-| **Is it 70 or 140? 3 beats in a bar, 4 or 6?** | It looks how clearly the network heard a bar line at every beat 1. If the count is right, that is close to 100 %. If not, about 25 %. Below 60 % it tries the other ways and takes the clearest. |
+| **How many beats has a bar?** | It lays the drums on top of themselves, moved by 1 beat, 2 beats, up to 14. Where they fit best, the bar is over: 4, 3, 6, 7 or 5. |
+| **Is it 70 or 140? Is the bar right?** | It looks how clearly the network heard a bar line at every beat 1. If the count is right, that is close to 100 %. If not, about 25 %. Below 60 % it tries the other ways and takes the clearest. |
 | **Where is beat 1?** | The bars vote. A change of beat 1 in the middle of the song costs points. And if a loop repeats exactly, it can have only one beat 1. |
 | **Nothing repeats evenly?** | It asks for less, step by step, and takes the most even bars there are. The page then says: *The drums change a lot in this song.* |
 | **No drums at all?** | It says so. It makes no pads out of nothing. |
@@ -145,7 +146,8 @@ A program that always answers must notice when it may be wrong.
 | **300 random parts** of them, from 20 seconds on | 288 give pads. In the other 12 there are no drums, or hardly any, and the page says so |
 | **Loops that run on evenly** | in all 65 loops of twelve songs, the beat at the join is as even as inside the loop |
 | **Songs whose drums we know** | the right speed and the right bar in all three, and the likeness in the table above |
-| **Automatic tests** | 68 for the engine, 130 for the website. One of them plays a song made of numbers, whose speed, beat 1 and fillers are known exactly |
+| **A song that counts in 7** | first refused, then one beat and fourteen fillers. Since the engine knows bars of 7: seven beats of 9 seconds and nine fillers. No other song changed |
+| **Automatic tests** | 71 for the engine, 131 for the website. One of them plays a song made of numbers, whose speed, beat 1 and fillers are known exactly |
 | **Compared with packs made by hand** | the pads are now made in the same way as the best two of them |
 
 More: [testing](07-testing.md).

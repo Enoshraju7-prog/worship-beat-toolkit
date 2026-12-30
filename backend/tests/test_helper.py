@@ -227,7 +227,7 @@ def test_a_slow_upload_says_how_far_it_is(web, monkeypatch):
 
 
 def test_no_answer_is_not_an_accident():
-    assert helper.Website("http://127.0.0.1:9", "the-key").tell(first=True) is None
+    assert helper.Website("http://127.0.0.1:9", "the-key").tell() is None
 
 
 def test_the_diary_does_not_grow_for_ever(monkeypatch, tmp_path):
