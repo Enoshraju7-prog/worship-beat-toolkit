@@ -62,7 +62,7 @@ flowchart LR
   A["bar 9: drums + voice"] --> S(("lay them exactly<br/>on top of each other"))
   B["bar 13: the same drums<br/>+ another line"] --> S
   C["bar 17: the same drums<br/>+ another line"] --> S
-  D["… up to 16 more"] --> S
+  D["… 16 others at most"] --> S
   S --> E["the drums stay,<br/>the voice fades"]
 ```
 

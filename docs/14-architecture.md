@@ -52,10 +52,12 @@ flowchart TD
 ## The engine: nine steps
 
 ```mermaid
-flowchart LR
-  S(["song"]) --> F["1 get<br/>the part"] --> H["2 hear<br/>the beat"]:::ai --> D["3 take out<br/>the drums"]:::ai --> G["4 speed<br/>and beat 1"]
-  G --> R["5 find the<br/>repeats"] --> P["6 choose<br/>the pads"] --> C["7 cut and<br/>lay together"] --> K["8 write<br/>and check"] --> X([".rmxl"])
-  F --> V["9 take out<br/>the voice"]:::ai --> M([".mp3"])
+%%{init: {"flowchart": {"wrappingWidth": 420, "rankSpacing": 22}}}%%
+flowchart TD
+  S(["your song"]) --> F["<b>1</b> · get the part you chose"]
+  F --> H["<b>2</b> · hear the beat"]:::ai --> D["<b>3</b> · take out the drums"]:::ai --> G["<b>4</b> · exact speed and beat 1"]
+  G --> R["<b>5</b> · find the bars that repeat"] --> P["<b>6</b> · choose beats and fillers"] --> C["<b>7</b> · cut, and lay the repeats together"] --> K["<b>8</b> · write the file and check it"] --> X([".rmxl"])
+  F --> V["<b>9</b> · take out the voice"]:::ai --> M([".mp3"])
   classDef ai fill:#e4dbff,stroke:#6b4fd8,color:#141414
 ```
 
