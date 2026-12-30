@@ -75,7 +75,7 @@ def engines(monkeypatch):
                 return {"state": "waiting", "step": ""}
             now = self.steps.pop(0) if len(self.steps) > 1 else self.steps[0]
             if now == "done":
-                return {"state": "done", "step": "pads", "version": 1, "result": {"name": "Song 90", "bpm": 90, "speed": self.speed, "move": self.move}}
+                return {"state": "done", "step": "pads", "version": 1, "result": {"name": "Song 90", "bpm": 90, "end": 251.4, "speed": self.speed, "move": self.move}}
             return now and {"state": "working", "share": 0, **now}
 
         def fix(self, order):
@@ -116,7 +116,7 @@ def test_a_song_goes_to_the_store_and_the_page_hears_how_far_it_is(web, engines)
     line, file = web.files[0].split(b"\n", 1)
     assert json.loads(line)["result"]["name"] == "Song 90" and file == b"the file"
     assert [m["step"] for m in web.heard if "step" in m] == ["start", "fetch", "drums", "file"]
-    assert web.heard[-1] == {"id": ORDER["id"], "name": "Song 90", "bpm": 90}
+    assert web.heard[-1] == {"id": ORDER["id"], "name": "Song 90", "bpm": 90, "end": 251.4}
     assert engine is engines[0] and engine.finished and not engine.stopped
 
 

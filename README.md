@@ -64,6 +64,7 @@ There are three ways. **New here? Take way A.** The [small guide (PDF, 8 pages)]
 2. **Choose a tab:** **Beats** makes the drum pads. **Without voice** makes the music to sing with.
 3. **Choose the song:** an audio or video file, up to 900 MB. From a big video your phone sends only the sound, about 20 MB, so mobile data is enough.
 4. **Choose the part:** type the start and the end, or press **Set to …** while it plays. The whole song works best, up to 15 minutes.
+   An empty end means: until the song is over.
 5. Press the blue button. Stay on the page until your song is sent. After that you can use other apps. A song of five minutes is ready in about two minutes.
 6. **The pads:** tap them and listen. If the count feels wrong, open **Does the beat feel wrong?** and correct it there. Then press **Download .rmxl**,
    or **Send to Remixlive** on an iPhone or iPad.

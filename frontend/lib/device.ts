@@ -1,5 +1,7 @@
 // What stays on this device: a note about the song that is being made, the finished song, and the sound that was sent for it.
 // A phone may throw the page away at any time. Every tab keeps its own three things.
+// The private page keeps its finished songs and its list here too.
+import type { Coming } from "./coming.ts";
 import { hasPads, type Job, type Made, type Result, type Want } from "./talk.ts";
 
 const DAY = 86_400_000;
@@ -59,4 +61,45 @@ export async function inPocket(want: Want, job?: Job) {
   } catch {
     return null;
   }
+}
+
+// --------------------------------------------------------------
+// The private page: every finished song that was here once, as long as it is in the list. A key is the song and when it was made
+// --------------------------------------------------------------
+const OURS = "our-songs", shelf = async () => caches.open(OURS), at = (key: string) => `/${OURS}/${key}`;
+
+/** in the form of the store: one line, then the file. null = it is not here */
+export const ours = (key: string) => shelf().then((c) => c.match(at(key))).then(async (r) => (r ? new Uint8Array(await r.arrayBuffer()) : null)).catch(() => null);
+/** true = it stays here */
+export const keepOurs = (key: string, { song, bytes }: Coming) =>
+  shelf().then((c) => c.put(at(key), new Response(new Blob([`${JSON.stringify(song)}\n`, bytes as BlobPart])))).then(() => true, () => false);
+/** put away what is not in the list any more. The answer: what is here */
+export async function tidyOurs(keys: Set<string>) {
+  const here = new Set<string>();
+  try {
+    const c = await shelf();
+    for (const r of await c.keys()) {
+      const key = new URL(r.url).pathname.slice(at("").length);
+      if (keys.has(key)) here.add(key);
+      else await c.delete(r);
+    }
+  } catch {}
+  return here;
+}
+
+/** the list as it was the last time, so the page is not empty while it asks for the new one */
+export const keepList = (songs: object[]) => { try { localStorage[OURS] = JSON.stringify(songs); } catch {} };
+export function lastList<T>(): T[] | null {
+  try {
+    return JSON.parse(localStorage[OURS] ?? "null") as T[] | null;
+  } catch {
+    return null;
+  }
+}
+/** signed out, or not on the list of people any more: nothing of the private page stays here */
+export function forgetOurs() {
+  try {
+    localStorage.removeItem(OURS);
+    void caches.delete(OURS).catch(() => {});
+  } catch {}
 }

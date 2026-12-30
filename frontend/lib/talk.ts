@@ -1,6 +1,7 @@
 // The page brings a song to its end: it starts a server, sends the sound, asks how far it is and fetches the files.
 // A phone puts this page to sleep as soon as another app is open, and cuts every connection. So a broken connection never
 // ends a song. Only a clear answer does. The song itself goes on without the page.
+import { Coming, follow, nap } from "./coming.ts";
 import type { Kind } from "./play.ts";
 
 /** pads = the drums for Remixlive, track = the music without the voice. One order makes one of them */
@@ -28,15 +29,15 @@ export type WithPads = Song & Drums;
 export type Result = Song & Partial<Drums>;
 export const hasPads = (r: Result): r is WithPads => !!r.pads;
 export type Status = { state: "waiting" | "working" | "done" | "failed"; step: string; share: number; error: string | null; version: number; result: Result | null; have?: Record<string, number> };
-/** bytes = the finished file: an .rmxl with the pads, or an .mp3 */
-export type Made = { result: Result; bytes: Uint8Array; job?: Job };
+/** bytes = the finished file: an .rmxl with the pads, or an .mp3. coming = it is still filling up, from the front to the end */
+export type Made = { result: Result; bytes: Uint8Array; job?: Job; coming?: Coming };
 export type Now = { step: string; share: number; sent: boolean; lost: boolean };
 
 /** a clear answer in words the visitor can read. It ends the song. `wrong` = the engine could not do it, so the song can be reported */
 export class Told extends Error {}
 const told = (d: { error?: string; plan?: boolean; signin?: boolean }) => Object.assign(new Told(d.error), { plan: d.plan, signin: d.signin });
 
-export const nap = (ms: number) => new Promise((r) => setTimeout(r, ms));
+export { nap };
 export const newAsk = () => crypto.randomUUID().replaceAll("-", "");
 /** the server of a song lives for a quarter of an hour or longer. A little earlier we stop counting on it */
 export const alive = (job?: Job) => !!job?.id && Date.now() - job.at < job.lives - 30_000;
@@ -158,26 +159,11 @@ async function fromServer(job: Job, key: string, size: number, pace: Pace, share
   return good ? all : null;
 }
 
-/** the copy in the store: one line about the song, then the file. null = the line broke, or nothing moved for half a minute */
-export async function fromStore(link: string, share?: (v: number) => void) {
-  const halt = new AbortController(), later = () => setTimeout(() => halt.abort(), QUIET);
-  let still = later(), have = 0;
-  try {
-    const r = await fetch(link, { signal: halt.signal }), size = Number(r.headers.get("content-length")), parts: BlobPart[] = [];
-    for (const body = r.body!.getReader(); ; ) {
-      const { done, value } = await body.read();
-      if (done) break;
-      clearTimeout(still), (still = later());
-      parts.push(value), (have += value.length);
-      if (size) share?.(have / size);
-    }
-    const all = new Uint8Array(await new Blob(parts).arrayBuffer()), cut = all.indexOf(10);
-    return { song: JSON.parse(new TextDecoder().decode(all.subarray(0, cut))) as Status, bytes: all.slice(cut + 1) };
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(still);
-  }
+/** the copy in the store: one line about the song, then the file. null = it was stopped, or the line broke too often */
+export async function fromStore(link: string, share?: (v: number) => void, stop?: AbortSignal, pause?: number) {
+  const c = new Coming(), off = share && c.watch(() => share(c.share)), good = await follow(c, async () => link, { stop, pause, tries: 3 });
+  off?.();
+  return good ? { song: c.song!, bytes: c.bytes } : null;
 }
 
 /** put one file into the store, with a link that can do only this. A broken line is tried again. false = it did not get through */
@@ -223,7 +209,7 @@ export async function carry(job: Job, { file, say, note, signal, after = 0, paus
   const take = async (at: Place, s: Status | null): Promise<Made | null> => {
     tell({ step: "file", share: 0 });
     if (at.file) {
-      const copy = await fromStore(at.file, (share) => tell({ step: "file", share }));
+      const copy = await fromStore(at.file, (share) => tell({ step: "file", share }), signal, pause);
       if (copy && !(copy.song.result && copy.song.version > after)) throw new Told("The server for this song has stopped. Make the song again to change it.");
       return copy && { result: copy.song.result!, bytes: copy.bytes, job };
     }

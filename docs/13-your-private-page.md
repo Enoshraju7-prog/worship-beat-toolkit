@@ -7,6 +7,7 @@ for example your family or your team. There you can paste a **YouTube link** or 
 - [Which page for which song?](#which-page-for-which-song)
 - [Set it up, once](#set-it-up-once)
 - [Every day](#every-day)
+- [Why a song opens at once](#why-a-song-opens-at-once)
 - [Why the Mac asks, and nobody calls it](#why-the-mac-asks-and-nobody-calls-it)
 - [Is that safe?](#is-that-safe)
 - [Where the helper lives, and how to switch it off](#where-the-helper-lives-and-how-to-switch-it-off)
@@ -85,13 +86,14 @@ You need [your own copy of the website](06-the-website.md#put-your-own-copy-onli
 
 1. Paste a **YouTube link**, or press **File** and choose one.
 2. Write where the song **starts** and **ends**, give it a name, and choose **Beats** or **Without voice**.
+   **You may leave the end empty.** Then the Mac takes the song until it is over, at most 15 minutes. An empty start means: from the beginning.
 3. Press the blue button. The song appears in the list below, and you see what the Mac is doing.
-4. When it is ready, press **Open**. You can play the pads there, send them to Remixlive, or correct the beat as on the first page.
+4. When it is ready, press **Open**. It opens [at once](#why-a-song-opens-at-once). You can play the pads there, send them to Remixlive, or correct the beat as on the first page.
 5. **Share** gives the finished file itself (`.rmxl` or MP3) to the share menu of your phone, for example for WhatsApp or AirDrop. Chrome does not pass on `.rmxl` files, so there the file is saved, and you attach it yourself.
 
 **Good to know**
 
-- **More songs from the same video?** The link stays in the box, and the next start is already there: the end of the song before. Write only the new end.
+- **More songs from the same video?** Write the end of the first one. Then the link stays in the box, and the next start is already there: the end of the song before. Write only the new end.
 - **The list is sorted by day.** It shows the newest three songs and every song that is still being made. *Show all* opens the rest, up to 60 songs.
 - **You can close the page.** The Mac goes on without it. The song is in the list when you come back, for 14 days.
 - **Send as many as you like.** The Mac makes them one after the other. Up to 20 songs can wait.
@@ -100,6 +102,25 @@ You need [your own copy of the website](06-the-website.md#put-your-own-copy-onli
 - **The helper keeps the Mac awake** while the charger is plugged in. The screen may go dark. On battery the Mac sleeps as usual, and a closed lid means asleep.
   With the charger *and* a closed lid our Mac went on working for programs like this one, but we have not tried it with a song. To be sure, leave the lid open.
 - **After switching the Mac on, log in once.** Programs like this one start only then.
+
+## Why a song opens at once
+
+A finished song has about 13 MB. Before, the page fetched it anew every time that somebody pressed *Open* or *Share*. On a busy line that took minutes. Now the page works ahead:
+
+1. **It does not wait for your tap.** As soon as a song is ready, it comes to your device by itself. The newest three do that, one after the other. The row says how far it is: *On its way to this device: 40%*.
+2. **It opens before all of it is here.** The first line of the file says which pads there are, so you see them at once. Each pad lights up when its own sound has arrived, and then it plays.
+3. **It stays on your device.** The second time nothing is fetched. *Open* and *Share* then work even without the internet.
+4. **A broken line is no problem.** The song goes on where it stopped.
+
+| Tried with a real pack of 13 MB | *Open* | *Share* |
+| --- | --- | --- |
+| before, while the line of the Mac was busy with a big copy | up to 3 minutes | up to 3 minutes |
+| now, first time, the song is still on its way | the pads are there in 0.1 seconds and light up one by one | as soon as all of it is here |
+| now, when it is here, even without the internet | 0.15 seconds | less than 0.5 seconds |
+
+This was tried in Chrome and in the browser engine of Safari on a Mac, not on a real iPhone.
+
+**Mobile data:** a new song needs about 13 MB, once on each device. A phone that is told to save data in Chrome fetches only what you open.
 
 ## Why the Mac asks, and nobody calls it
 
@@ -118,6 +139,7 @@ and your songs wait in the list.
   So even somebody who gets into the website cannot do anything else on your Mac.
 - **The key** (`key.json`) only opens the list of songs. Did you lose it, or sell the Mac? Set `HELPER_KEY_NUMBER` to `2`, in Vercel and in `frontend/.env.local`, and publish again. The old key is useless then, and steps 3 and 4 make a new one.
 - **A file** waits in the private store of the website only until your Mac has it. On the Mac it stays for 14 days in the helper's folder, so nobody has to send it again for a correction.
+- **Your songs lie on every device that has opened the page,** as long as they are in the list. *Sign out* takes them away from this device. Do that on a computer that is not yours.
 - **Somebody should not use the page any more?** Take the code out of `FRIEND_ACCOUNTS` and publish again. It works at once, also on phones that are signed in.
 
 **The rules of YouTube stay the same.** A link works here because your own computer gets the video, as with `Launch.command`. YouTube allows that [only with permission](https://www.youtube.com/t/terms).
@@ -142,6 +164,8 @@ background programs read *Downloads*, *Documents* and *Desktop*.
 The website itself is asked very often, though: about 90,000 times a month by the helper alone. That is why the list lies in a [fast memory](https://vercel.com/docs/runtime-cache) that is made for this, and not
 only in the private store, which [allows 10,000 small actions a month](https://vercel.com/docs/vercel-blob/usage-and-pricing). If the fast memory does not work for a while, the helper asks less and less often, up to once in ten minutes, and the songs still arrive.
 
+The store may also send out only 10 GB a month for free. A song of 13 MB goes only once to each device, so that is enough for about 700 times.
+
 All files that wait for the Mac may be 320 MB together. That is enough for the 20 songs that can wait, if they are MP3s of five minutes.
 
 ## When it does not work
@@ -154,6 +178,9 @@ All files that wait for the Mac may be 320 MB together. That is enough for the 2
 | *The Mac does not have this file any more* | The song is older than 14 days, or it was made on another Mac. Send the file again |
 | The song waits, but the Mac is awake | It is making another song first. The list shows which one |
 | It stays at *Getting the song from YouTube* | The internet at home is slow. The Mac gets only your part of the video, and it goes on by itself |
+| *On its way to this device: 20%*, and it goes up slowly | Your internet is slow, or something else uses it at the same time. Open the song anyway: every pad that is lit plays already |
+| *The song did not arrive* | The line broke too often. Press *Try again*: it goes on where it stopped |
+| *This song was just changed. Open it again.* | Somebody has corrected the beat meanwhile. Go back to the list and open it: that is the new one |
 | YouTube refuses the link | [Troubleshooting](08-troubleshooting.md#youtube-links) |
 | *The helper needs its key first*, in the window or in `log.txt` | Step 3 above, then step 4 |
 | *The website does not accept the key* | The key is old. Make a new one with step 3, then do step 4 again |

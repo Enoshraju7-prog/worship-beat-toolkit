@@ -19,10 +19,12 @@ export type Entry = {
   id: string; at: number; start: number; end: number; name: string; want: Want; state: "waiting" | "working" | "ready" | "failed";
   /** it comes from YouTube, or it is a file with so many bytes. skip = the file is only a piece of the song. It begins at this second */
   video?: string; file?: number; skip?: number;
+  /** the end was left empty: until the song is over */
+  open?: true;
   /** what the listener corrected: another speed, or beat 1 somewhere else */
   speed: number; move: number;
-  /** the finished file in the store, and which correction it has */
-  made?: { at: number; name: string; bpm?: number; speed: number; move: number };
+  /** the finished file in the store, which correction it has, and where the song really ended */
+  made?: { at: number; name: string; bpm?: number; end?: number; speed: number; move: number };
   error?: string;
 };
 /** how far the Mac is with a song. title = the name of the video */
@@ -55,7 +57,7 @@ async function edit(how: (all: Entry[]) => boolean | void) {
 // --------------------------------------------------------------
 // What the page does
 // --------------------------------------------------------------
-type Order = Pick<Entry, "id" | "video" | "file" | "skip" | "start" | "end" | "name" | "want">;
+type Order = Pick<Entry, "id" | "video" | "file" | "skip" | "start" | "end" | "open" | "name" | "want">;
 
 /** is there room for one more file? Else a sentence for the page */
 export async function room(size: number) {
@@ -133,7 +135,7 @@ export async function working(id: string, now?: Now) {
 }
 
 /** the file is in the store, or it did not work. A correction that failed leaves the song as it was */
-export const over = (id: string, how: { name: string; bpm?: number } | { error: string }) =>
+export const over = (id: string, how: { name: string; bpm?: number; end?: number } | { error: string }) =>
   edit((all) => {
     const e = all.find((e) => e.id === id);
     if (!e || e.state !== "working") return false;

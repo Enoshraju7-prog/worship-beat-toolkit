@@ -26,19 +26,19 @@ export function useLights(deck: Deck | null, box: React.RefObject<HTMLElement | 
 /** the keys of the keyboard that lie like the pads */
 export const KEYS = ["QWE", "ASD", "ZXC"];
 
-/** next = the pad the light points at, as "column-number". keys = show which key plays which pad */
-export function Pads({ columns, kinds, words, tap, lights, box, disabled, next, keys }: {
-  columns: number[][]; kinds: Map<number, Kind>; words?: Map<number, string>; tap: (col: number, n: number) => void; lights: Light[]; box: React.RefObject<HTMLDivElement | null>; disabled?: boolean; next?: string | null; keys?: boolean;
+/** next = the pad the light points at, as "column-number". keys = show which key plays which pad. soon = its sound is still on its way */
+export function Pads({ columns, kinds, words, tap, lights, box, disabled, next, keys, soon }: {
+  columns: number[][]; kinds: Map<number, Kind>; words?: Map<number, string>; tap: (col: number, n: number) => void; lights: Light[]; box: React.RefObject<HTMLDivElement | null>; disabled?: boolean; next?: string | null; keys?: boolean; soon?: (n: number) => boolean;
 }) {
   return (
     <div className="pads" ref={box}>
       {columns.map((rows, c) => (
         <div key={c} className="col" role="group" aria-label={`Column ${c + 1}`}>
           {rows.map((n, r) => {
-            const kind = kinds.get(n)!, on = lights[c]?.on === n, wait = lights[c]?.wait === n;
+            const kind = kinds.get(n)!, on = lights[c]?.on === n, wait = lights[c]?.wait === n, later = !!soon?.(n);
             return (
-              <button key={r} data-pad={`${c}-${n}`} className={`pad ${kind}${on ? " on" : ""}${wait ? " wait" : ""}${next === `${c}-${n}` ? " guide" : ""}`} aria-pressed={on} disabled={disabled} onClick={() => tap(c, n)}
-                aria-label={`Pad ${two(n)}, ${NAMES[kind]}${wait ? ", starts next" : ""}`}>
+              <button key={r} data-pad={`${c}-${n}`} className={`pad ${kind}${on ? " on" : ""}${wait ? " wait" : ""}${next === `${c}-${n}` ? " guide" : ""}${later ? " soon" : ""}`} aria-pressed={on} disabled={disabled || later} onClick={() => tap(c, n)}
+                aria-label={`Pad ${two(n)}, ${NAMES[kind]}${wait ? ", starts next" : later ? ", is still on its way" : ""}`}>
                 <b>{two(n)}</b><span>{NAMES[kind]}</span>{words?.get(n) && <i>{words.get(n)}</i>}{keys && <kbd aria-hidden="true">{KEYS[r]?.[c]}</kbd>}
               </button>
             );

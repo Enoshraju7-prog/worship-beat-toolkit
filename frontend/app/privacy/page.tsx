@@ -19,7 +19,7 @@ export default function Privacy() {
         <h2>If you buy songs</h2>
         <p>You pay from your own UPI app, straight to us, so this site never sees your bank details. For your invoice we keep the name you give us, the reference number of the payment, the date and the amount. Everybody who has the link to your invoice can open it, so send it only to people who may see it.</p>
         <h2>On your device</h2>
-        <p>A few small cookies remember your sign-in, your free songs and the codes you bought. Your browser also keeps your last song with beats and your last song without the voice, the sound that was sent for them, what you made last, and your choice of light or dark. There are no advertisements and no trackers.</p>
+        <p>A few small cookies remember your sign-in, your free songs and the codes you bought. Your browser also keeps your last song with beats and your last song without the voice, the sound that was sent for them, what you made last, and your choice of light or dark. On the private page it keeps the finished songs that are in the list, until you sign out. There are no advertisements and no trackers.</p>
         <h2>Who helps us</h2>
         <p>Vercel runs this site, its servers and its store, in the United States. Google confirms who you are when you sign in. If a monthly plan is offered, Razorpay takes the payment, and we never see your card or bank details.</p>
         <p><a href="/">Back to the tool</a></p>

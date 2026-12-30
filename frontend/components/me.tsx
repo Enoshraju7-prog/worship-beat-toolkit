@@ -1,5 +1,6 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { forgetAll } from "@/lib/ahead.ts";
 import { stuck, way } from "@/lib/signin.ts";
 import { both, send, songs, type Songs } from "@/lib/talk.ts";
 import { Icon, Mark } from "./icons.tsx";
@@ -102,6 +103,7 @@ export function MeProvider({ children }: { children: ReactNode }) {
 
   const leave = useCallback(async () => {
     await send("/api/me", { do: "leave" });
+    forgetAll();
     (window as unknown as { google?: Google }).google?.accounts.id.disableAutoSelect();
     await look();
   }, [look]);

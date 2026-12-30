@@ -281,7 +281,7 @@ def deliver(engine, web, status, far):
     say(f"Sending {len(data) / 1e6:.1f} MB.")
     for wait in (2, 5, 20, 60, 180):
         if web.store(link_for("put", engine.id, web), data, lambda share: far("file", share, title)):
-            if tell_until_heard(web, id=engine.id, name=result["name"], **({"bpm": result["bpm"]} if "bpm" in result else {})) is None:
+            if tell_until_heard(web, id=engine.id, name=result["name"], **{k: result[k] for k in ("bpm", "end") if k in result}) is None:
                 raise RuntimeError("the website does not answer")
             return
         time.sleep(wait)

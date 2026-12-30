@@ -1,7 +1,8 @@
 // The parts of the page that think: reading times and links, playing pads in time, opening the finished file.
 import { strToU8, zipSync } from "fflate";
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { describe, test } from "node:test";
+import { partLength, readPart } from "../lib/part.ts";
 import { Deck, type Pad } from "../lib/play.ts";
 import { stuck, way } from "../lib/signin.ts";
 import { linkTime, readTime, showLength, showTime, videoId } from "../lib/time.ts";
@@ -60,17 +61,59 @@ test("the song order shows only the pad that comes next", () => {
   assert.equal(at(5), "2 >3 -".replace(" >", " ->"));
 });
 
-test("the finished file is opened again for the pads on the page", async () => {
-  const ctx = { createBuffer: (channels: number, length: number, sampleRate: number) => { const d = Array.from({ length: channels }, () => new Float32Array(length)); return { length, sampleRate, duration: length / sampleRate, numberOfChannels: channels, getChannelData: (c: number) => d[c], copyToChannel: (x: Float32Array, c: number) => d[c].set(x) }; } };
-  Object.assign(globalThis, { AudioContext: class { state = "running"; createBuffer = ctx.createBuffer; resume = async () => {}; }, AudioBuffer: class { constructor(o: { numberOfChannels: number; length: number; sampleRate: number }) { return ctx.createBuffer(o.numberOfChannels, o.length, o.sampleRate) as never; } } });
-  const { unpack } = await import("../lib/unpack.ts");
-  const frames = 100, wav = new DataView(new ArrayBuffer(44 + frames * 4)), put = (at: number, t: string) => [...t].forEach((c, i) => wav.setUint8(at + i, c.charCodeAt(0)));
-  put(0, "RIFF"), wav.setUint32(4, 36 + frames * 4, true), put(8, "WAVEfmt "), wav.setUint32(16, 16, true), wav.setUint16(20, 1, true), wav.setUint16(22, 2, true), wav.setUint32(24, 44100, true), wav.setUint32(28, 176400, true), wav.setUint16(32, 4, true), wav.setUint16(34, 16, true), put(36, "data"), wav.setUint32(40, frames * 4, true);
-  wav.setInt16(44 + 4 * 7, 16384, true), wav.setInt16(44 + 4 * 7 + 2, -16384, true);
-  const sounds = unpack(zipSync({ "Song.json": strToU8("{}"), "samples/01.wav": new Uint8Array(wav.buffer) }));
-  const s = sounds.get(1)!;
-  assert.equal(s.length, frames);
-  assert.ok(Math.abs(s.getChannelData(0)[7] - 0.5) < 0.001 && Math.abs(s.getChannelData(1)[7] + 0.5) < 0.001);
+test("an empty end means: until the song is over", () => {
+  const right: [string, string, number | undefined, object, string][] = [
+    ["5:32", "9:51", undefined, { start: 332, end: 591 }, "4 min 19 s"],
+    ["5:32", "", undefined, { start: 332, end: 332 + 900, open: true }, "to the end"], // a video: only the engine knows how long it is
+    ["", " ", undefined, { start: 0, end: 900, open: true }, "to the end"],
+    ["1:00", "", 245.7, { start: 60, end: 245 }, "3 min 5 s"], // a file: the page knows it
+    ["10:00", "", 7200, { start: 600, end: 1500 }, "15 min"],
+  ];
+  for (const [from, to, long, part, words] of right) assert.deepEqual([readPart(from, to, long), partLength(from, to, long)], [part, words], `${from} to ${to}`);
+  const wrong: [string, string, number | undefined, string, string][] = [
+    ["abc", "", undefined, "from", "Write the start"], ["1:00", "abc", undefined, "to", "or leave it empty"], ["4:00", "", 245, "from", "too close to the end"],
+    ["5:00", "4:00", undefined, "to", "after the start"], ["1:00", "1:10", undefined, "to", "at least 20 seconds"], ["0:00", "20:00", undefined, "to", "at most 15 minutes"],
+  ];
+  for (const [from, to, long, field, words] of wrong) {
+    const w = readPart(from, to, long);
+    assert.ok("text" in w && w.field === field && w.text.includes(words), `${from} to ${to}: ${JSON.stringify(w)}`);
+    assert.equal(partLength(from, to, long), "");
+  }
+});
+
+describe("the finished file is opened again for the pads on the page", () => {
+  const frames = 100, all = [1, 2, 3].map((number) => ({ number, kind: "beat" as const, beats: 4 }));
+  /** a WAV with one loud moment, so we know it again */
+  const wav = (loud: number) => {
+    const v = new DataView(new ArrayBuffer(44 + frames * 4)), put = (at: number, t: string) => [...t].forEach((c, i) => v.setUint8(at + i, c.charCodeAt(0)));
+    put(0, "RIFF"), v.setUint32(4, 36 + frames * 4, true), put(8, "WAVEfmt "), v.setUint32(16, 16, true), v.setUint16(20, 1, true), v.setUint16(22, 2, true), v.setUint32(24, 44100, true), v.setUint32(28, 176400, true), v.setUint16(32, 4, true), v.setUint16(34, 16, true), put(36, "data"), v.setUint32(40, frames * 4, true);
+    v.setInt16(44 + 4 * 7, loud, true), v.setInt16(44 + 4 * 7 + 2, -loud, true);
+    return new Uint8Array(v.buffer);
+  };
+  const file = (level: 0 | 6) => zipSync({ "8x6.json": strToU8("{}"), "samples/01.wav": wav(16384), "samples/01.json": strToU8("{}"), "samples/02.wav": wav(8192), "samples/03.wav": wav(4096) }, { level });
+  const open = async () => {
+    Object.assign(globalThis, { AudioBuffer: class { constructor(o: { numberOfChannels: number; length: number; sampleRate: number }) { const d = Array.from({ length: o.numberOfChannels }, () => new Float32Array(o.length)); return { ...o, duration: o.length / o.sampleRate, getChannelData: (c: number) => d[c] } as never; } } });
+    return (await import("../lib/unpack.ts")).Sounds;
+  };
+  const loud = (p?: { sound: AudioBuffer }) => p && [p.sound.length, +p.sound.getChannelData(0)[7].toFixed(3), +p.sound.getChannelData(1)[7].toFixed(3)];
+
+  for (const level of [0, 6] as const) test(`the sounds come out exactly (${level ? "packed" : "not packed"})`, async () => {
+    const Sounds = await open(), s = new Sounds(all, file(level));
+    assert.deepEqual(loud(s.get(2)), [frames, 0.25, -0.25], "a tap does not wait for its turn");
+    assert.deepEqual([...s.pads.keys()], [1, 2], "one after the other");
+    assert.equal(s.more(), true);
+    assert.equal(s.more(), false, "there is no more");
+    assert.deepEqual([loud(s.get(1)), loud(s.get(3)), s.get(9)], [[frames, 0.5, -0.5], [frames, 0.125, -0.125], undefined]);
+  });
+  test("a pad is ready as soon as its own sound is here", async () => {
+    const Sounds = await open(), bytes = file(6), seen: number[] = [];
+    let have = 0;
+    const s = new Sounds(all, bytes, () => have);
+    for (; have <= bytes.length; have++) if (s.more()) seen.push(have);
+    assert.equal(seen.length, 3);
+    assert.ok(seen[0] < bytes.length * 0.45 && seen[1] < bytes.length * 0.75 && seen[2] < bytes.length, String(seen));
+    assert.deepEqual([...s.pads.values()].map((p) => loud(p)![1]), [0.5, 0.25, 0.125], "and it is whole");
+  });
 });
 
 test("signing in still works when a blocker took the pop-ups away", () => {

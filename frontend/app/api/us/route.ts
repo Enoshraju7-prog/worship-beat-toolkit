@@ -36,7 +36,7 @@ export async function POST(req: Request) {
       if (wrong) return reply({ error: wrong }, 400);
       const file = video ? undefined : await arrived(id);
       if (file === 0) return reply({ error: "The file did not arrive completely. Please send it again." }, 409);
-      return (await add({ id, ...(video ? { video } : { file, skip }), start, end, name, want: b.want === "track" ? "track" : "pads" })) ? reply({ id }) : reply({ error: "Many songs are waiting already. Let the Mac make those first." }, 429);
+      return (await add({ id, ...(video ? { video } : { file, skip }), start, end, ...(b.open === true && { open: true }), name, want: b.want === "track" ? "track" : "pads" })) ? reply({ id }) : reply({ error: "Many songs are waiting already. Let the Mac make those first." }, 429);
     }
     if (!isId(b.id)) return reply({ error: "This song is not in the list." }, 404);
     if (b.do === "drop") return await drop(b.id), reply({ ok: true });

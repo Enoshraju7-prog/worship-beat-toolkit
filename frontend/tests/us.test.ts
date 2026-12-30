@@ -75,6 +75,16 @@ describe("the private page", () => {
     assert.deepEqual([s.state, s.made.name, s.made.bpm], ["ready", "Song one 138", 138]);
     assert.match((await ask(us, { do: "open", id })).file, new RegExp(`/get/songs/${id}$`));
   });
+  test("without an end the Mac takes the song until it is over, and then the list knows the real end", async () => {
+    const { id } = await order({ start: 332, end: 332 + 900, open: true });
+    assert.deepEqual((await list()).songs.map((s: { open?: true; end: number }) => [s.open, s.end]), [[true, 1232]]);
+    const { song } = await mac({});
+    assert.deepEqual([song.start, song.end, "open" in song], [332, 1232, false], "the helper needs no new word for it");
+    await mac({ id, name: "Song one 70", bpm: 70, end: 590.6 });
+    assert.equal((await list()).songs[0].made.end, 591);
+    await order({ open: "yes" });
+    assert.equal("open" in (await list()).songs[0], false);
+  });
   test("the oldest song comes first, and a page that asks twice gets one song", async () => {
     const word = "a".repeat(32), a = await order({ ask: word }), b = await order();
     assert.equal((await order({ ask: word })).id, a.id);

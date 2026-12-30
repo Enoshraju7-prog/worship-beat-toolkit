@@ -1,9 +1,10 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Deck, speakers, type Kind, type Pad } from "@/lib/play.ts";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import type { Coming } from "@/lib/coming.ts";
+import { Deck, speakers, type Kind } from "@/lib/play.ts";
 import { Told, alive, carry, fix, hasPads, status, type Job, type Made, type WithPads } from "@/lib/talk.ts";
 import { showTime } from "@/lib/time.ts";
-import { unpack } from "@/lib/unpack.ts";
+import { Sounds } from "@/lib/unpack.ts";
 import { Icon } from "./icons.tsx";
 import { call } from "./kit.tsx";
 import { Pads, two, useLights } from "./pads.tsx";
@@ -20,20 +21,28 @@ export function fileOf({ result: r, bytes }: Made) {
 
 const LOUD = { soft: "soft", medium: "medium", full: "full" } as const;
 
-type Redo = (speed: number, move: number) => Promise<Made>;
+const never = () => () => {};
+/** how much of the file is here, in percent */
+const useHere = (coming?: Coming) => useSyncExternalStore(coming?.watch ?? never, () => (!coming || coming.whole ? 100 : Math.min(99, Math.floor(coming.share * 100))), () => 100);
+
+type Redo = (speed: number, move: number) => Promise<void>;
 type Props = {
-  made: Made; change: (m: Made) => void; again: () => void;
+  made: Made; again: () => void;
+  /** the server has cut the pads again */
+  change?: (m: Made) => void;
   /** opens the other tab, where the same song is still chosen */
   too?: () => void;
   /** the private page: the Mac cuts the pads again, and `again` goes back to the list */
   redo?: Redo;
+  /** what the page says while the file is on its way */
+  note?: ReactNode;
 };
 
 /** the finished song: the pads, or the music without the voice */
-export function Pack({ made, change, again, too, redo }: Props) {
-  const { result: r, bytes, job } = made, drums = hasPads(r) ? r : null, reports = useReport(job);
+export function Pack({ made, change, again, too, redo, note }: Props) {
+  const { result: r, bytes, job } = made, whole = useHere(made.coming) === 100, drums = hasPads(r) ? r : null, reports = useReport(job);
   const head = useRef<HTMLHeadingElement>(null), [busy, setBusy] = useState(false);
-  const file = useMemo(() => fileOf({ result: r, bytes }), [bytes, r]);
+  const file = useMemo(() => fileOf({ result: whole ? r : { ...r, size: 0 }, bytes }), [bytes, r, whole]); // an empty one until then: the buttons look at its name
   const count = (k: Kind, one: string, more: string) => { const n = drums!.pads.filter((p) => p.kind === k).length; return n ? `${n} ${n === 1 ? one : more}` : ""; };
 
   useEffect(() => {
@@ -50,11 +59,12 @@ export function Pack({ made, change, again, too, redo }: Props) {
             ? <p className="facts"><span>{drums.bpm} BPM</span><span>{count("beat", "beat", "beats")}</span><span>{count("fill", "filler", "fillers")}</span>{drums.pads.some((p) => p.kind === "end") && <span>ending</span>}</p>
             : <p className="facts"><span>Music without the voice</span><span>{showTime(r.end - r.start)}</span></p>}
         </div>
-        {drums && <Take file={file} send="Send to Remixlive" save="Download .rmxl" />}
+        {drums && <Take file={file} wait={!whole} send="Send to Remixlive" save="Download .rmxl" />}
       </div>
+      {!busy && note}
       {drums?.rough && <p className="rough"><b>The drums change a lot in this song.</b> These are the most even bars in it. Listen to each beat before you use it.</p>}
       {drums && drums.pulses !== 4 && <p className="small"><b>This song counts in {drums.pulses}</b>, at {drums.pulse_bpm} BPM. Remixlive always counts in 4, so it shows {drums.bpm} BPM. That is right, and the pads fit exactly.</p>}
-      {drums ? <Drums r={drums} made={made} change={change} busy={busy} setBusy={setBusy} redo={redo} /> : <Track file={file} />}
+      {drums ? <Drums r={drums} made={made} change={change} busy={busy} setBusy={setBusy} redo={redo} /> : whole && <Track file={file} />}
       {reports && <details className="fix"><summary>{drums ? "Still wrong? Report it" : "Is something wrong with it? Report it"}</summary><Report want={drums ? "pads" : "track"} job={job!} made={made} /></details>}
       <div className="row end">
         {drums
@@ -89,8 +99,9 @@ function useEar(deck: Deck | null, box: React.RefObject<HTMLElement | null>) {
 }
 
 /** play the pads, and read which one comes when */
-export function Stage({ r, bytes, busy = false }: { r: WithPads; bytes: Uint8Array; busy?: boolean }) {
-  const [deck, setDeck] = useState<Deck | null>(null), [line, setLine] = useState(false);
+export function Stage({ r, bytes, coming, busy = false }: { r: WithPads; bytes: Uint8Array; coming?: Coming; busy?: boolean }) {
+  const [deck, setDeck] = useState<Deck | null>(null), [line, setLine] = useState(false), here = useHere(coming), [, tick] = useState(0);
+  const sounds = useMemo(() => new Sounds(r.pads, bytes, () => (coming ? coming.have : bytes.length)), [r, bytes, coming]);
   const box = useRef<HTMLDivElement>(null), lights = useLights(deck, box);
   useEar(deck, box);
   const kinds = useMemo(() => new Map<number, Kind>(r.pads.map((p) => [p.number, p.kind])), [r]);
@@ -103,20 +114,31 @@ export function Stage({ r, bytes, busy = false }: { r: WithPads; bytes: Uint8Arr
     window.addEventListener("quiet", quiet);
     return () => (window.removeEventListener("quiet", quiet), deck.stop());
   }, [deck]);
-  useEffect(() => setDeck(null), [bytes]); // new pads after a correction
+  useEffect(() => setDeck(null), [sounds]); // new pads after a correction
+  // unpack the sounds one by one, so the page stays quick and the first tap plays at once
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const work = () => { if (sounds.more()) tick((n) => n + 1), (timer = setTimeout(work, 0)); };
+    timer = setTimeout(work, 0);
+    return () => clearTimeout(timer);
+  }, [sounds, here]);
 
   const ready = () => {
     if (deck) return deck;
-    const sounds = unpack(bytes), pads = new Map<number, Pad>();
-    for (const p of r.pads) pads.set(p.number, { number: p.number, kind: p.kind, beats: p.beats, sound: sounds.get(p.number)! });
-    const d = new Deck(speakers(), pads, r.columns);
+    const d = new Deck(speakers(), sounds.pads, r.columns);
     setDeck(d);
     return d;
+  };
+  const tap = (c: number, n: number) => {
+    if (!sounds.get(n)) return;
+    if (line) stop();
+    ready().tap(c, n);
   };
   const playing = lights.some((l) => l.on || l.wait);
   const song = () => {
     window.dispatchEvent(new Event("quiet"));
     const order = r.order.flatMap((o) => (o.fill ? [o.beat, o.fill] : [o.beat]));
+    order.forEach((n) => sounds.get(n));
     ready().line(order);
     setLine(true);
   };
@@ -125,10 +147,10 @@ export function Stage({ r, bytes, busy = false }: { r: WithPads; bytes: Uint8Arr
   return (
       <div className="stage">
         <div>
-          <Pads columns={r.columns} kinds={kinds} words={words} tap={(c, n) => (line && stop(), ready().tap(c, n))} lights={lights} box={box} disabled={busy} />
+          <Pads columns={r.columns} kinds={kinds} words={words} tap={tap} lights={lights} box={box} disabled={busy} soon={(n) => here < 100 && !sounds.pads.has(n)} />
           <div className="row under">
             <p className="legend"><i className="beat" />Beat, loops<i className="fill" />Filler, once{ending && <><i className="end" />Ending</>}</p>
-            {playing ? <button className="btn small" onClick={stop}><Icon name="stop" size={14} />Stop</button> : <button className="btn small ghost" onClick={song} disabled={busy}><Icon name="play" size={14} />Hear the song order</button>}
+            {playing ? <button className="btn small" onClick={stop}><Icon name="stop" size={14} />Stop</button> : <button className="btn small ghost" onClick={song} disabled={busy || here < 100}><Icon name="play" size={14} />Hear the song order</button>}
           </div>
         </div>
         <div className="map">
@@ -148,7 +170,7 @@ export function Stage({ r, bytes, busy = false }: { r: WithPads; bytes: Uint8Arr
 }
 
 /** the pads, and what helps when the beat feels wrong */
-function Drums({ r, made: { bytes, job }, change, busy, setBusy, redo }: { r: WithPads; made: Made; change: (m: Made) => void; busy: boolean; setBusy: (b: boolean) => void; redo?: Redo }) {
+function Drums({ r, made: { bytes, job, coming }, change, busy, setBusy, redo }: { r: WithPads; made: Made; change?: (m: Made) => void; busy: boolean; setBusy: (b: boolean) => void; redo?: Redo }) {
   const [error, setError] = useState(""), [open, setOpen] = useState(!!redo || alive(job));
   useEffect(() => {
     if (redo) return;
@@ -167,7 +189,8 @@ function Drums({ r, made: { bytes, job }, change, busy, setBusy, redo }: { r: Wi
     window.dispatchEvent(new Event("quiet"));
     setBusy(true), setError("");
     try {
-      change(await (redo ? redo(speed, move) : onServer(job!, speed, move)));
+      if (redo) await redo(speed, move);
+      else change?.(await onServer(job!, speed, move));
     } catch (e) {
       setError(e instanceof Told ? e.message : "This did not work. Please try again.");
     } finally {
@@ -177,7 +200,7 @@ function Drums({ r, made: { bytes, job }, change, busy, setBusy, redo }: { r: Wi
 
   return (
     <>
-      <Stage r={r} bytes={bytes} busy={busy} />
+      <Stage r={r} bytes={bytes} coming={coming} busy={busy} />
       <details className="fix">
         <summary>Does the beat feel wrong?</summary>
         {open ? (
