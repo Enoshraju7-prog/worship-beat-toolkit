@@ -147,7 +147,7 @@ A program that always answers must notice when it may be wrong.
 | **Loops that run on evenly** | in all 65 loops of twelve songs, the beat at the join is as even as inside the loop |
 | **Songs whose drums we know** | the right speed and the right bar in all three, and the likeness in the table above |
 | **A song that counts in 7** | first refused, then one beat and fourteen fillers. Since the engine knows bars of 7: seven beats of 9 seconds and nine fillers. No other song changed |
-| **Automatic tests** | 71 for the engine, 131 for the website. One of them plays a song made of numbers, whose speed, beat 1 and fillers are known exactly |
+| **Automatic tests** | 71 for the engine, more than 130 for the website. One of them plays a song made of numbers, whose speed, beat 1 and fillers are known exactly |
 | **Compared with packs made by hand** | the pads are now made in the same way as the best two of them |
 
 More: [testing](07-testing.md).
