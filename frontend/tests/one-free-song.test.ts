@@ -22,7 +22,7 @@ beforeEach(() => {
   world.jar.clear(), world.files.clear(), world.machines.clear();
   world.ip = "49.37.1.1";
   world.put = undefined;
-  delete process.env.GOOGLE_CLIENT_ID, delete process.env.OWNER_ACCOUNTS;
+  delete process.env.GOOGLE_CLIENT_ID, delete process.env.OWNER_ACCOUNTS, delete process.env.PRIMARY_OWNER_EMAIL;
 });
 
 describe("without Google sign-in: one song for one internet connection", () => {
@@ -129,6 +129,14 @@ describe("with Google sign-in: one song in each tab for one account", () => {
       assert.equal((await signIn("111", change)).code, 401, JSON.stringify(change));
     assert.equal((await ask(me, { credential: "nonsense" })).code, 401);
     assert.equal(world.jar.size, 0);
+  });
+  test("the primary owner's verified Google email is recognized without an OWNER_ACCOUNTS code", async () => {
+    process.env.PRIMARY_OWNER_EMAIL = "enoshraju7@gmail.com";
+    assert.equal((await signIn("primary-owner-subject", { mail: "enoshraju7@gmail.com" })).code, 200);
+    const { kind, account } = await ask(me);
+    assert.deepEqual([kind, account], ["owner", true]);
+    for (const want of ["pads", "track", "pads"]) assert.equal((await make(want)).code, 200);
+    assert.equal(world.files.size, 0); // owner usage is not counted
   });
   test("the owner's account has no limit on any device, and nobody else gets that", async () => {
     process.env.OWNER_ACCOUNTS = `some-other-code, ${mailCode(" Owner@Site.test")}`;
