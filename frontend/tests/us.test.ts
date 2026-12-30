@@ -75,6 +75,29 @@ describe("the private page", () => {
     assert.deepEqual([s.state, s.made.name, s.made.bpm], ["ready", "Song one 138", 138]);
     assert.match((await ask(us, { do: "open", id })).file, new RegExp(`/get/songs/${id}$`));
   });
+  test("every song has a picture of its own, for everybody, and keeps it", async () => {
+    const ids = [];
+    for (const name of ["Song about a king", "Yesu raju", "Anything", "Something else"]) ids.push((await order({ name })).id);
+    const signs = async () => new Map<string, string>((await list()).songs.map((s: any) => [s.id, s.sign])), first = await signs();
+    assert.equal(first.get(ids[0]), "crown");
+    assert.equal(new Set(first.values()).size, 4);
+    await signIn("owner");
+    assert.deepEqual(await signs(), first);
+    await ask(us, { do: "drop", id: ids[0] }), await mac({}), await mac({ id: ids[1], name: "Yesu raju 92", bpm: 92 });
+    for (const id of ids.slice(1)) assert.equal((await signs()).get(id), first.get(id), "the crown is free now, but nobody changes");
+    assert.equal(new Set([...(await signs()).values()]).size, 3);
+  });
+  test("a list from the time before the pictures gets them, and the first change writes them down", async () => {
+    for (let i = 0; i < 5; i++) await order({ name: `Song ${i}` });
+    const note = JSON.parse(world.files.get("us/songs.json")!.text), look = async () => (await list()).songs.map((s: any) => [s.id, s.sign]);
+    for (const e of note.all) delete e.sign;
+    world.files.set("us/songs.json", { text: JSON.stringify(note), etag: "old" }), world.memory!.clear();
+    const seen = await look();
+    assert.equal(new Set(seen.map(([, sign]: string[]) => sign)).size, 5);
+    await ask(us, { do: "drop", id: seen[4][0] }); // the oldest one, so all the others would move up
+    assert.deepEqual(await look(), seen.slice(0, 4));
+    assert.deepEqual(JSON.parse(world.files.get("us/songs.json")!.text).all.map((e: any) => [e.id, e.sign]), seen.slice(0, 4));
+  });
   test("without an end the Mac takes the song until it is over, and then the list knows the real end", async () => {
     const { id } = await order({ start: 332, end: 332 + 900, open: true });
     assert.deepEqual((await list()).songs.map((s: { open?: true; end: number }) => [s.open, s.end]), [[true, 1232]]);

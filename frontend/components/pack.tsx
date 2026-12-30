@@ -40,10 +40,12 @@ type Props = {
   redo?: Redo;
   /** what the page says while the file is on its way */
   note?: ReactNode;
+  /** the picture of the song, from the list */
+  sign?: ReactNode;
 };
 
 /** the finished song: the pads, or the music without the voice */
-export function Pack({ made, change, again, too, redo, note }: Props) {
+export function Pack({ made, change, again, too, redo, note, sign }: Props) {
   const { result: r, bytes, job } = made, whole = useHere(made.coming) === 100, drums = hasPads(r) ? r : null, reports = useReport(job);
   const head = useRef<HTMLHeadingElement>(null), [busy, setBusy] = useState(false);
   const file = useMemo(() => fileOf({ result: whole ? r : { ...r, size: 0 }, bytes }), [bytes, r, whole]); // an empty one until then: the buttons look at its name
@@ -58,6 +60,7 @@ export function Pack({ made, change, again, too, redo, note }: Props) {
     <section className={`card pack${busy ? " busy" : ""}`} aria-busy={busy}>
       <div className="row top-row">
         <div className="who">
+          {sign}
           <h2 ref={head} tabIndex={-1}>{r.name}</h2>
           {drums
             ? <p className="facts"><span>{drums.bpm} BPM</span><span>{count("beat", "beat", "beats")}</span><span>{count("fill", "filler", "fillers")}</span>{drums.pads.some((p) => p.kind === "end") && <span>ending</span>}</p>
