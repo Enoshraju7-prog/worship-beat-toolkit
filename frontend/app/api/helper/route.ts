@@ -7,7 +7,7 @@ import { DAYS, helperIsHere, next, over, working } from "@/lib/us.ts";
 const WAIT = 10, CALM = 30;
 
 /** The helper on the owner's computer (backend/app/helper.py) talks to us here. It has no browser, so it shows a key.
- *    { first }                      is there a song to make?
+ *    { }                            is there a song to make? It asks only when it has none
  *    { id, step, share, title }     that is how far I am
  *    { id, link: "get" }            where is the file that was sent?
  *    { id, have }                   I have it, so the store can forget it
@@ -22,7 +22,7 @@ export async function POST(req: Request) {
   try {
     await helperIsHere();
     if (b.id === undefined) {
-      const { song, cold, calm } = await next(b.first === true);
+      const { song, cold, calm } = await next();
       return reply({ song: song && { id: song.id, ...(song.video ? { video: song.video } : { file: true, skip: song.skip }), start: song.start, end: song.end, name: song.name, want: song.want, speed: song.speed, move: song.move }, wait: calm ? CALM : WAIT, cold });
     }
     if (!isId(b.id)) return reply({ error: "This is not a song." }, 400);

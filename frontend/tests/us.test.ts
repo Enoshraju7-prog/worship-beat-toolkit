@@ -60,10 +60,9 @@ describe("the private page", () => {
     assert.deepEqual([s.id, s.video, s.name, s.state, s.start, s.end], [id, "abcdefghijk", "Song one", "waiting", 3835, 4440]);
     assert.equal((await list()).helper, null);
 
-    const { song, wait } = await mac({ first: true });
+    const { song, wait } = await mac({});
     assert.deepEqual(song, { id, video: "abcdefghijk", start: 3835, end: 4440, name: "Song one", want: "pads", speed: 1, move: 0 });
     assert.ok(wait >= 5);
-    assert.equal((await mac({})).song, null, "one song is given out once");
     assert.equal((await mac({ id, step: "drums", share: 0.4, title: "A video" })).go, true);
     const now = await list();
     assert.deepEqual([now.songs[0].state, now.songs[0].now], ["working", { step: "drums", share: 0.4, title: "A video" }]);
@@ -80,7 +79,9 @@ describe("the private page", () => {
     const word = "a".repeat(32), a = await order({ ask: word }), b = await order();
     assert.equal((await order({ ask: word })).id, a.id);
     assert.equal((await list()).songs.length, 2);
-    assert.deepEqual([(await mac({})).song.id, (await mac({})).song.id], [a.id, b.id]);
+    assert.equal((await mac({})).song.id, a.id);
+    await mac({ id: a.id, error: "This video is private." });
+    assert.equal((await mac({})).song.id, b.id);
   });
   test("a wrong link or a wrong part is explained", async () => {
     for (const [more, words] of [[{ link: "https://example.com/x" }, "YouTube link"], [{ end: 3840 }, "at least 20"], [{ end: 3835 + 1000 }, "at most 15"], [{ start: "x" }, "start and end"], [{ end: -1 }, "start and end"]] as const) {
@@ -153,9 +154,20 @@ describe("the private page", () => {
   });
   test("when the helper was stopped in the middle of a song, it starts that song again", async () => {
     const { id } = await order();
-    assert.equal((await mac({ first: true })).song.id, id);
-    assert.equal((await mac({})).song, null);
-    assert.equal((await mac({ first: true })).song.id, id);
+    assert.equal((await mac({})).song.id, id);
+    assert.equal((await mac({})).song.id, id, "it asks for work, so it is not making this one");
+    await mac({ id, name: "Song one 138", bpm: 138 });
+    assert.equal((await mac({})).song, null, "a finished song is not made twice");
+  });
+  test("a song does not get stuck when the fast memory is a moment behind", async () => {
+    const { id } = await order(), old = structuredClone(world.memory!.get("us"));
+    await mac({});
+    world.memory!.set("us", old); // here the song still waits, although the helper has it already
+    assert.equal((await mac({ id, step: "drums", share: 0.1 })).go, true);
+    assert.match((await mac({ id, link: "put" })).link, /put/);
+    await ask(us, { do: "drop", id });
+    world.memory!.set("us", old);
+    assert.equal((await mac({ id, step: "drums", share: 0.2 })).go, false, "deleted is deleted, whatever the old copy says");
   });
   test("old songs leave the list, and it cannot grow without end", async () => {
     const { id } = await order(), note = JSON.parse(world.files.get("us/songs.json")!.text);
@@ -177,10 +189,11 @@ describe("the helper", () => {
     delete process.env.HELPER_KEY_NUMBER;
   });
   test("may ask all day: the store is hardly used", async () => {
-    await order(), await mac({ first: true });
+    const { id } = await order();
+    await mac({}), await mac({ id, name: "Song 90", bpm: 90 });
     assert.equal((await mac({})).wait, 10);
-    const old = world.memory!.get("us") as { all: { at: number }[] };
-    old.all[0].at -= 2 * 3_600_000;
+    const old = world.memory!.get("us") as { all: { at: number; made: { at: number } }[] };
+    old.all[0].at -= 2 * 3_600_000, old.all[0].made.at -= 2 * 3_600_000;
     assert.equal((await mac({})).wait, 30, "nobody has used the page for an hour");
     world.asked = 0;
     for (let i = 0; i < 200; i++) assert.equal((await mac({})).cold, false), await list();
@@ -189,7 +202,7 @@ describe("the helper", () => {
   test("is told to slow down when the fast memory does not work, and songs still arrive", async () => {
     world.memory = null;
     const { id } = await order();
-    const { song, cold } = await mac({ first: true });
+    const { song, cold } = await mac({});
     assert.deepEqual([song.id, cold], [id, true]);
     assert.deepEqual([(await mac({ id, step: "drums", share: 0.5 })).cold, (await list()).cold], [true, true]);
     await mac({ id, name: "Song 90", bpm: 90 });

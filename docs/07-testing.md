@@ -12,8 +12,8 @@ DEV=1 bash scripts/setup.sh
 
 | Tests | Command | What they check |
 | --- | --- | --- |
-| Beat engine, voice and helper, 68 tests | `cd backend && .venv/bin/python -m pytest -q` | From the drums to the finished file, with a made-up song whose speed and beat 1 are known. Song minus voice, the MP3, and what the visitor reads when there are no drums or nobody sings. A piece that the phone has cut out of a file gives exactly the same sound as the whole file. Loops that come back exactly, with a voice on top: the voice has to fade and every hit has to stay. A drummer who is never exact, drums that change in every bar, three beats in a bar, a long pause, silence at the end, a very soft recording: all of them have to give pads. One test goes the whole way from a sound file, with the real listening programs. It runs only with `WHOLE_SONG=1` in front |
-| Website, 130 tests | `cd frontend && npm run check && npm test` | Every rule about the free song, sign-in, codes, invoices and the plan, the pads on the page, and typed times and links. Another key: right notes, right length, drum hits in place. A pretend phone falls asleep, loses its connection and throws the page away at every step of a song. Slow lines get few parts at a time, quick lines up to six. Taking the sound out of a video: the right second, the same sound. Reports: who may send one, who may read it, and that they never fill the store |
+| Beat engine, voice and helper, 71 tests | `cd backend && .venv/bin/python -m pytest -q` | From the drums to the finished file, with a made-up song whose speed and beat 1 are known. Song minus voice, the MP3, and what the visitor reads when there are no drums or nobody sings. A piece that the phone has cut out of a file gives exactly the same sound as the whole file. Loops that come back exactly, with a voice on top: the voice has to fade and every hit has to stay. A drummer who is never exact, drums that change in every bar, three beats in a bar, a long pause, silence at the end, a very soft recording: all of them have to give pads. One test goes the whole way from a sound file, with the real listening programs. It runs only with `WHOLE_SONG=1` in front |
+| Website, 131 tests | `cd frontend && npm run check && npm test` | Every rule about the free song, sign-in, codes, invoices and the plan, the pads on the page, and typed times and links. Another key: right notes, right length, drum hits in place. A pretend phone falls asleep, loses its connection and throws the page away at every step of a song. Slow lines get few parts at a time, quick lines up to six. Taking the sound out of a video: the right second, the same sound. Reports: who may send one, who may read it, and that they never fill the store |
 | Skill scripts, 3 tests | `python -m pytest -q tests` in the [environment of the skills](01-quick-start.md#c-an-ai-assistant), with `pytest` added | Loops or live drummer, rebuilding the loops, finding a hidden loop |
 
 They need no song, no key and no internet. GitHub runs them for every change. When something about the installation changes, it also installs everything on an Intel Mac and
@@ -51,6 +51,16 @@ visitor would type them.
 | 300 random parts, from 20 seconds on | 288, and for 3 of them the page says that the drums change a lot | 12: no drums there, or hardly any |
 
 Before 30 December 2026 the engine was too strict. It refused songs whose drums change a lot, and it had an error with songs that have three beats in a bar.
+
+**And then came a song that counts in 7.** It was not among the 49. The engine knew only bars of 3, 4 and 6 beats, so in this song no two bars were alike.
+
+| The same song | Answer |
+| --- | --- |
+| at first | *The drums change all the time here*, no pads |
+| with softer rules | 1 beat of 2.5 seconds, 14 fillers, 1 ending. Not usable |
+| counted in 7 | **7 beats of 9 seconds, 9 fillers, 1 ending.** Beat 1 lies at the same place of the pattern in every part of the song, and all loops run on evenly |
+
+In all other songs and parts, neither 7 nor 5 ever fits better than 3, 4 or 6. So nothing changed there.
 
 **Twelve of them in detail.** The engine made all twelve packs **on its own**, without corrections.
 

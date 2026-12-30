@@ -36,7 +36,7 @@
 | Time for a song of 4 minutes 20 | pads: about 2 minutes on the website, longer with slow internet; 18 seconds on a Mac with an M4 chip. Pads and music: about twice as long |
 | What the website costs to run | $0 for about 60 songs of five minutes a month (Vercel's free plan). Pads and music count as two, a part of 15 minutes as three |
 | The longest part: 15 minutes of a 698 MB video | pads after 5 minutes on the website. The phone sent only the sound, 20 MB |
-| Automatic tests | 68 for the beat engine, the voice and the helper, 130 for the website, 3 for the assistant's scripts |
+| Automatic tests | 71 for the beat engine, the voice and the helper, 131 for the website, 3 for the assistant's scripts |
 | **Not tested** | How it sounds, the import into Remixlive, and a real iPhone. No program here can listen or open the app: that part is yours |
 
 <p align="center">
@@ -238,7 +238,7 @@ whether the change helps this song, and whether it spoils another one. All about
 
 ## 5. What it can and cannot do
 
-**It works well with** songs that have steady drums: a live drummer, a drum computer or loops, straight (4/4), in three (3/4) or swinging (6/8, 12/8).
+**It works well with** songs that have steady drums: a live drummer, a drum computer or loops, straight (4/4), in three (3/4), swinging (6/8, 12/8) or in seven (7/8), as in many Indian songs.
 
 **Know this first**
 

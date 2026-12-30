@@ -52,6 +52,7 @@ export function Pack({ made, change, again, too, redo }: Props) {
         {drums && <Take file={file} send="Send to Remixlive" save="Download .rmxl" />}
       </div>
       {drums?.rough && <p className="rough"><b>The drums change a lot in this song.</b> These are the most even bars in it. Listen to each beat before you use it.</p>}
+      {drums && drums.pulses !== 4 && <p className="small"><b>This song counts in {drums.pulses}</b>, at {drums.pulse_bpm} BPM. Remixlive always counts in 4, so it shows {drums.bpm} BPM. That is right, and the pads fit exactly.</p>}
       {drums ? <Drums r={drums} made={made} change={change} busy={busy} setBusy={setBusy} redo={redo} /> : <Track file={file} />}
       {reports && <details className="fix"><summary>{drums ? "Still wrong? Report it" : "Is something wrong with it? Report it"}</summary><Report want={drums ? "pads" : "track"} job={job!} made={made} /></details>}
       <div className="row end">
@@ -72,7 +73,7 @@ export function Stage({ r, bytes, busy = false }: { r: WithPads; bytes: Uint8Arr
   const [deck, setDeck] = useState<Deck | null>(null), [line, setLine] = useState(false);
   const box = useRef<HTMLDivElement>(null), lights = useLights(deck, box);
   const kinds = useMemo(() => new Map<number, Kind>(r.pads.map((p) => [p.number, p.kind])), [r]);
-  const words = useMemo(() => new Map(r.pads.map((p) => [p.number, p.kind === "beat" ? LOUD[p.word] : `${p.beats} beats`])), [r]);
+  const words = useMemo(() => new Map(r.pads.map((p) => [p.number, p.kind === "beat" ? LOUD[p.word] : `${p.bars * r.pulses} beats`])), [r]);
   const ending = r.pads.some((p) => p.kind === "end");
 
   useEffect(() => {

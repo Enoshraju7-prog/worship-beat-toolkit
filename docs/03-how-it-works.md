@@ -44,7 +44,7 @@ This is where packs go wrong if it is done carelessly, so it takes the most code
 | --- | --- |
 | **How fast is the song?** | It looks for the slowest steady pulse that explains the beats. Then it follows this pulse through the whole song and corrects the speed until nothing drifts. |
 | **Is there a click track?** | Songs made with a click have a whole number as speed. If the hits fit such a number, it is taken exactly. If a live drummer moves, the grid bends with the drummer. |
-| **Three or four beats in a bar?** | The drum pattern tells: it comes back after four beats, or after three or six. |
+| **How many beats in a bar?** | The drum pattern tells: it comes back after four beats, after three or six, or after seven or five, as in many songs from India. |
 | **Where is beat 1?** | The network votes, and bars with the same drum pattern vote for each other. So one unsure bar cannot move the whole song. |
 | **Does the song jump?** | In a live recording a bar can be a beat longer. There the grid is split, and no pad is cut across the place. |
 | **Where do the hits really begin?** | The drum track corrects the grid by a few thousandths of a second. |

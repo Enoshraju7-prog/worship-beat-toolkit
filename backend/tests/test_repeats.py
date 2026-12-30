@@ -204,6 +204,21 @@ def test_three_beats_in_a_bar(bpm):
     assert any(p["kind"] == "beat" for p in r["pads"])
 
 
+@pytest.mark.parametrize("beats, bpm", [(7, 188), (7, 141), (5, 150)])
+def test_seven_or_five_beats_in_a_bar(beats, bpm):
+    """many songs from India count in 7. Cut in fours, no two bars were alike: the first real song like this got one beat and fourteen fillers"""
+    x, _, beat, down = make(bpm=bpm, beats=beats, bars=48)
+    r = run(x, beat, down).result
+    bar = 60 / bpm * beats
+    assert r["pulses"] == beats and not r["rough"]
+    assert abs(r["bpm"] - bpm * 4 / beats) < 0.006
+    assert any(p["kind"] == "beat" for p in r["pads"])
+    for p in r["pads"]:
+        off = (p["from"] - 1.137) / bar
+        assert abs(off - round(off)) * bar < 0.03                                  # every pad starts on beat 1
+        assert abs(p["seconds"] - p["bars"] * bar) < 0.01
+
+
 def test_no_drums_is_said_clearly():
     x, _, beat, down = make(voice=0.001, silent=range(48))
     with pytest.raises(fetch.Refused, match="no drums"):

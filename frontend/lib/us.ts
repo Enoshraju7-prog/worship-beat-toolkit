@@ -107,10 +107,11 @@ export async function helperIsHere() {
   if (!last || Date.now() - last > 45_000) await remember("helper", Date.now(), 30 * 86400);
 }
 
-/** the song that has waited longest. first = the helper has just started, so whatever it was doing before is not being done any more.
+/** the song that has waited longest. The helper asks only when it has nothing to do. So a song that counts as "working" then is made by
+    nobody: the helper was started again, or an answer got lost on the way. It must not hang in the list for ever.
     calm = nobody has used the page for an hour, so the helper may ask less often. A free month of the fast memory is not endless */
-export async function next(first: boolean): Promise<{ song: Entry | null; cold: boolean; calm: boolean }> {
-  const { all, cold } = await look(), open = (e: Entry) => e.state === "waiting" || (first && e.state === "working");
+export async function next(): Promise<{ song: Entry | null; cold: boolean; calm: boolean }> {
+  const { all, cold } = await look(), open = (e: Entry) => e.state === "waiting" || e.state === "working";
   const calm = !all.some((e) => Date.now() - Math.max(e.at, e.made?.at ?? 0) < 3_600_000);
   if (!all.some(open)) return { song: null, cold, calm };
   let song: Entry | null = null;
@@ -123,9 +124,10 @@ export async function next(first: boolean): Promise<{ song: Entry | null; cold: 
   return { song, cold, calm };
 }
 
-/** ours: false = nobody wants this song any more */
+/** ours: false = nobody wants this song any more. The copy in the fast memory can be a moment old, so the store has the last word before a "no" */
 export async function working(id: string, now?: Now) {
-  const { all, cold } = await look(), ours = all.some((e) => e.id === id && e.state === "working");
+  const { all, cold } = await look(), here = (all: Entry[]) => all.some((e) => e.id === id && e.state === "working");
+  const ours = here(all) || (!cold && here((await load<Note>(NOTE)).note?.all ?? []));
   if (ours && now) await remember(`us/${id}`, now, 600);
   return { ours, cold };
 }

@@ -96,7 +96,7 @@ def near(p, t, w=1):
 
 
 # --------------------------------------------------------------
-# Step 2: Three or four beats in a bar?
+# Step 2: How many beats in a bar?
 # --------------------------------------------------------------
 def heard_threes(down, bpm):
     """does the network hear a bar every 3 beats rather than every 4?"""
@@ -114,17 +114,20 @@ def heard_threes(down, bpm):
 
 
 def bar_pulses(parts, down, bpm):
-    """how many beats make one bar. The drum pattern tells: it comes back after 4 beats, or after 3 or 6"""
-    r, total = np.zeros(13), 0
+    """how many beats make one bar. The drum pattern tells: it comes back after 4 beats, after 3 or 6, or after 7 or 5 as in many songs from India"""
+    r, total = np.zeros(15), 0
     for p in parts:
         F = p["shape"].reshape(len(p["shape"]), -1)
-        for lag in range(1, 13):
+        for lag in range(1, 15):
             if len(F) > lag + 4:
                 x, y = F[:-lag], F[lag:]
                 r[lag] += (np.minimum(x, y).sum(1) / (np.maximum(x, y).sum(1) + 1e-9)).mean() * len(F)
         total += len(F)
     r /= max(total, 1)
     three, four, six = (r[3] + r[9]) / 2, (r[4] + r[8]) / 2, (r[6] + r[12]) / 2
+    five, seven = (r[5] + r[10]) / 2, (r[7] + r[14]) / 2
+    if max(five, seven) > max(three, four, six) + 0.03:
+        return 7 if seven > five else 5
     if three > four + 0.03 or (three > four - 0.03 and heard_threes(down, bpm)):
         return 3 if 180 / bpm > 1.15 else 6
     return 6 if six > four + 0.05 else 4
