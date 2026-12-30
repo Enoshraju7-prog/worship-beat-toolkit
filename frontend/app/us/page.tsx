@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Demo } from "@/components/demo.tsx";
+import { Foot } from "@/components/foot.tsx";
 import { Greeting } from "@/components/greeting.tsx";
 import { Paper } from "@/components/dots.tsx";
 import { Header, MeProvider } from "@/components/me.tsx";
@@ -26,6 +27,7 @@ export default function Page() {
         </div>
         <Demo title="Play while you are here" />
       </main>
+      <Foot />
     </MeProvider>
   );
 }

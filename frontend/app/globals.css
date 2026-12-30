@@ -225,7 +225,7 @@ summary { padding: 15px 0; color: var(--ink); font-weight: 600; cursor: pointer;
 .price { font: var(--wd) 33px/1.1 var(--fd); letter-spacing: .012em; color: var(--ink); } .price small { font-size: 16px; letter-spacing: 0; color: var(--muted); }
 .faq details:last-child { border-bottom: 1.5px solid var(--rule); } .faq p { padding: 0 0 18px; max-width: 66ch; }
 .about { display: flex; align-items: center; gap: 18px; margin-top: 62px; padding: 20px 24px; box-shadow: var(--shs); } .about h2 { font-size: 20px; margin-bottom: 4px; } .about b { color: var(--ink); }
-.foot { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: space-between; padding: 46px 0 34px; font-size: 13.5px; color: var(--muted); } .foot a { color: inherit; }
+.foot { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: space-between; padding: 46px 0 34px; font-size: 13.5px; color: var(--muted); } .foot a { color: inherit; } .foot :is(.why, .ai) { flex: 1 0 100%; text-wrap: balance; } .foot .why { font-size: 16px; font-weight: 500; color: var(--ink); } .foot .ai { margin-bottom: 14px; }
 .text { max-width: 720px; padding-top: 30px; padding-bottom: 60px; } .text h1 { font-size: clamp(34px, 6vw, 52px); } .text h2 { margin: 30px 0 8px; font-size: 22px; } .text p { max-width: 66ch; } .text p:last-child { margin-top: 30px; }
 .sheet { position: fixed; width: min(430px, 100% - 32px); color: var(--text); } .sheet[open] { display: grid; gap: 14px; }
 .sheet::backdrop { background: rgba(19,18,17,.55); }
