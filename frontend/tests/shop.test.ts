@@ -30,10 +30,10 @@ beforeEach(async () => {
   assert.equal((await owner({ do: "save", ...SHOP })).code, 200);
 });
 
-test("the shop begins with 8 songs for 1,000 rupees, and it is closed", async () => {
+test("the shop begins with 8 songs for 1,200 rupees, and it is closed", async () => {
   world.files.clear();
   const { open, price, songs, days } = await settings(true);
-  assert.deepEqual([open, price, songs, days], [false, 1000, 8, 30]);
+  assert.deepEqual([open, price, songs, days], [false, 1200, 8, 30]);
 });
 test("nobody but the owner can see or change the shop", async () => {
   for (const cookie of [null, "me", "me.forged-forged-forged-forged-forged"]) {
@@ -50,13 +50,17 @@ test("nobody but the owner can see or change the shop", async () => {
   }
 });
 
-test("visitors see a price only when the shop is open, and it opens only when everything is filled in", async () => {
-  const { plan } = await ask(me);
+test("a closed shop shows only what it will cost, and it opens only when everything is filled in", async () => {
+  const { plan, soon } = await ask(me);
+  assert.equal(soon, undefined);
   assert.deepEqual(plan, { price: "₹250", songs: 5, days: 30, upi: { id: "beats.test@okbank", name: "Test Seller", amount: 250, phone: "919876543210", mail: "" } });
   for (const wrong of [{ upi: "" }, { name: " " }, { phone: "", mail: "" }, { price: "0" }, { price: "2.5" }, { price: "abc" }, { songs: "0" }, { days: "9999" }, { upi: "no-at-sign" }, { upi: "a b@bank" }, { phone: "12" }, { mail: "x" }])
     assert.equal((await owner({ do: "save", ...SHOP, ...wrong })).code, 400, JSON.stringify(wrong));
   assert.equal((await owner({ do: "save", ...SHOP, upi: "", open: false })).code, 200);
-  assert.equal((await ask(me)).plan, null);
+  const closed = await ask(me);
+  assert.equal(closed.plan, null);
+  assert.deepEqual(closed.soon, { price: "₹250", songs: 5, days: 30 }); // no UPI ID, no name, no phone number
+  assert.doesNotMatch(JSON.stringify(closed), /okbank|Test Seller|9876543210/);
 });
 
 test("a payment becomes a code: five songs, on every device, and the free song stays free", async () => {

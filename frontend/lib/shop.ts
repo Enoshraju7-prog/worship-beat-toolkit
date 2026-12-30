@@ -8,7 +8,7 @@ import { change, load } from "./store.ts";
 const DAY = 86_400_000, INDIA = 5.5 * 3_600_000;
 
 export type Settings = { open: boolean; price: number; songs: number; days: number; upi: string; name: string; address: string; phone: string; mail: string; noGst: boolean };
-export const START: Settings = { open: false, price: 1000, songs: 8, days: 30, upi: "", name: "", address: "", phone: "", mail: "", noGst: false };
+export const START: Settings = { open: false, price: 1200, songs: 8, days: 30, upi: "", name: "", address: "", phone: "", mail: "", noGst: false };
 let known: { at: number; s: Settings } | null = null;
 
 /** the page asks for them all the time, so they are remembered for half a minute */
@@ -45,6 +45,12 @@ export async function save(s: Settings) {
 }
 
 export const rupees = (n: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
+
+/** what everybody may see while the shop is still closed: only what it will cost */
+export async function soon() {
+  const s = await settings();
+  return s.open ? null : { price: rupees(s.price), songs: s.songs, days: s.days };
+}
 
 /** what the page may show to everybody. null = the shop is closed */
 export async function forSale() {

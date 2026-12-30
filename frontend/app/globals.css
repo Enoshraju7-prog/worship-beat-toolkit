@@ -219,7 +219,7 @@ summary { padding: 15px 0; color: var(--ink); font-weight: 600; cursor: pointer;
 .block { padding: 62px 0 0; } .block > h2 { font-size: clamp(27px, 3.6vw, 36px); margin-bottom: 22px; }
 .plans { display: grid; grid-template-columns: 1fr 1.35fr; gap: 24px; }
 .offer { display: grid; gap: 11px; align-content: start; justify-items: start; box-shadow: var(--shs); }
-.price { font: var(--wd) 33px/1.1 var(--fd); letter-spacing: var(--ls); color: var(--ink); } .price small { font-size: 16px; letter-spacing: 0; color: var(--muted); }
+.price { font: var(--wd) 33px/1.1 var(--fd); letter-spacing: .012em; color: var(--ink); } .price small { font-size: 16px; letter-spacing: 0; color: var(--muted); }
 .faq { max-width: 780px; } .faq details:last-child { border-bottom: 1.5px solid var(--rule); } .faq p { padding: 0 0 18px; max-width: 66ch; }
 .about { display: flex; align-items: center; gap: 18px; max-width: 780px; margin-top: 62px; padding: 20px 24px; box-shadow: var(--shs); } .about h2 { font-size: 20px; margin-bottom: 4px; } .about b { color: var(--ink); }
 .foot { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: space-between; padding: 46px 0 34px; font-size: 13.5px; color: var(--muted); } .foot a { color: inherit; }

@@ -6,7 +6,7 @@ import { Icon, Mark } from "./icons.tsx";
 /** `every` belongs to the monthly plan, `days` and `upi` to songs that are paid once by UPI */
 export type Offer = { price: string; songs: number; every?: string; days?: number; upi?: { id: string; name: string; amount: number; phone: string; mail: string } };
 /** left = the songs you can still make, in each tab. account = signed in with Google */
-export type Me = { kind: "owner" | "friend" | "home" | "nobody" | "plan" | "free" | "unknown"; left: Record<Want, number>; google: string | null; plan: Offer | null; account?: boolean; songs?: number; until?: number; ending?: boolean; code?: boolean };
+export type Me = { kind: "owner" | "friend" | "home" | "nobody" | "plan" | "free" | "unknown"; left: Record<Want, number>; google: string | null; plan: Offer | null; soon?: Offer; account?: boolean; songs?: number; until?: number; ending?: boolean; code?: boolean };
 /** the owner and friends */
 export const noLimit = (me: Me | null) => me?.kind === "owner" || me?.kind === "friend";
 type Note = { text: string; good?: boolean };

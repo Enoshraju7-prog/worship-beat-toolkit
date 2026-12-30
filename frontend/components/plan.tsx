@@ -46,7 +46,7 @@ function Songs() {
 function Monthly() {
   const { me: visitor, look, signIn } = useMe(), me = visitor!;
   const [busy, setBusy] = useState(false), [note, setNote] = useState<{ text: string; good?: boolean } | null>(null), [sure, setSure] = useState(false);
-  const { plan } = me, mine = me.kind === "plan";
+  const { plan, soon } = me, mine = me.kind === "plan";
   const day = me.until ? new Date(me.until).toLocaleDateString("en-GB", { day: "numeric", month: "long" }) : "";
 
   const buy = async () => {
@@ -87,8 +87,8 @@ function Monthly() {
   return (
     <>
       <h3>Plan</h3>
-      {plan ? <p className="price">{plan.price}<small> a {plan.every}</small></p> : <p className="price">Coming soon</p>}
-      <p>{mine ? `${me.left.pads} of ${me.songs} songs left. ${me.ending ? `The plan ends on ${day}.` : `New songs on ${day}.`}` : plan ? `${plan.songs} songs every ${plan.every}. You can cancel at any time.` : "For people who need new songs every week."}</p>
+      {plan ? <p className="price">{plan.price}<small> a {plan.every}</small></p> : <p className="price">{soon ? <>{soon.price}<small> for {soon.songs} songs</small></> : "Coming soon"}</p>}
+      <p>{mine ? `${me.left.pads} of ${me.songs} songs left. ${me.ending ? `The plan ends on ${day}.` : `New songs on ${day}.`}` : plan ? `${plan.songs} songs every ${plan.every}. You can cancel at any time.` : soon ? `Coming soon, for people who need new songs every week. Use them in both tabs, within ${soon.days} days. You pay once, and nothing is charged again by itself.` : "For people who need new songs every week."}</p>
       {plan && !mine && <button className="btn main" disabled={busy} onClick={() => void buy()}>Get the plan</button>}
       {mine && !me.ending && (sure
         ? <div className="row"><button className="btn small" disabled={busy} onClick={() => void cancel()}>Yes, cancel it</button><button className="btn small ghost" onClick={() => setSure(false)}>Keep it</button></div>
