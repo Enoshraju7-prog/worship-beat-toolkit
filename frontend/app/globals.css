@@ -277,7 +277,14 @@ textarea.field { font: inherit; color: var(--ink); resize: vertical; }
 .mac { display: inline-flex; align-items: center; gap: 8px; } .mac i { width: 9px; height: 9px; border-radius: 99px; background: var(--muted); } .mac.on i { background: var(--good-t); }
 .songs { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
 .songs li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; padding: 15px 0; border-top: 1.5px solid var(--rule); } .songs li:last-child { padding-bottom: 0; }
-.songs .row { flex-wrap: nowrap; } .day h3 { padding: 12px 0 9px; font: 600 13.5px/1.3 var(--f); letter-spacing: 0; color: var(--muted); } .day:first-of-type h3 { padding-top: 8px; } .us .list { gap: 12px; } .all { justify-self: start; } .songs .dot-figure { width: 46px; margin: -4px 0 -4px -4px; } .songs .what { flex: 1; } .acts { gap: 20px; } .acts .share { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--ink); font-weight: 600; } .songs .what { display: grid; min-width: 0; } .songs .what a { color: inherit; } .us .quiet { justify-self: start; padding-inline: 0; min-height: 28px; font-size: 13.5px; font-weight: 500; color: var(--muted); }
+.songs .row { flex-wrap: nowrap; } .day h3 { padding: 12px 0 9px; font: 600 13.5px/1.3 var(--f); letter-spacing: 0; color: var(--muted); } .day:first-of-type h3 { padding-top: 8px; } .us .list { gap: 12px; } .all { justify-self: start; } .songs .what { flex: 1; } .acts { gap: 20px; } .acts .share { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--ink); font-weight: 600; } .songs .what { display: grid; min-width: 0; } .songs .what a { color: inherit; } .us .quiet { justify-self: start; padding-inline: 0; min-height: 28px; font-size: 13.5px; font-weight: 500; color: var(--muted); }
+/* every song has a picture of its own, cut out of coloured glass. It fills with colour while the song is being made */
+:root { --lead: #141414; } :root[data-theme="dark"] { --lead: var(--card); }
+.glass { position: absolute; } .glass .a { fill: var(--net); } .glass .b { fill: var(--net-2); } .glass path { fill: #fff; fill-opacity: .34; } .glass path:nth-child(3) { fill-opacity: .15; } .glass path:nth-child(4) { fill: #000; fill-opacity: .05; } .glass path:nth-child(5) { fill: #000; fill-opacity: .17; }
+.sign { position: relative; display: block; flex: none; width: 54px; aspect-ratio: 1; } .sign svg { display: block; width: 100%; height: 100%; } .sign .grey { position: absolute; inset: 0; filter: grayscale(1); opacity: .28; } .sign .lit { display: block; position: relative; height: 100%; transition: clip-path 3s linear; }
+.sign path { stroke-linejoin: round; stroke-linecap: round; } .sign .lead { fill: none; stroke: var(--lead); } .sign .dark { fill: var(--lead); }
+.songs .sign { margin: -3px 0 -3px -4px; transition: transform .25s cubic-bezier(.3, 1.7, .5, 1); } .songs li:hover .sign { transform: rotate(-5deg) scale(1.07); } .sign.fresh { animation: fresh .8s cubic-bezier(.3, 1.5, .5, 1); } @keyframes fresh { 30% { transform: scale(1.3) rotate(-9deg); } }
+.who:has(.sign) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 16px; } .who .sign { grid-row: 1 / span 2; width: 76px; }
 .doing { display: grid; gap: 7px; } .doing p { font-size: 14.5px; font-weight: 600; color: var(--ink); } .doing b { font: 500 13.5px/1 var(--fm); }
 
 /* ---------- the drum kit in its room: morning in the light look, evening in the dark one ---------- */
@@ -306,7 +313,7 @@ textarea.field { font: inherit; color: var(--ink); resize: vertical; }
 /* ---------- dots that join up ---------- */
 :root { --join: #2f4fd8; --join-dot: #2f4fd8; } :root[data-theme="dark"] { --join: #8d6f35; --join-dot: #f5c451; }
 .paper-dots { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; opacity: .5; }
-.dot-figure { --net: #2f4fd8; --net-2: #ffb81f; --net-line: #141414; } :root[data-theme="dark"] .dot-figure { --net: #d99a2f; --net-2: #8ea2ff; --net-line: #fbe6a2; }
+.dot-figure, .glass { --net: #2f4fd8; --net-2: #ffb81f; --net-line: #141414; } :root[data-theme="dark"] :is(.dot-figure, .glass) { --net: #d99a2f; --net-2: #8ea2ff; --net-line: #fbe6a2; }
 .faq-side h2 { font-size: clamp(27px, 3.6vw, 36px); } .dot-figure { display: block; width: min(270px, 84%); aspect-ratio: 116 / 142; margin: 22px 0 0 -4px; }
 
 /* ---------- draw your own beat: the dots lie on the paper, without a card ---------- */
@@ -315,7 +322,7 @@ textarea.field { font: inherit; color: var(--ink); resize: vertical; }
 .strings { position: absolute; left: var(--who); top: 0; width: calc(100% - var(--who)); height: 272px; overflow: visible; pointer-events: none; }
 .string { fill: none; stroke: var(--rule); stroke-width: 1.5px; vector-effect: non-scaling-stroke; } .join { stroke: var(--ink); stroke-width: 1.2px; stroke-dasharray: 2 5; opacity: .5; vector-effect: non-scaling-stroke; }
 .on-k { --c: var(--beat-on); } .on-s { --c: var(--fill-on); } .on-h { --c: var(--end-on); } .on-c { --c: #ff8a5c; } .string[data-string] { stroke: var(--c); stroke-width: 3px; }
-.who { justify-self: start; padding: 10px 0; border: 0; background: none; color: var(--ink); font-size: 15.5px; font-weight: 600; } .who:hover { text-decoration: underline; text-underline-offset: 4px; }
+.line .who { justify-self: start; padding: 10px 0; border: 0; background: none; color: var(--ink); font-size: 15.5px; font-weight: 600; } .line .who:hover { text-decoration: underline; text-underline-offset: 4px; }
 .hit { display: grid; place-items: center; height: 100%; padding: 0; border: 0; background: none; } .hit i { width: 11px; height: 11px; border-radius: 99px; background: var(--muted); opacity: .55; transition: width .16s cubic-bezier(.3,1.7,.5,1), height .16s cubic-bezier(.3,1.7,.5,1), opacity .16s, background .16s; }
 .hit:hover i { width: 22px; height: 22px; background: var(--c); } .hit[aria-pressed="true"] i { width: 38px; height: 38px; border: var(--bs) solid var(--line); background: var(--c); box-shadow: var(--shx); opacity: 1; } .hit.now i { animation: hit .24s ease-out; } @keyframes hit { 30% { transform: scale(1.32); } }
 .head { position: absolute; top: 0; left: calc(var(--who) + (100% - var(--who)) / 8 * var(--i)); width: calc((100% - var(--who)) / 8); height: 272px; border-radius: 14px; background: var(--fill-on); opacity: .17; pointer-events: none; } .head[hidden] { display: none; }
@@ -359,7 +366,8 @@ dialog.sheet h2, .pay h3 { letter-spacing: .008em; }
 }
 @media (max-width: 860px) { .faq-side { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; } .dot-figure { width: 112px; margin: 0; } }
 @media (max-width: 520px) {
-  .draw, .story { --who: 54px; } .who { font-size: 13px; } .line { height: 58px; } .strings, .head { height: 232px; } .hit[aria-pressed="true"] i { width: 30px; height: 30px; } .count { height: 30px; } .speed { width: 100%; } .speed input { flex: 1; min-width: 0; } .story canvas { height: 330px; } .said { min-height: 3.2em; font-size: 17px; } .big-play { width: 60px; height: 60px; }
+  .songs .sign { width: 46px; } .who .sign { width: 60px; }
+  .draw, .story { --who: 54px; } .line .who { font-size: 13px; } .line { height: 58px; } .strings, .head { height: 232px; } .hit[aria-pressed="true"] i { width: 30px; height: 30px; } .count { height: 30px; } .speed { width: 100%; } .speed input { flex: 1; min-width: 0; } .story canvas { height: 330px; } .said { min-height: 3.2em; font-size: 17px; } .big-play { width: 60px; height: 60px; }
   .wrap { width: calc(100% - 28px); }
   .card { padding: 18px; } .demo { padding-top: 0; } .demo .kit { width: calc(100% + 36px); margin-inline: -18px; }
   .tabs { grid-template-columns: 1fr 1fr; gap: 9px; } .tabs button { padding: 9px 12px 11px; } .tabs [aria-selected="true"] { padding-bottom: calc(11px + var(--bw)); } .tabs b { font-size: 17px; } .tabs span { font-size: 12.5px; }
@@ -374,7 +382,7 @@ dialog.sheet h2, .pay h3 { letter-spacing: .008em; }
   .four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 359px) { .top { gap: 8px; } .top-r, .brand { gap: 7px; } .brand { font-size: 17px; } .mark { width: 26px; height: 26px; } .pill { padding: 6px 9px; font-size: 13px; } }
-@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; } .wander u, .tabs .at-work, .pad.guide::before, .hit.now i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; } .wander u, .tabs .at-work, .pad.guide::before, .hit.now i, .sign.fresh { animation: none; } .songs li:hover .sign { transform: none; } }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 }

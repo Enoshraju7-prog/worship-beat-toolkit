@@ -4,6 +4,7 @@
 // It starts by itself with the computer (scripts/helper.sh).
 // The list is one note in the private store. Whoever only looks gets the copy in the fast memory (memory.ts).
 import { recall, remember } from "./memory.ts";
+import { signed } from "./signs.ts";
 import { change, forgetSong, load } from "./store.ts";
 import type { Want } from "./talk.ts";
 import { WAITS } from "./time.ts";
@@ -26,6 +27,8 @@ export type Entry = {
   /** the finished file in the store, which correction it has, and where the song really ended */
   made?: { at: number; name: string; bpm?: number; end?: number; speed: number; move: number };
   error?: string;
+  /** its own picture. No other song in the list has it (signs.ts) */
+  sign?: string;
 };
 /** how far the Mac is with a song. title = the name of the video */
 export type Now = { step: string; share: number; title: string };
@@ -36,19 +39,19 @@ const young = (all: Entry[]) => all.filter((e) => Date.now() - Math.max(e.at, e.
 /** cold = the copy was gone, so the store was asked. Whoever asks all the time must then slow down, or the store is used up */
 export async function look(): Promise<{ all: Entry[]; cold: boolean }> {
   const copy = await recall<Note>("us");
-  if (copy) return { all: young(copy.all), cold: false };
+  if (copy) return { all: signed(young(copy.all)), cold: false };
   const note = (await load<Note>(NOTE)).note ?? { turn: 0, all: [] };
   await remember("us", note, COPY);
-  return { all: young(note.all), cold: true };
+  return { all: signed(young(note.all)), cold: true };
 }
 
 /** `how` changes the list in place. false = nothing to change */
 async function edit(how: (all: Entry[]) => boolean | void) {
   let now: Note = { turn: 0, all: [] };
   await change<Note>(NOTE, (note) => {
-    const all = young(note?.all ?? []);
+    const all = signed(young(note?.all ?? [])); // before the change: a song that leaves does not change the pictures of the others
     if (how(all) === false) return void (now = note ?? now);
-    return (now = { turn: (note?.turn ?? 0) + 1, all: young(all) });
+    return (now = { turn: (note?.turn ?? 0) + 1, all: signed(young(all)) });
   });
   const copy = await recall<Note>("us"); // two changes at the same moment: the newer one stays
   if (!copy || copy.turn <= now.turn) await remember("us", now, COPY);
