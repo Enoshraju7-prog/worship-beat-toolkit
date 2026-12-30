@@ -1,5 +1,6 @@
 // A finished song on its way to this device. In the store it begins with one line that says what is in it, then comes the file itself.
-// So the page knows the pads at once, and each of them can be played as soon as its own sound is here.
+// From the server that has just made it, only the file comes: there the page knows already what is in it.
+// So both pages know the pads at once, and each of them can be played as soon as its own sound is here.
 // When the line breaks, the song goes on where it stopped.
 import type { Status } from "./talk.ts";
 
@@ -20,12 +21,31 @@ export class Coming {
   mark = "";
   private line = new Uint8Array(0);
   private eyes = new Set<() => void>();
+  /** song = we know what is in it, so only the file itself has to come */
+  constructor(song: Status | null = null) {
+    if (song) this.begin(song);
+  }
+  private begin(song: Status) {
+    this.song = song;
+    this.bytes = new Uint8Array(song.result?.size ?? 0);
+  }
 
   get share() {
     return this.whole ? 1 : this.have / (this.bytes.length || 1);
   }
   /** call `eye` whenever something has arrived. The answer ends it */
   watch = (eye: () => void) => (this.eyes.add(eye), () => void this.eyes.delete(eye));
+  private call() {
+    for (const eye of [...this.eyes]) eye();
+  }
+
+  /** The parts from a server do not come in order. Now everything is here up to this place, without a gap */
+  reach(front: number) {
+    if (front <= this.have) return; // a part that is sent again was here before
+    this.have = front;
+    this.whole = front === this.bytes.length;
+    this.call();
+  }
 
   take(piece: Uint8Array) {
     this.at += piece.length;
@@ -34,22 +54,21 @@ export class Coming {
       line.set(this.line), line.set(more, this.line.length);
       this.line = line;
       if (cut < 0) return;
-      this.song = JSON.parse(new TextDecoder().decode(line)) as Status;
-      this.bytes = new Uint8Array(this.song.result?.size ?? 0);
+      this.begin(JSON.parse(new TextDecoder().decode(line)) as Status);
       piece = piece.subarray(cut + 1);
     }
     const fits = piece.subarray(0, this.bytes.length - this.have);
     this.bytes.set(fits, this.have);
     this.have += fits.length;
     this.whole = this.have === this.bytes.length;
-    for (const eye of [...this.eyes]) eye();
+    this.call();
   }
 
   /** from the beginning */
   empty() {
     [this.song, this.bytes, this.line] = [null, new Uint8Array(0), new Uint8Array(0)];
     [this.have, this.at, this.mark, this.whole] = [0, 0, "", false];
-    for (const eye of [...this.eyes]) eye();
+    this.call();
   }
 }
 

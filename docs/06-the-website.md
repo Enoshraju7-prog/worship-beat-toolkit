@@ -44,6 +44,7 @@ sequenceDiagram
   V->>V: count one song
   V-->>P: the key to the file
   P->>S: give me the .rmxl or the MP3
+  Note over P: the pads open at once,<br/>and each one plays as soon as its sound is here
   P->>P: another key? The page does it alone
   Note over S: deleted after 25 minutes at the latest
   Note over B: the copy is deleted after 1 to 2 days
@@ -53,6 +54,7 @@ sequenceDiagram
 - **Every song has its own server**, a [Vercel Sandbox](https://vercel.com/docs/sandbox) with four processors. Songs cannot get in each other's way, and the recording is gone together with the server. All about them: [the rented servers](11-the-servers.md).
 - **The song never goes through the website itself.** The page talks to the server of the song directly.
 - **There are two keys:** one to ask how far it is, one for the file. The page gets the second one only after the song was counted.
+- **The pads open before the file is complete.** The server's answer *finished* already says which pads there are, so the page shows them at once. Each pad lights up when its own sound has arrived. Only *Send*, *Download* and a correction wait for the whole file. The music without the voice opens when all of it is here.
 - **Pads and music are two orders.** Each tab makes one thing and counts its own songs.
 - **Corrections** (speed, beat 1) run on the same server, as long as it lives. They are not counted.
 - **Another key** for the music is made by the page itself. It needs no server and is not counted: [how the key changes](10-music-without-the-voice.md#how-the-key-changes).
@@ -86,6 +88,7 @@ A phone stops a page as soon as you open another app, and cuts its connections. 
 | The answer to *I have a song* gets lost | It asks again with the same random word, and gets the same server instead of a second one. |
 | The phone sleeps while the song is sent | The server says which pieces it has. Only the missing ones are sent again. |
 | The phone sleeps while the pads are made | The server goes on without the page. |
+| The line breaks while the finished pads are coming | The pads stay on the page, and those that are here can be played. Afterwards only the missing part comes. |
 | The server is already deleted | The page takes the copy of the pads from the private store. |
 | The server was deleted before it had the song | The page starts a new one by itself, up to two times. |
 | The page was closed or thrown away | It remembers the song on this device for a day. Opened again, it goes on. |

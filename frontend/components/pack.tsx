@@ -26,27 +26,39 @@ const times = (part: [number, number]) => fromTo(part).replaceAll(" ", "\u00a0")
 const LOUD = { soft: "soft", medium: "medium", full: "full" } as const;
 
 const never = () => () => {};
+/** The file is on its way, on both pages. share = in percent. null: we do not know yet what is in it */
+export function OnWay({ pads, share, lost }: { pads?: boolean; share: number | null; lost?: boolean }) {
+  return (
+    <div className="doing" role="status">
+      <p className="row"><span>{lost ? "There is no connection at the moment. Nothing is lost: it goes on by itself." : pads ? "On its way. Tap any pad: it plays as soon as it is here." : "The song is on its way."}</span>{share !== null && <b>{share}%</b>}</p>
+      <i className={`bar${share === null ? " wander" : ""}`}><u style={share === null ? undefined : { width: `${share}%` }} /></i>
+    </div>
+  );
+}
+
 /** how much of the file is here, in percent */
 const useHere = (coming?: Coming) => useSyncExternalStore(coming?.watch ?? never, () => (!coming || coming.whole ? 100 : Math.min(99, Math.floor(coming.share * 100))), () => 100);
 
 type Redo = (speed: number, move: number) => Promise<void>;
 type Props = {
   made: Made; again: () => void;
-  /** the server has cut the pads again */
+  /** the server has cut the pads again. The new file may still be on its way */
   change?: (m: Made) => void;
   /** opens the other tab, where the same song is still chosen */
   too?: () => void;
   /** the private page: the Mac cuts the pads again, and `again` goes back to the list */
   redo?: Redo;
-  /** what the page says while the file is on its way */
-  note?: ReactNode;
-  /** the picture of the song, from the list */
+  /** why the file did not arrive */
+  bad?: ReactNode;
+  /** there is no connection right now */
+  lost?: boolean;
+  /** the picture of the song */
   sign?: ReactNode;
 };
 
 /** the finished song: the pads, or the music without the voice */
-export function Pack({ made, change, again, too, redo, note, sign }: Props) {
-  const { result: r, bytes, job } = made, whole = useHere(made.coming) === 100, drums = hasPads(r) ? r : null, reports = useReport(job);
+export function Pack({ made, change, again, too, redo, bad, lost, sign }: Props) {
+  const { result: r, bytes, job } = made, here = useHere(made.coming), whole = here === 100, drums = hasPads(r) ? r : null, reports = useReport(job);
   const head = useRef<HTMLHeadingElement>(null), [busy, setBusy] = useState(false);
   const file = useMemo(() => fileOf({ result: whole ? r : { ...r, size: 0 }, bytes }), [bytes, r, whole]); // an empty one until then: the buttons look at its name
   const count = (k: Kind, one: string, more: string) => { const n = drums!.pads.filter((p) => p.kind === k).length; return n ? `${n} ${n === 1 ? one : more}` : ""; };
@@ -68,19 +80,19 @@ export function Pack({ made, change, again, too, redo, note, sign }: Props) {
         </div>
         {drums && <Take file={file} wait={!whole} send="Send to Remixlive" save="Download .rmxl" />}
       </div>
-      {!busy && note}
+      {!busy && (bad ?? (!whole && <OnWay pads={!!drums} share={here} lost={lost} />))}
       {drums?.only && <p className="rough"><b>This part has songs with different speeds.</b> A pack has one speed, so these pads are only from {times(drums.only)}. For another song, choose its own start and end: {(drums.others ?? []).map(times).join(", ")}.</p>}
       {drums?.rough && <p className="rough"><b>The drums change a lot in this song.</b> These are the most even bars in it. Listen to each beat before you use it.</p>}
       {drums && drums.pulses !== 4 && <p className="small"><b>This song counts in {drums.pulses}</b>, at {drums.pulse_bpm} BPM. Remixlive always counts in 4, so it shows {drums.bpm} BPM. That is right, and the pads fit exactly.</p>}
       {drums ? <Drums r={drums} made={made} change={change} busy={busy} setBusy={setBusy} redo={redo} /> : whole && <Track file={file} long={r.end - r.start} />}
-      {reports && <details className="fix"><summary>{drums ? "Still wrong? Report it" : "Is something wrong with it? Report it"}</summary><Report want={drums ? "pads" : "track"} job={job!} made={made} /></details>}
+      {reports && whole && <details className="fix"><summary>{drums ? "Still wrong? Report it" : "Is something wrong with it? Report it"}</summary><Report want={drums ? "pads" : "track"} job={job!} made={made} /></details>}
       <div className="row end">
         {drums
           ? <p className="small how"><b>In Remixlive:</b> on an iPhone or iPad, open the file and choose Remixlive in the share menu. The pads appear in the same places as here. There, a ring is a beat, and a line plays once.</p>
           : <p className="small how"><b>Before you use it:</b> listen to it once. Backing singers go out too, and a little voice can stay in. The drums are in it already, so play this MP3 or the pads, not both.</p>}
         <div className="take">
           {too && <button className="btn" onClick={too}>{WANTS[drums ? "track" : "pads"].too}</button>}
-          <button className="btn ghost" onClick={again}>{redo ? "Back to the list" : "Make another song"}</button>
+          <button className="btn ghost" onClick={again} disabled={!redo && !whole}>{redo ? "Back to the list" : "Make another song"}</button>
         </div>
       </div>
     </section>
@@ -194,28 +206,32 @@ export function Stage({ r, bytes, coming, busy = false }: { r: WithPads; bytes: 
 }
 
 /** the pads, and what helps when the beat feels wrong */
-function Drums({ r, made: { bytes, job, coming }, change, busy, setBusy, redo }: { r: WithPads; made: Made; change?: (m: Made) => void; busy: boolean; setBusy: (b: boolean) => void; redo?: Redo }) {
-  const [error, setError] = useState(""), [open, setOpen] = useState(!!redo || alive(job));
+function Drums({ r, made, change, busy, setBusy, redo }: { r: WithPads; made: Made; change?: (m: Made) => void; busy: boolean; setBusy: (b: boolean) => void; redo?: Redo }) {
+  const { bytes, job, coming } = made, [error, setError] = useState(""), [open, setOpen] = useState(!!redo || alive(job));
+  const wait = useHere(coming) < 100 && !redo, off = busy || wait; // two versions must not come at the same time
   useEffect(() => {
     if (redo) return;
     const t = setInterval(() => setOpen(alive(job)), 5000);
     return () => clearInterval(t);
   }, [job, redo]);
 
-  const onServer = async (job: Job, speed: number, move: number) => {
+  /** early = the new pads are there. Their sounds may still be on their way */
+  const onServer = async (job: Job, speed: number, move: number, early: (m: Made) => void) => {
     const before = await status(job);
     if (!before || !(await fix(job, speed, move))) throw new Told("The server does not answer right now. Please try again in a moment.");
-    return carry(job, { after: before.version });
+    return carry(job, { after: before.version, early });
   };
 
   const correct = async (speed: number, move: number) => {
-    if (busy || !(redo || job)) return;
+    if (off || !(redo || job)) return;
     window.dispatchEvent(new Event("quiet"));
     setBusy(true), setError("");
+    let other = false; // the new pads are on the page
     try {
       if (redo) await redo(speed, move);
-      else change?.(await onServer(job!, speed, move));
+      else change?.(await onServer(job!, speed, move, (m) => (change?.(m), setBusy(false), (other = true))));
     } catch (e) {
+      if (other) change?.(made); // half a file is of no use: back to the pads from before
       setError(e instanceof Told ? e.message : "This did not work. Please try again.");
     } finally {
       setBusy(false);
@@ -229,9 +245,9 @@ function Drums({ r, made: { bytes, job, coming }, change, busy, setBusy, redo }:
         <summary>Does the beat feel wrong?</summary>
         {open ? (
           <>
-            <div className="fix-row"><span id="speed">Speed</span><div className="seg" role="group" aria-labelledby="speed">{[[0.5, "Half"], [1, "As found"], [2, "Double"]].map(([v, t]) => <button key={v} aria-pressed={r.speed === v} disabled={busy} onClick={() => r.speed !== v && void correct(v as number, 0)}>{t}</button>)}</div></div>
-            <div className="fix-row"><span id="one">Beat 1</span><div className="seg" role="group" aria-labelledby="one"><button disabled={busy || r.move <= -5} onClick={() => void correct(r.speed, r.move - 1)}>One beat earlier</button><button disabled={busy || r.move >= 5} onClick={() => void correct(r.speed, r.move + 1)}>One beat later</button></div></div>
-            <p className="small">{busy ? "Cutting the pads again…" : redo ? "This takes up to a minute." : "This takes up to half a minute and does not use up a song."}</p>
+            <div className="fix-row"><span id="speed">Speed</span><div className="seg" role="group" aria-labelledby="speed">{[[0.5, "Half"], [1, "As found"], [2, "Double"]].map(([v, t]) => <button key={v} aria-pressed={r.speed === v} disabled={off} onClick={() => r.speed !== v && void correct(v as number, 0)}>{t}</button>)}</div></div>
+            <div className="fix-row"><span id="one">Beat 1</span><div className="seg" role="group" aria-labelledby="one"><button disabled={off || r.move <= -5} onClick={() => void correct(r.speed, r.move - 1)}>One beat earlier</button><button disabled={off || r.move >= 5} onClick={() => void correct(r.speed, r.move + 1)}>One beat later</button></div></div>
+            <p className="small">{busy ? "Cutting the pads again…" : wait ? "You can use this as soon as the whole file is here." : redo ? "This takes up to a minute." : "This takes up to half a minute and does not use up a song."}</p>
           </>
         ) : <p className="small">The server for this song has stopped, so the pads can no longer be changed here.</p>}
         {error && <p className="bad" role="alert">{error}</p>}

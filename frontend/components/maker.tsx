@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Want } from "@/lib/talk.ts";
 import { useMe } from "./me.tsx";
+import { Glass } from "./sign.tsx";
 import type { Chosen } from "./song.tsx";
 import { Tab } from "./tab.tsx";
 import { TABS, Tabs, type State } from "./tabs.tsx";
@@ -28,6 +29,7 @@ export function Maker() {
   return (
     <div className="maker" id="make">
       <Tabs want={want} states={states} show={show} />
+      <Glass />
       {TABS.map((w) => {
         const other = TABS.find((x) => x !== w)!;
         return <Tab key={w} want={w} open={w === want} song={song} set={set} clear={() => set({ ...NONE, link: home ? "" : null })} say={say} waits={states[other] === "busy"} too={states[other] === "form" ? () => show(other) : undefined} />;

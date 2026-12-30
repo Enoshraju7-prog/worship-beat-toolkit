@@ -40,6 +40,8 @@ flowchart TD
   E2 --> R
 ```
 
+Doors 1 and 2 also show the finished song with the same parts of the page. So an improvement goes to both of them: [what is the same, and what is not](13-your-private-page.md#what-is-the-same-on-both-pages).
+
 | Part | Its job | Written in | Where it runs |
 | --- | --- | --- | --- |
 | **The page** ([`frontend/components`](../frontend/components)) | choose, wait, play the pads, change the key | TypeScript, React | your phone or computer |

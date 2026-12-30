@@ -20,7 +20,7 @@ Open **https://worship-beats.vercel.app**. A phone works too.
 | 3. Choose a tab | **Beats** for the drum pads, **Without voice** for the music to sing with. | You want both? Make one first, then press **Take the voice out too**. Your song is still chosen. |
 | 4. Give it a name | It becomes the name of the project in Remixlive and of the MP3. | The speed is added on its own: `My Song 90`. |
 | 5. Make it | Press the button and stay on the page until it says that your song is sent. Then you can use other apps. It is ready in about two minutes. | Page closed? Open it again on the same device within a day. It goes on where it was. |
-| 6. Listen | Tap the pads. **Hear the song order** plays them as in the song. | A beat repeats until you tap the next pad. |
+| 6. Listen | Tap the pads. **Hear the song order** plays them as in the song. | The pads open at once. A pale one lights up when its sound has arrived. A beat repeats until you tap the next pad. |
 | 7. Correct it | Open **Does the beat feel wrong?** and choose half speed, double speed, or beat 1 earlier or later. | A correction takes about half a minute and costs no extra song. |
 | 8. Save the pads | **Download .rmxl**, or **Send to Remixlive** on an iPhone or iPad. | Next: [play it live](02-play-it-live.md). |
 | 9. Save the music | Find your key with **Transpose − +**, then **Download .mp3** or **Send the MP3**. | Save as many keys as you like. More: [music without the voice](10-music-without-the-voice.md). |

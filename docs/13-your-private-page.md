@@ -5,6 +5,7 @@ for example your family or your team. There you can paste a **YouTube link** or 
 
 - [How it works](#how-it-works)
 - [Which page for which song?](#which-page-for-which-song)
+- [What is the same on both pages?](#what-is-the-same-on-both-pages)
 - [Set it up, once](#set-it-up-once)
 - [Every day](#every-day)
 - [Long recordings](#long-recordings)
@@ -38,7 +39,7 @@ sequenceDiagram
 
 The small program on the Mac that does this is called **the helper**. It uses the same beat engine as the website, so the pads are made in the same way.
 
-![Three phone screens of the private page. One: a YouTube link with the start and the end of the song. Two: the list with one song being made, one waiting and one ready. Three: the finished pads](images/private-page.jpg)
+![Three phone screens of the private page. One: a YouTube link with the start and the end of the song. Two: the list with one song that waits, one that is being made and one that is ready, each with its own picture. Three: the finished pads](images/private-page.jpg)
 
 ## Which page for which song?
 
@@ -51,6 +52,28 @@ The small program on the Mac that does this is called **the helper**. It uses th
 | From your phone, from anywhere | yes | **yes** | no |
 | Your Mac must be on | no | **yes**, or the song waits | yes |
 | Uses the free server time of the website | yes | **no** | no |
+
+## What is the same on both pages?
+
+Nearly everything. Both pages are made of the same parts, so an improvement goes to both of them.
+
+| | The first page | Your private page |
+| --- | --- | --- |
+| The engine: beats, fillers, songs that count in seven, several songs in one part | yes | yes |
+| The pads open at once, and each one plays as soon as its sound is here | yes | yes |
+| The pads play on a phone, also after another app has used the loudspeaker | yes | yes |
+| An empty end means: until the song is over | yes | yes |
+| Half and double speed, beat 1 earlier or later, **Send to Remixlive** | yes | yes |
+| Another key for the music without the voice | yes | yes |
+
+These things are different, and there is a reason for each of them:
+
+| | The first page | Your private page | Why |
+| --- | --- | --- | --- |
+| A YouTube link | no | yes | YouTube blocks rented servers, and its rules do not let other websites download its videos |
+| The longest part | 15 minutes | [30 minutes](#long-recordings) | on the first page all visitors share a few free hours of computing time |
+| A list of songs, with **Share** and a picture for each song | no, only the last song stays on the device | yes | a visitor has one or two songs, you have many |
+| **Report it** | yes | no | here you would only write to yourself |
 
 ## Set it up, once
 
@@ -129,7 +152,7 @@ The places where another song begins are right to within 6 seconds.
 A finished song has about 13 MB. Before, the page fetched it anew every time that somebody pressed *Open* or *Share*. On a busy line that took minutes. Now the page works ahead:
 
 1. **It does not wait for your tap.** As soon as a song is ready, it comes to your device by itself. The newest three do that, one after the other. The row says how far it is: *On its way to this device: 40%*.
-2. **It opens before all of it is here.** The first line of the file says which pads there are, so you see them at once. Each pad lights up when its own sound has arrived. You may tap it before that: it blinks, and plays as soon as it is here.
+2. **It opens before all of it is here.** The first line of the file says which pads there are, so you see them at once. Each pad lights up when its own sound has arrived. You may tap it before that: it blinks, and plays as soon as it is here. The first page does this too.
 3. **It stays on your device.** The second time nothing is fetched. *Open* and *Share* then work even without the internet.
 4. **A broken line is no problem.** The song goes on where it stopped.
 

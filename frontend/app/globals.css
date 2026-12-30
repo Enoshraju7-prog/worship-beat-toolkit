@@ -381,7 +381,7 @@ dialog.sheet h2, .pay h3 { letter-spacing: .008em; }
   .fix-row { grid-template-columns: 1fr; gap: 6px; }
   .four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (max-width: 359px) { .top { gap: 8px; } .top-r, .brand { gap: 7px; } .brand { font-size: 17px; } .mark { width: 26px; height: 26px; } .pill { padding: 6px 9px; font-size: 13px; } }
+@media (max-width: 359px) { .pads, .col { gap: 7px; } .pad i { font-size: 9px; } .pad b { grid-column: 1; font-size: 20px; } .pad span { grid-column: 1 / -1; } .pad i { grid-area: 1 / 2; align-self: start; padding-top: 4px; white-space: nowrap; } .top { gap: 8px; } .top-r, .brand { gap: 7px; } .brand { font-size: 17px; } .mark { width: 26px; height: 26px; } .pill { padding: 6px 9px; font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; } .wander u, .tabs .at-work, .pad.guide::before, .hit.now i, .sign.fresh { animation: none; } .songs li:hover .sign { transform: none; } }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
