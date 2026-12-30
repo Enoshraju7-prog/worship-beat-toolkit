@@ -29,7 +29,7 @@ const PRETEND: Record<string, string> = {
   "@vercel/blob": `const w = globalThis.world; let n = 0;
     export const issueSignedToken = async (o) => o;
     export const presignUrl = async (ticket, o) => ({ presignedUrl: w.web + "/store/" + o.operation + "/" + o.pathname });
-    export async function get(path) { w.asked++; const f = w.files.get(path); return f ? { stream: new Response(f.text).body, blob: { etag: f.etag } } : null; }
+    export async function get(path) { w.asked++; const f = w.files.get(path); return f ? { stream: new Response(f.text).body, blob: { etag: (f.text.length > 1024 ? "W/" : "") + f.etag } } : null; } // the real one packs longer notes and marks their number
     export async function put(path, text, o) {
       await w.put?.();
       const f = w.files.get(path);

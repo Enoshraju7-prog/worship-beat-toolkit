@@ -116,6 +116,15 @@ describe("the private page", () => {
     await mac({ id: a.id, error: "This video is private." });
     assert.equal((await mac({})).song.id, b.id);
   });
+  test("a list of more than 1,000 letters can still be changed: the Mac gets its song, and a song can be cancelled", async () => {
+    const ids: string[] = [];
+    for (let i = 0; i < 6; i++) ids.push((await order({ name: `A song with quite a long name, number ${i}` })).id);
+    assert.ok(world.files.get("us/songs.json")!.text.length > 1024);
+    assert.equal((await mac({})).song.id, ids[0]);
+    await mac({ id: ids[0], name: "Song one 70", bpm: 70 });
+    await ask(us, { do: "drop", id: ids[1] });
+    assert.deepEqual((await list()).songs.map((s: { id: string; state: string }) => [s.id, s.state]), [...ids.slice(2).reverse().map((id) => [id, "waiting"]), [ids[0], "ready"]]);
+  });
   test("a wrong link or a wrong part is explained", async () => {
     for (const [more, words] of [[{ link: "https://example.com/x" }, "YouTube link"], [{ end: 3840 }, "at least 20"], [{ end: 3835 + 1802 }, "at most 30"], [{ start: "x" }, "start and end"], [{ end: -1 }, "start and end"]] as const) {
       const r = await order(more);

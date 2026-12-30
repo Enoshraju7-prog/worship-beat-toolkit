@@ -5,9 +5,11 @@ import { del, get, head, issueSignedToken, presignUrl, put } from "@vercel/blob"
 /** a test site keeps its notes in an own folder, so it never touches the real sales */
 export const place = (file: string) => (process.env.NOTES_IN ?? "") + file;
 
+/** etag = the number of this version. A note of more than about 1,000 letters comes packed, and then its number begins with W/. The store
+    knows only the number without it: with it, it refuses every change */
 export async function load<T>(file: string): Promise<{ note: T | null; etag?: string }> {
   const r = await get(place(file), { access: "private", useCache: false });
-  return r?.stream ? { note: (await new Response(r.stream).json()) as T, etag: r.blob.etag } : { note: null };
+  return r?.stream ? { note: (await new Response(r.stream).json()) as T, etag: r.blob.etag?.replace(/^W\//, "") } : { note: null };
 }
 
 /** `how` gets the note, or null if there is none yet, and gives back the new one. undefined = leave it as it is */
