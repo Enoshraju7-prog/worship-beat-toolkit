@@ -1,6 +1,7 @@
 import { Beat } from "@/components/beat.tsx";
 import { Demo } from "@/components/demo.tsx";
 import { Paper } from "@/components/dots.tsx";
+import { Foot } from "@/components/foot.tsx";
 import { Mark } from "@/components/icons.tsx";
 import { Maker } from "@/components/maker.tsx";
 import { Header, MeProvider } from "@/components/me.tsx";
@@ -38,7 +39,7 @@ export default function Page() {
         </section>
         <Beat />
       </main>
-      <footer className="wrap foot"><p>Worship Beats is an independent tool. It is not connected to Remixlive, Mixvibes, Ableton or YouTube.</p><p><a href="/privacy">Privacy</a></p></footer>
+      <Foot />
     </MeProvider>
   );
 }
