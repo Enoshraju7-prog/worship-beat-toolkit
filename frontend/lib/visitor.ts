@@ -1,7 +1,7 @@
 // Who is asking? With Google sign-in the free song belongs to the Google account, so a private window does not give another one.
 // As long as no Google key is set, the free song belongs to the internet connection instead. A bought code goes before all of that.
 import { cookies, headers } from "next/headers";
-import { clientId } from "./google.ts";
+import { clientId, mailCode } from "./google.ts";
 import { HOME } from "./home.ts";
 import { seal, unseal } from "./keys.ts";
 import { FREE, noLimit, type Visitor } from "./limits.ts";
@@ -68,8 +68,15 @@ async function listed(list = "") {
   return !HOME && !!mail && list.split(",").some((s) => s.trim() === mail);
 }
 
-/** no limit, and the shop: on a device that opened the private link, and for the accounts in OWNER_ACCOUNTS */
-export const isOwner = async () => !HOME && (!!unseal("owner", (await cookies()).get("owner")?.value) || (await listed(process.env.OWNER_ACCOUNTS)));
+/** no limit, and the shop: private link, configured owner codes, or the primary owner's verified Google account */
+export const isOwner = async () => {
+  if (HOME) return false;
+  if (unseal("owner", (await cookies()).get("owner")?.value)) return true;
+  const mail = (await signedIn())?.mail;
+  if (!mail) return false;
+  const primary = process.env.PRIMARY_OWNER_EMAIL?.trim();
+  return (!!primary && mail === mailCode(primary)) || (process.env.OWNER_ACCOUNTS ?? "").split(",").some((s) => s.trim() === mail);
+};
 /** no limit too, but not the shop: family and friends of the owner */
 export const isFriend = () => listed(process.env.FRIEND_ACCOUNTS);
 /** the private page for songs from YouTube links is for both */
