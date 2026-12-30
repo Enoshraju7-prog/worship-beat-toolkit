@@ -1,16 +1,39 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { DEMO, demo } from "@/lib/drums.ts";
+import { DEMO, demo, hits, steps } from "@/lib/drums.ts";
 import { Deck, speakers, type Kind } from "@/lib/play.ts";
 import { Icon } from "./icons.tsx";
+import { call } from "./kit.tsx";
 import { Pads, useLights } from "./pads.tsx";
 
 const kinds = new Map<number, Kind>([[1, "beat"], [2, "fill"], [3, "beat"], [4, "fill"], [5, "beat"], [6, "end"]]);
+
+/** calls out every drum of the pads that are playing, so the drawn kit plays along */
+function useDrummer(deck: Deck | null) {
+  useEffect(() => {
+    if (!deck) return;
+    let frame = 0;
+    const was: string[] = [];
+    const look = () => {
+      frame = requestAnimationFrame(look);
+      const now = new Set<string>();
+      deck.lights().forEach(({ on, share = 0 }, c) => {
+        const step = on ? Math.floor(share * steps(on)) : 0, place = on ? `${on}/${step}` : "";
+        if (place !== was[c] && on) [...hits(on, step)].forEach((who) => now.add(who));
+        was[c] = place;
+      });
+      call([...now].join(""));
+    };
+    look();
+    return () => cancelAnimationFrame(frame);
+  }, [deck]);
+}
 
 export function Demo() {
   const [deck, set] = useState<Deck | null>(null);
   const box = useRef<HTMLDivElement>(null), lights = useLights(deck, box);
   const on = useMemo(() => lights.find((l) => l.on)?.on, [lights]);
+  useDrummer(deck);
   const tap = (c: number, n: number) => {
     const d = deck ?? new Deck(speakers(), demo(), DEMO);
     if (!deck) set(d);

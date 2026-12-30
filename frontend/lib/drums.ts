@@ -1,5 +1,5 @@
-// The small demo on the front page: a drum kit made of numbers, so no song is used.
-import type { Kind, Pad } from "./play.ts";
+// The drum kit of the front page: made of numbers, so no song is used. It plays the demo pads and the drawn kit.
+import { speakers, type Kind, type Pad } from "./play.ts";
 
 const RATE = 44100, BPM = 92, STEP = Math.round((RATE * 60) / BPM / 4);
 
@@ -18,7 +18,22 @@ const snare: Hit = (o, at, v) => { const w = tone(260, 185, 30); let q = 0; each
 const hat: Hit = (o, at, v) => { let q = 0, r = 0; each(o, at, 0.06, (t) => { const n = noise(), h = n - q, k = h - r; q = n; r = h; return v * 0.12 * k * Math.exp(-70 * t); }); };
 const crash: Hit = (o, at, v) => { let q = 0; each(o, at, 1.6, (t) => { const n = noise(), h = n - q; q = n; return v * 0.16 * h * Math.exp(-3 * t); }); };
 const tom = (hz: number): Hit => (o, at, v) => { const w = tone(hz * 1.6, hz, 24); each(o, at, 0.34, (t) => v * 0.75 * w(t) * Math.exp(-10 * t)); };
-const kit: Record<string, Hit> = { k: kick, s: snare, h: hat, c: crash, 1: tom(210), 2: tom(160), 3: tom(110) };
+const ride: Hit = (o, at, v) => { let q = 0; each(o, at, 1.3, (t) => { const n = noise(), h = n - q; q = n; return v * (0.05 * (Math.sin(20106 * t) + Math.sin(29720 * t) + Math.sin(12315 * t)) * Math.exp(-4.5 * t) + 0.05 * h * Math.exp(-6 * t)); }); };
+const kit: Record<string, Hit> = { k: kick, s: snare, h: hat, c: crash, r: ride, 1: tom(210), 2: tom(160), 3: tom(110) };
+
+const single = new Map<string, AudioBuffer>();
+/** one drum, once, now */
+export function strike(who: string) {
+  const ctx = speakers(), src = ctx.createBufferSource();
+  if (!single.has(who)) {
+    const b = new AudioBuffer({ numberOfChannels: 1, length: RATE * 1.7, sampleRate: RATE });
+    kit[who](b.getChannelData(0), 0, 0.8);
+    single.set(who, b);
+  }
+  src.buffer = single.get(who)!;
+  src.connect(ctx.destination);
+  src.start();
+}
 
 /** one string per instrument, one letter per sixteenth: "x" loud, "o" soft, "." nothing. Four beats = 16 letters */
 function sound(lines: Record<string, string>) {
@@ -40,3 +55,7 @@ const H = "x.o.x.o.x.o.x.o.", P: [Kind, Record<string, string>][] = [
 export const DEMO = [[1, 2, 3], [1, 4, 3], [5, 2, 6]];
 export const demo = () =>
   new Map<number, Pad>(P.map(([kind, lines], i) => [i + 1, { number: i + 1, kind, beats: Object.values(lines)[0].length / 4, sound: sound(lines) }]));
+
+/** how many sixteenths a demo pad has, and the letters of the drums that are hit at one of them */
+export const steps = (n: number) => Object.values(P[n - 1][1])[0].length;
+export const hits = (n: number, step: number) => Object.entries(P[n - 1][1]).filter(([, line]) => line[step] !== ".").map(([who]) => who).join("");
