@@ -157,7 +157,7 @@ knew the right answer and could compare.
 ```text
 backend/app/separate.py          only("vocals", …) finds the voice, only("drums", …) the drums
 backend/app/track.py             song minus voice, loudness, MP3
-backend/app/workflow.py          music(): step 8, after or instead of the pads
+backend/app/workflow.py          music(): step 9, instead of the pads
 frontend/components/tabs.tsx     the two tabs
 frontend/components/track.tsx    the player, Transpose, and the download
 frontend/lib/key.ts              reads the MP3 and gives it to the worker, piece by piece

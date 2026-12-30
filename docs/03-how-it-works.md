@@ -1,22 +1,23 @@
 # How it works
 
 What happens between the button and the finished files, in the order of the files in [`backend/app`](../backend/app). The whole engine is
-about 1,900 lines of Python. Start reading in [`workflow.py`](../backend/app/workflow.py).
+about 2,600 lines of Python. Start reading in [`workflow.py`](../backend/app/workflow.py). You want the big picture first, or you have to explain
+it to somebody? Read [the architecture](14-architecture.md).
 
 ```mermaid
 flowchart LR
   A[fetch.py<br/>the chosen part] --> B[Beat This!<br/>beats and bar lines]
   B --> C[separate.py<br/>drums only]
   C --> D[grid.py<br/>speed and beat 1]
-  D --> E[pads.py<br/>beats, fillers, columns]
-  E --> F[cut.py<br/>exact cuts]
+  D --> R[repeats.py<br/>which bars come back exactly?]
+  R --> E[pads.py<br/>beats, fillers, columns]
+  E --> F[cut.py<br/>exact cuts, all repeats<br/>on top of each other]
   F --> G[pack.py<br/>.rmxl, checked]
   A --> H[track.py<br/>song minus voice, MP3]
   H --> I[transpose.ts<br/>your key, on your phone]
 ```
 
-**Drum pads** take the upper way, steps 1 to 7. **Music without the voice** takes the lower one, steps 1 and 8. Every tab of the website makes one of the two.
-out, you get that one, and a sentence about the other.
+**Drum pads** take the upper way, steps 1 to 8. **Music without the voice** takes the lower one, steps 1 and 9. Every tab of the website makes one of the two.
 
 ## 1. Get the chosen part: `fetch.py`
 
@@ -33,7 +34,7 @@ because the singing and the chords tell where a bar starts. For every fiftieth o
 [Demucs](https://github.com/adefossez/demucs), in the version that is specialised on drums, splits the song in pieces of 7.8 seconds and keeps only what sounds
 like drums. A little voice or keyboard always stays in. No separation is perfect.
 
-The same file can also keep **only the voice**, with a second model. Step 8 needs that.
+The same file can also keep **only the voice**, with a second model. Step 9 needs that.
 
 ## 4. Speed and beat 1: `grid.py`
 
@@ -47,31 +48,62 @@ This is where packs go wrong if it is done carelessly, so it takes the most code
 | **Where is beat 1?** | The network votes, and bars with the same drum pattern vote for each other. So one unsure bar cannot move the whole song. |
 | **Does the song jump?** | In a live recording a bar can be a beat longer. There the grid is split, and no pad is cut across the place. |
 | **Where do the hits really begin?** | The drum track corrects the grid by a few thousandths of a second. |
+| **Is this the right way to count the song?** | The program looks up how clearly the network heard a bar line at every beat 1. If the count is right, this is close to 100 %. If it is wrong, it is about 25 %. Below 60 % the program tries other bar lengths and other speeds, and takes the clearest one. |
 
 The buttons under **Does the beat feel wrong?** start again here, with your correction. The slow steps 1 to 3 are not repeated.
 
-## 5. Choose the pads: `pads.py`
+## 5. Which bars come back exactly? `repeats.py`
+
+Many worship songs play their drums from a **loop**: a sampler, a keyboard or a backing track. Then the very same sound comes back again and again, and every
+time another line is sung on top of it. That is a gift:
+
+```mermaid
+flowchart LR
+  A["bar 9: drums + voice"] --> S(("lay them exactly<br/>on top of each other"))
+  B["bar 13: the same drums<br/>+ another line"] --> S
+  C["bar 17: the same drums<br/>+ another line"] --> S
+  D["… up to 16 more"] --> S
+  S --> E["the drums stay,<br/>the voice fades"]
+```
+
+You know this from photos: take twenty pictures of a street, lay them on top of each other, and the people who walked by disappear. The street stays.
+
+It works only if the bars lie on each other **exactly**, to less than one of the 44,100 values of a second. So the program works like this:
+
+1. **Compare.** It takes about 24 bars of the song and looks for them in all other bars. For every pair it notes how far they are apart and how alike they are.
+2. **Is there a machine behind it?** A machine repeats to less than a seventh of a thousandth of a second. A drummer never does. If the repeats do not share one clock,
+   a person plays, and the program stops here: every pad is then cut from one single place.
+3. **Choose the takes.** Two bars belong together only if they are alike in **all four** groups of sound: kick, body, snare, hi-hat. So a bar with a shaker is never mixed with one without.
+4. **Lay them on top of each other** (this happens in step 7). Places where one take has something loud on top, for example a long note, count less there.
+5. **Is every hit still there?** The program takes the result away from the single bars. If a drum pattern is left over, a person plays along with the loop, for example a tambourine.
+   In this group of sound the single take is used, so the tambourine does not fade.
+
+The repeats help once more: a loop has only **one** beat 1. If the same loop seems to start somewhere else in the bar in one part of the song, the grid is wrong there, and it is moved.
+
+## 6. Choose the pads: `pads.py`
 
 1. **A picture of every bar.** Six groups of drum sounds in 48 places. Now bars can be compared.
 2. **Split the song where the beat changes.** Verse, chorus and interlude often have different beats.
 3. **One or two bars?** If every second bar is the same, the pattern is two bars long, and a loop must start on the first of them.
-4. **The best loop of each part.** Bars that are close to the usual beat, and whose end is followed by what the loop starts with.
+4. **The best loop of each part.** Bars that are close to the usual beat, and whose end is followed by what the loop starts with. A part that comes back exactly is preferred.
 5. **Choose up to seven beats** that together describe most of the song. A beat that is nearly the same as another one gets no pad.
 6. **Real fillers.** Bars that leave the beat for a moment and lead back to it. A crash on beat 1 alone is not a filler.
 7. **The ending**, if the song really ends inside your part.
 8. **Three columns in the order of the song:** beat, filler, beat, filler. The main beat comes back in every column.
 
-If no part repeats well enough, the program says so instead of making a bad pack.
+**What if the drums change all the time?** The program is strict first. If nothing is even enough, it asks for a little less, and at the end it takes the most even bars there are. You always
+get pads as long as there are drums, and then the page says: *The drums change a lot in this song.*
 
-## 6. Cut: `cut.py`
+## 7. Cut: `cut.py`
 
 - Every pad has the exact length of its bars, to one sample (a 44,100th of a second). A bar of a song with 90 BPM is always 117,600 samples long.
 - A pad starts 14 thousandths of a second before the beat, so the first hit is complete.
+- If the bars come back exactly, the pad is made from all their repeats (step 5). If not, it is one single cut.
 - The last 10 thousandths of a loop flow into its own beginning. That is why you hear no click.
 - **One volume for the whole pack.** Soft parts stay softer than loud ones.
 - Music with a click is never stretched. A live drummer who moves is fitted to the bar, usually by less than one percent.
 
-## 7. Write the file: `pack.py`
+## 8. Write the file: `pack.py`
 
 A `.rmxl` file is a ZIP file with a fixed content:
 
@@ -96,7 +128,7 @@ There is no official description of this format. It was read from an empty proje
 The program then opens the finished file again and compares it with the plan: every pad in its place, every sound with the exact length, nothing damaged,
 nothing too loud, no pad longer than 20 seconds. Only then can you download it.
 
-## 8. Take the voice out: `track.py`
+## 9. Take the voice out: `track.py`
 
 1. `separate.py` listens once more and gives back only the voice.
 2. **Song minus voice.** The rest is the music, exactly as it was recorded.

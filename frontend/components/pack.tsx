@@ -51,6 +51,7 @@ export function Pack({ made, change, again, too, redo }: Props) {
         </div>
         {drums && <Take file={file} send="Send to Remixlive" save="Download .rmxl" />}
       </div>
+      {drums?.rough && <p className="rough"><b>The drums change a lot in this song.</b> These are the most even bars in it. Listen to each beat before you use it.</p>}
       {drums ? <Drums r={drums} made={made} change={change} busy={busy} setBusy={setBusy} redo={redo} /> : <Track file={file} />}
       {reports && <details className="fix"><summary>{drums ? "Still wrong? Report it" : "Is something wrong with it? Report it"}</summary><Report want={drums ? "pads" : "track"} job={job!} made={made} /></details>}
       <div className="row end">

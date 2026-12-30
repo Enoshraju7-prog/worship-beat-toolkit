@@ -78,6 +78,7 @@ h2:focus { outline: none; }
 .bad { background: var(--bad); color: var(--bad-t); }
 .good { background: var(--good); color: var(--good-t); }
 .bad .btn { margin-top: 10px; }
+.rough { padding: 11px 14px; border: var(--bs) solid var(--line); border-radius: var(--rs); background: var(--hover); font-size: 15px; line-height: 1.5; } .rough b { color: var(--ink); }
 
 /* ---------- top ---------- */
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0; }

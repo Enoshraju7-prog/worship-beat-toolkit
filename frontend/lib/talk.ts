@@ -15,12 +15,14 @@ export const songs = (n: number) => `${n} ${n === 1 ? "song" : "songs"}`;
 export type Order = { start: number; end: number; name: string; want?: Want; link?: string; skip?: number };
 /** stays on this device, so the page can go on after it slept or was loaded again. `song` finds the sound that was sent, `id` its server */
 export type Job = { ask: string; song?: string; order: Order; at: number; lives: number; id?: string; url?: string; key?: string; sent?: boolean; here?: boolean };
-export type PadInfo = { number: number; kind: Kind; bars: number; beats: number; seconds: number; from: number; level: number; word: "full" | "medium" | "soft"; rest: boolean };
+export type PadInfo = { number: number; kind: Kind; bars: number; beats: number; seconds: number; from: number; level: number; word: "full" | "medium" | "soft"; rest: boolean; takes?: number };
 /** size = the bytes of the finished file */
 type Song = { name: string; start: number; end: number; size: number };
 type Drums = {
   bpm: number; pulses: number; pulse_bpm: number; bar: number; columns: number[][]; order: { at: number; until: number; beat: number; fill: number | null }[];
   pads: PadInfo[]; steady: number; speed: number; move: number;
+  /** the drums change so much that no beat is really even. These are the best bars there are */
+  rough?: boolean;
 };
 export type WithPads = Song & Drums;
 export type Result = Song & Partial<Drums>;

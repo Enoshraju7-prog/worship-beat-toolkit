@@ -19,7 +19,7 @@ flowchart TD
 | Every pad feels too slow or too fast | It counted half or double speed. | *Does the beat feel wrong?* → Speed: **Half** or **Double** |
 | Every pad starts on the wrong beat | Beat 1 was heard at the wrong place. | *Does the beat feel wrong?* → **One beat later** or **One beat earlier** |
 | Only some pads start on the wrong beat | The song changes its count in the middle. | Make the song in two parts, before and after that place. |
-| Voice or keyboard in the drums | The drums are taken out of a finished recording. Some rest always stays. | Try another recording of the song, best one with loud drums. |
+| Voice or keyboard in the drums | The drums are taken out of a finished recording. Some rest always stays. It is least in songs that play their drums from a loop. | Take the **whole song**: the more often a beat comes back, the cleaner it gets. Or try another recording, best one with loud drums. |
 | A beat you know is missing | It repeats too little, or it is nearly the same as another one. | Make only that part of the song, for example 30 seconds around it. |
 | A filler sounds like a normal bar | Small changes count as fillers when the song has no big ones. | Leave it out, or use a filler of another column. |
 | It gets slowly out of time | The band changes the speed a lot. | Take a shorter part. |
@@ -31,8 +31,8 @@ flowchart TD
 
 | Message | Do this |
 | --- | --- |
-| *No steady drum beat was found*, *There are no drums* | The part has no drums or only soft ones. Take the whole song. |
-| *The drums change all the time here* | No bar comes back often enough. Take a longer part, or another one. |
+| *There are no drums in this part of the song*, *There are hardly any drums* | The drums play for less than seven seconds in this part, or not at all. Take the whole song, or a part where they play. |
+| *No beat was found in this part* | Something sounds like drums, but nobody could clap to it. Take a part where the drums play. |
 | *Choose at least 20 seconds*, *Choose at most 15 minutes* | Change the start or the end. |
 | *This file could not be read* | Save it as MP3, M4A or WAV and try again. Files with copy protection do not work. |
 | *Sign in first*, *Sign in with Google to make your free song* | Press **Sign in with Google**. After that the box for your song appears. |
@@ -46,6 +46,9 @@ flowchart TD
 | *There is no sound in this file* | It is a video without sound. Choose another one. |
 | *This file is too big* | The limit is 900 MB. Save only the sound of the video, or cut the video first. |
 | *The server for this song has stopped* | It lives 10 minutes longer than your part, so 25 minutes at most. Make the song again. The free song is used up only when you got the file. |
+
+**The page says *The drums change a lot in this song*?** That is no error. You have your pads, but no bar comes back really evenly. Listen to each beat before you use it, or
+try another part of the song.
 
 **You do hear drums, but the page finds none?** Open **Should this song work? Report it** below the message and send the song. It was not counted.
 

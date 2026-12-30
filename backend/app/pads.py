@@ -3,6 +3,7 @@ import numpy as np
 
 PLACES = 48                      # places in a bar
 BODY = [0, 1, 2, 3, 6, 7, 8, 9]  # kick, toms, body and snare, without sticks and cymbals
+EVEN = ((0.55, -0.17), (0.45, -0.25), (0.0, -1.0))          # how even a beat must be. If nothing is, the next step takes the best there is
 
 
 # --------------------------------------------------------------
@@ -194,8 +195,8 @@ def likeness(H, parts):
 # --------------------------------------------------------------
 # Step 4: The best loop and the real fillers of a part
 # --------------------------------------------------------------
-def loop_in(p, H, n):
-    """the cleanest n bars of a part"""
+def loop_in(p, H, n, count):
+    """the cleanest n bars of a part. count: how often every bar comes back as the very same recording"""
     best = None
     for k in range(p.a, p.b - n + 1):
         if p.m == 2 and k % 2 != p.first:
@@ -203,8 +204,10 @@ def loop_in(p, H, n):
         v = p.like[k - p.a:k - p.a + n]
         back = float(alike(H[k], H[k + n])) if k + n < p.b else p.usual - 0.03                  # what followed the loop is what comes next
         score = 0.42 * v.mean() + 0.43 * v.min() + 0.15 * back + 0.01 * (k + n - p.a) / (p.b - p.a)
+        again = int(count[k:k + n].min())
+        score += (0.05 + 0.002 * again) * (again > 2)          # it can be cleaned with its repeats
         if best is None or score > best["score"]:
-            best = dict(at=k, n=n, score=float(score), worst=float(v.min() - p.usual))
+            best = dict(at=k, n=n, score=float(score), worst=float(v.min() - p.usual), proven=again > 2)
     return best
 
 
@@ -248,7 +251,8 @@ def beat_bars(bar):
 # --------------------------------------------------------------
 # Step 5: Choose the pads of the song
 # --------------------------------------------------------------
-def choose(bars, d, bpm, pulses=4, most=7):
+def choose(bars, d, bpm, pulses=4, most=7, count=None):
+    count = np.zeros(len(bars), int) if count is None else count
     H = pictures(bars, d)
     S = table(H)
     odd, _ = oddness(S)
@@ -268,23 +272,27 @@ def choose(bars, d, bpm, pulses=4, most=7):
     loops = []
     for j, p in enumerate(parts):
         best = None
-        for size in (n, n // 2):
-            w = loop_in(p, H, size) if size >= p.m else None
+        for size in (n, n // 2, 1):
+            w = loop_in(p, H, size, count) if size >= p.m and (size > 1 or best is None or n == 2) else None
             if w and (best is None or (best["worst"] < -0.10 and w["score"] > best["score"] + 0.05)):
                 best = w
-        if best and p.usual > 0.55 and best["worst"] > -0.17:
+        if best:
             good = np.clip(1 + 2.5 * min(0, best["worst"] + 0.04), 0.4, 1) * np.clip((best["score"] - 0.35) / max(exact - 0.35, 0.1), 0.3, 1.1)
             good *= (1 if best["n"] == n else 0.93) * (0.7 if calm and bars[best["at"]]["kind"] == "loose" else 1)
             good *= 1 if opens_well(d, bars[best["at"]]["a"]) else 0.45
             best.update(part=j, good=float(good))
             loops.append(best)
-    if not loops:
+    for step, (usual, worst) in enumerate(EVEN):
+        fine = [w for w in loops if parts[w["part"]].usual > usual and w["worst"] > worst]
+        if fine:
+            break
+    if not fine:
         return None
 
     # take the beats that together describe most of the song
     weight = np.where(odd > 0.045, 0.3, 1.0)
     have = np.full(len(bars), max(0.45, exact - 0.35))
-    picked, left = [], list(loops)
+    picked, left = [], fine
     while left and len(picked) < most:
         gain = [float((weight * np.maximum(0, like[:, w["part"]] - have)).sum() * w["good"] ** 1.5) for w in left]
         k = int(np.argmax(gain))
@@ -313,7 +321,8 @@ def choose(bars, d, bpm, pulses=4, most=7):
         nxt = j + 1 if f["end"] == parts[j].b and j + 1 < len(parts) else j
         f.update(part=j, at=at, n=size, off=owner[j], to=owner[nxt], look=H[f["end"] - 1])
         keep.append(f)
-    return dict(H=H, parts=parts, fills=keep, picked=picked, main=picked.index(main), owner=owner, like=like, exact=exact, n=n, bar=bar, odd=odd)
+    return dict(H=H, parts=parts, fills=keep, picked=picked, main=picked.index(main), owner=owner, like=like, exact=exact, n=n, bar=bar, odd=odd,
+                rough=step)
 
 
 def ending(c, bars, d):

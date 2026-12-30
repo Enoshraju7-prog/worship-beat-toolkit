@@ -113,7 +113,8 @@ The new file, `now.rmxl`, lies next to the old one. Listen to both.
 | Too fast or too slow, wrong place | [`grid.py`](../backend/app/grid.py): speed and beat 1 |
 | Beats and fillers are mixed up | [`pads.py`](../backend/app/pads.py): what is a beat, what is a filler |
 | A loop stumbles | [`pads.py`](../backend/app/pads.py) chooses the bars, [`cut.py`](../backend/app/cut.py) cuts them |
-| Other instruments are in it, the voice is still in it | [`separate.py`](../backend/app/separate.py) and [`track.py`](../backend/app/track.py) |
+| Other instruments are in the beats | [`repeats.py`](../backend/app/repeats.py): did it find the repeats? Then [`separate.py`](../backend/app/separate.py) |
+| The voice is still in the music | [`track.py`](../backend/app/track.py) and [`separate.py`](../backend/app/separate.py) |
 | Nothing was made | [`workflow.py`](../backend/app/workflow.py): the sentences and when they appear |
 
 **4. Run the script again.** The reported song should be right now, and **the other songs should say** *same speed and same beat 1*. Then run [the tests](07-testing.md) and publish.

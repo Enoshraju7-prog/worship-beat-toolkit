@@ -58,7 +58,13 @@ The verse is softer than the chorus. If every pad is made as loud as possible, t
 - A few pads that you know are better than many that you have to look for.
 - The pads show only numbers. A small table says which pad belongs to which part of the song.
 
-## 10. Say what was checked
+## 10. Ask first: a person or a machine?
+
+- A **machine** plays the same bar again and again, exactly. Then use all of these bars together: the drums stay, and the voice on top of them fades.
+- A **person** never plays the same bar twice. Then take the best single bar. Two of them on top of each other sound like two drummers.
+- Often it is both: a loop, and somebody who plays a tambourine to it. Then keep what the person plays from one single bar.
+
+## 11. Say what was checked
 
 | This shows | This does not show |
 | --- | --- |

@@ -4,12 +4,13 @@
     2. Beat This!   listen for beats and bar lines in the full recording
     3. separate.py  take the drums out
     4. grid.py      exact tempo and beat 1
-    5. pads.py      choose the beats and the fillers
-    6. cut.py       cut them with the exact length
-    7. pack.py      write the .rmxl file and check it
-    8. track.py     the music without the voice, as an MP3
+    5. repeats.py   which bars are the very same recording again?
+    6. pads.py      choose the beats and the fillers
+    7. cut.py       cut them with the exact length, and lay the repeats on top of each other
+    8. pack.py      write the .rmxl file and check it
+    9. track.py     the music without the voice, as an MP3
 
-One song makes one thing: the pads (steps 1 to 7), or the track (steps 1 and 8). The page has a tab for each of them.
+One song makes one thing: the pads (steps 1 to 8), or the track (steps 1 and 9). The page has a tab for each of them.
 """
 import os
 import threading
@@ -23,6 +24,7 @@ import fetch
 import grid
 import pack
 import pads
+import repeats
 import separate
 import track
 
@@ -139,6 +141,8 @@ class Song:
     def beats(self):
         from beat_this.inference import Audio2Frames
         self.say("listen")
+        if self.loud < 0.1:                                    # a soft recording, for example a phone at the back of the hall: the network would miss half of the beats
+            self.x, self.loud = self.x * (0.15 / self.loud), 0.15
         b, d = Audio2Frames(checkpoint_path=os.environ.get("BEAT_MODEL", "final0"), device="cpu", float16=False)(self.x.mean(1), SR)
         self.beat, self.down = grid.sigmoid(np.asarray(b)), grid.sigmoid(np.asarray(d))
         self.say("drums")
@@ -146,41 +150,42 @@ class Song:
         self.make()
 
     # --------------------------------------------------------------
-    # Steps 4 to 7: Tempo and beat 1, choose, cut, pack
+    # Steps 4 to 8: Tempo and beat 1, choose, cut, pack
     # --------------------------------------------------------------
     def make(self):
         self.say("beat")
-        if np.sqrt((self.stem ** 2).mean()) < 0.01 * self.loud:
-            raise fetch.Refused("There are no drums in this part of the song.")
-        g = grid.analyse(self.beat, self.down, self.stem, self.speed, self.move)
-        if g is None or len(g["bars"]) < 8:
-            raise fetch.Refused("No steady drum beat was found in this part. Choose a part where the drums play.")
+        seconds = self.stem[:len(self.stem) // SR * SR].reshape(-1, SR * 2)
+        playing = int((np.sqrt((seconds ** 2).mean(1)) > 0.02 * self.loud).sum())      # what is softer is only a trace of other instruments
+        if playing < 7:
+            raise fetch.Refused(f"There are {'hardly any' if playing else 'no'} drums in this part of the song. Choose a part where they play.")
+        g = grid.read(self.beat, self.down, self.stem, self.speed, self.move, 0.01 * self.loud)
+        if g is None:
+            raise fetch.Refused("No beat was found in this part. Choose a part where the drums play.")
         self.say("pads", 0.3)
-        c = pads.choose(g["bars"], g["d"], g["bpm"], g["pulses"])
-        if c is None:
-            raise fetch.Refused("The drums change all the time here, so no part of them can loop. Choose another part.")
+        again = repeats.Repeats(self.stem, g["bars"], 60 / g["exact"] * g["pulses"])
+        c = pads.choose(g["bars"], g["d"], g["bpm"], g["pulses"], count=again.count)
         columns = pads.layout(c, pads.ending(c, g["bars"], g["d"]))
-        made, places, order, k = cut.cut(self.stem, g, c, columns, self.start)
+        made, places, order, k = cut.cut(self.stem, g, c, columns, self.start, again)
         name = pack.plain_name(self.name or self.title, k.tempo)
         self.say("pads", 0.7)
         data = pack.build(name, k.tempo, made, places)
         bad = pack.check(data, k.tempo, made, places)
         if bad:
             raise RuntimeError("; ".join(bad))
-        show = ("number", "kind", "bars", "beats", "seconds", "from", "level", "word", "rest")
+        show = ("number", "kind", "bars", "beats", "seconds", "from", "level", "word", "rest", "takes")
         self.finish(data, name=name, bpm=k.tempo, pulses=g["pulses"], pulse_bpm=g["bpm"], bar=round(k.bar / SR, 3), columns=places, order=order,
                     pads=[{q: p[q] for q in show} for p in made], steady=round(g["steady"], 2), pull=max(abs(p["pull"]) for p in made),
-                    speed=self.speed, move=self.move)
+                    speed=self.speed, move=self.move, rough=c["rough"] > 0)
 
     # --------------------------------------------------------------
-    # The listener corrects the speed or beat 1: only steps 4 to 7 run again
+    # The listener corrects the speed or beat 1: only steps 4 to 8 run again
     # --------------------------------------------------------------
     def fix(self, speed, move):
         self.speed, self.move = speed, move
         self.make()
 
     # --------------------------------------------------------------
-    # Step 8: The recording minus the voice
+    # Step 9: The recording minus the voice
     # --------------------------------------------------------------
     def music(self):
         self.say("voice")

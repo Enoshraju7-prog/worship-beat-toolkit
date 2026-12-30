@@ -8,7 +8,7 @@
 
 **Website:** https://worship-beats.vercel.app (sign in with Google, then choose an audio or video file)  
 **YouTube link instead of a file?** That works [on your own computer](#b-on-your-own-computer-youtube-links-work-here), and from your phone with [a private page](docs/13-your-private-page.md)  
-**All guides:** [quick start](docs/01-quick-start.md) · [play it live](docs/02-play-it-live.md) · [music without the voice](docs/10-music-without-the-voice.md) · [how it works](docs/03-how-it-works.md) · [more](#8-guides)
+**All guides:** [quick start](docs/01-quick-start.md) · [play it live](docs/02-play-it-live.md) · [music without the voice](docs/10-music-without-the-voice.md) · [how it works](docs/03-how-it-works.md) · [the architecture](docs/14-architecture.md) · [more](#8-guides)
 
 [![Tests](https://github.com/Enoshraju7-prog/worship-beat-toolkit/actions/workflows/tests.yml/badge.svg)](https://github.com/Enoshraju7-prog/worship-beat-toolkit/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -27,15 +27,16 @@
 
 | What | Result |
 | --- | --- |
-| Real songs tried | 12, from 70 to 150 BPM: live bands and played-back loops |
-| Packs that passed every file check | **12 of 12**, each with three columns |
-| Loops that run on evenly from the end into the start | **62 of 63**, each one played four times to the beat-finding program |
+| Real recordings tried | 49, live bands and played-back loops. **All 48 with drums gave pads.** The last one is a talk without drums, and the page says so |
+| Random parts of these recordings, from 20 seconds on | 300. In 288 there were pads, and in the other 12 there are no drums, or hardly any |
+| Loops that run on evenly from the end into the start | **65 of 65** in twelve songs, each one played four times to the beat-finding program |
+| How clean the drums are, when they come from a loop | **92 to 100 %** like the true drums, because all repeats are laid on top of each other. One single cut: 75 to 100 % (three tests with a known answer) |
 | Music without the voice | what is left of the voice is **30 decibels** softer on average, about 3 % (five tests with a known answer) |
 | Music in another key | every note at most 0.02 of a half step off, the same length, the drum hits stay in place |
 | Time for a song of 4 minutes 20 | pads: about 2 minutes on the website, longer with slow internet; 18 seconds on a Mac with an M4 chip. Pads and music: about twice as long |
 | What the website costs to run | $0 for about 60 songs of five minutes a month (Vercel's free plan). Pads and music count as two, a part of 15 minutes as three |
 | The longest part: 15 minutes of a 698 MB video | pads after 5 minutes on the website. The phone sent only the sound, 20 MB |
-| Automatic tests | 49 for the beat engine, the voice and the helper, 131 for the website, 3 for the assistant's scripts |
+| Automatic tests | 68 for the beat engine, the voice and the helper, 130 for the website, 3 for the assistant's scripts |
 | **Not tested** | How it sounds, the import into Remixlive, and a real iPhone. No program here can listen or open the app: that part is yours |
 
 <p align="center">
@@ -194,13 +195,14 @@ flowchart TD
   F -- "drum pads" --> L["<b>2 · Beat This!</b> hears where the beats and the bar lines are"]
   L --> S["<b>3 · separate.py</b> takes the drums out, with Demucs"]
   S --> G["<b>4 · grid.py</b> finds the exact speed, beat 1 and jumps in the song"]
-  G --> P["<b>5 · pads.py</b> picks beats that repeat well, real fillers and the ending,<br/>and puts them into three columns"]
-  P --> C["<b>6 · cut.py</b> cuts them to the exact length"]
-  C --> K["<b>7 · pack.py</b> writes the .rmxl file, opens it again and checks it"]
+  G --> Q["<b>5 · repeats.py</b> finds the bars that come back exactly"]
+  Q --> P["<b>6 · pads.py</b> picks beats that repeat well, real fillers and the ending,<br/>and puts them into three columns"]
+  P --> C["<b>7 · cut.py</b> cuts them to the exact length, and lays all repeats of a bar<br/>on top of each other: the drums stay, the voice fades"]
+  C --> K["<b>8 · pack.py</b> writes the .rmxl file, opens it again and checks it"]
   K --> Y["You listen on the page"]
   Y -- "the count feels wrong" --> G
   Y -- "good" --> R["Remixlive on your phone"]
-  F -- "music without the voice" --> V["<b>8 · track.py</b> song minus voice, as an MP3.<br/>Demucs finds the voice"]
+  F -- "music without the voice" --> V["<b>9 · track.py</b> song minus voice, as an MP3.<br/>Demucs finds the voice"]
   V --> T["<b>transpose.ts</b> moves it to your key, on your own phone"]
   T --> M["Sing over it"]
 ```
@@ -208,11 +210,15 @@ flowchart TD
 Three of the steps use small neural networks that were trained to hear: **Beat This!** finds beats, one model of **Demucs** takes the drums out and another
 one the voice. Everything else is normal code with fixed rules, so the same song on the same computer always gives the same pads. There is no chat AI in it and no paid service.
 
+**Why the drums are clean.** In many songs the drums come from a loop, so the same bar comes back exactly, each time with another line of the song above it. The engine finds these bars and
+lays them on top of each other. It is like twenty photos of the same street: the street stays, and the people who walked by disappear. A live drummer never plays the same bar twice. Then the
+engine takes the best single bar instead.
+
 **Where it runs.** On the website, every song gets its own rented server. It is started for this one song and deleted after 25 minutes at the
 latest. A copy of the finished files waits a little longer, one to two days, so a phone that was in another app still gets them.
 Another key is made on your own phone or computer. If you install the program at home, everything runs there. Both use the same code in [`backend/app`](backend/app).
 
-More: [how it works](docs/03-how-it-works.md) · [the rented servers](docs/11-the-servers.md) · [the website behind the scenes](docs/06-the-website.md).
+More: [the architecture, and how to explain it](docs/14-architecture.md) · [how it works](docs/03-how-it-works.md) · [the rented servers](docs/11-the-servers.md) · [the website behind the scenes](docs/06-the-website.md).
 
 ### When it gets a song wrong
 
@@ -236,12 +242,13 @@ whether the change helps this song, and whether it spoils another one. All about
 
 **Know this first**
 
-- **The drums are never perfectly clean.** They are taken out of a finished recording, so a little voice or keyboard stays in.
+- **The drums are never perfectly clean.** They are taken out of a finished recording, so a little voice or keyboard stays in. It is least when the drums come from a loop, and more with a live drummer.
+- **Choose the whole song.** The more often a beat comes back, the cleaner it gets.
 - **The voice never goes out completely** either, and backing singers go out together with the lead singer.
 - **A new key sounds best in small steps:** one to three half steps up or down. From four on you hear it.
 - **It can count wrong.** Half or double speed, or a beat 1 that is one beat off, happens. The page has buttons for that, and a new version takes half a minute. If that does not help, [report the song](#when-it-gets-a-song-wrong).
 - **It cannot hear if a beat is beautiful.** It finds the parts that repeat best. You know which one the church remembers.
-- **No steady drums, no pads.** For a prayer with soft cymbals it says so. The music without the voice works there too.
+- **No drums, no pads.** For a prayer with soft cymbals it says so. The music without the voice works there too. If the drums play but change all the time, you still get pads, and the page asks you to listen to them first.
 - **One song at a time.** For songs that run into each other without a break, make them one by one, or take [way C](#c-with-an-ai-assistant).
 - **Only Remixlive for now.** Ableton Live comes [next](#next-version-ableton-live).
 
@@ -254,14 +261,15 @@ worship-beat-toolkit/
 ├── backend/                the beat engine, in Python
 │   ├── app/
 │   │   ├── main.py         small web server: one song comes in, one file goes out
-│   │   ├── workflow.py     the eight steps in order: start reading here
+│   │   ├── workflow.py     the nine steps in order: start reading here
 │   │   ├── fetch.py        1 · get the chosen part of the song
-│   │   ├── separate.py     3 and 8 · only the drums, or only the voice
+│   │   ├── separate.py     3 and 9 · only the drums, or only the voice
 │   │   ├── grid.py         4 · speed, beat 1, jumps
-│   │   ├── pads.py         5 · choose beats and fillers, three columns
-│   │   ├── cut.py          6 · exact cuts, one volume
-│   │   ├── pack.py         7 · write and check the .rmxl file
-│   │   ├── track.py        8 · song minus voice, as an MP3
+│   │   ├── repeats.py      5 · the bars that come back exactly, laid on top of each other
+│   │   ├── pads.py         6 · choose beats and fillers, three columns
+│   │   ├── cut.py          7 · exact cuts, one volume
+│   │   ├── pack.py         8 · write and check the .rmxl file
+│   │   ├── track.py        9 · song minus voice, as an MP3
 │   │   ├── helper.py       your Mac asks the private page for songs and makes them
 │   │   └── rmxl/           an empty Remixlive project that pack.py fills
 │   ├── try_reports.py      today's engine on the songs that visitors reported
@@ -346,6 +354,7 @@ What is tested and what is not: [testing](docs/07-testing.md).
 | [11 · The rented servers](docs/11-the-servers.md) | you want to know where your song is worked on, how long it takes and what it costs |
 | [12 · When a beat is wrong](docs/12-when-a-beat-is-wrong.md) | a song came out wrong: what you can do, and how a report makes the engine better |
 | [13 · Your private page](docs/13-your-private-page.md) | you run your own copy, and want YouTube links and no limit for you and your family or team |
+| [14 · The architecture](docs/14-architecture.md) | you want the whole system on one page, or have to explain it to somebody |
 
 ## 9. Words you will see
 
