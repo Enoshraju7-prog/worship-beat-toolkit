@@ -33,10 +33,10 @@ beforeEach(async () => {
   assert.equal((await owner({ do: "save", ...SHOP })).code, 200);
 });
 
-test("the shop begins with 8 songs with beats and 4 without the voice for 1,200 rupees, and it is closed", async () => {
+test("the shop begins with 8 songs with beats and 4 without the voice for 999 rupees, and it is closed", async () => {
   world.files.clear();
   const { open, price, songs, days } = await settings(true);
-  assert.deepEqual([open, price, songs, days], [false, 1200, { pads: 8, track: 4 }, 30]);
+  assert.deepEqual([open, price, songs, days], [false, 999, { pads: 8, track: 4 }, 30]);
 });
 test("nobody but the owner can see or change the shop", async () => {
   for (const cookie of [null, "me", "me.forged-forged-forged-forged-forged"]) {
