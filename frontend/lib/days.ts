@@ -11,6 +11,9 @@ export function dayName(at: number, now = Date.now()) {
   return new Date(at).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", ...(new Date(at).getFullYear() !== new Date(now).getFullYear() && { year: "numeric" }) }).replace(",", "");
 }
 
+/** 21:30 → "9:30 pm". Next to the name of a song, 21:30 looks like its length */
+export const clock = (at: number) => new Date(at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(/\s/, " ").toLowerCase();
+
 /** The songs in groups, one for each day. Not `all`: only the newest few, and every song that is still being made or went wrong */
 export function byDay<T extends Dated>(songs: T[], all: boolean, now = Date.now()) {
   const sorted = [...songs].sort((a, b) => b.at - a.at), shown = all ? sorted : sorted.filter((s, i) => i < FEW || s.state !== "ready"), days: { day: string; songs: T[] }[] = [];

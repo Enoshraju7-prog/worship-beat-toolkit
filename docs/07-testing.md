@@ -12,8 +12,8 @@ DEV=1 bash scripts/setup.sh
 
 | Tests | Command | What they check |
 | --- | --- | --- |
-| Beat engine, voice and helper, 71 tests | `cd backend && .venv/bin/python -m pytest -q` | From the drums to the finished file, with a made-up song whose speed and beat 1 are known. Song minus voice, the MP3, and what the visitor reads when there are no drums or nobody sings. A piece that the phone has cut out of a file gives exactly the same sound as the whole file. Loops that come back exactly, with a voice on top: the voice has to fade and every hit has to stay. A drummer who is never exact, drums that change in every bar, three beats in a bar, a long pause, silence at the end, a very soft recording: all of them have to give pads. One test goes the whole way from a sound file, with the real listening programs. It runs only with `WHOLE_SONG=1` in front |
-| Website, more than 160 tests | `cd frontend && npm run check && npm test` | Every rule about the free song, sign-in, codes, invoices and the plan, the pads on the page, and typed times and links. Another key: right notes, right length, drum hits in place. A pretend phone falls asleep, loses its connection and throws the page away at every step of a song. A finished song comes over a line that breaks, and goes on where it stopped. Slow lines get few parts at a time, quick lines up to six. Taking the sound out of a video: the right second, the same sound. Reports: who may send one, who may read it, and that they never fill the store |
+| Beat engine, voice and helper, 81 tests | `cd backend && .venv/bin/python -m pytest -q` | From the drums to the finished file, with a made-up song whose speed and beat 1 are known. Song minus voice, the MP3, and what the visitor reads when there are no drums or nobody sings. A piece that the phone has cut out of a file gives exactly the same sound as the whole file. Loops that come back exactly, with a voice on top: the voice has to fade and every hit has to stay. A drummer who is never exact, drums that change in every bar, three beats in a bar, a long pause, silence at the end, a very soft recording: all of them have to give pads. One test goes the whole way from a sound file, with the real listening programs. It runs only with `WHOLE_SONG=1` in front |
+| Website, more than 170 tests | `cd frontend && npm run check && npm test` | Every rule about the free song, sign-in, codes, invoices and the plan, the pads on the page, and typed times and links. Another key: right notes, right length, drum hits in place. A pretend phone falls asleep, loses its connection and throws the page away at every step of a song. A finished song comes over a line that breaks, and goes on where it stopped. Slow lines get few parts at a time, quick lines up to six. Taking the sound out of a video: the right second, the same sound. Reports: who may send one, who may read it, and that they never fill the store |
 | Skill scripts, 3 tests | `python -m pytest -q tests` in the [environment of the skills](01-quick-start.md#c-an-ai-assistant), with `pytest` added | Loops or live drummer, rebuilding the loops, finding a hidden loop |
 
 They need no song, no key and no internet. GitHub runs them for every change. When something about the installation changes, it also installs everything on an Intel Mac and
@@ -115,6 +115,28 @@ All numbers with explanations: [music without the voice](10-music-without-the-vo
 
 The songs are not in this repository.
 
+## Long recordings
+
+Where your own Mac does the work, a part can have [30 minutes](13-your-private-page.md#long-recordings). Measured on a Mac with an M4 chip:
+
+| Test | Result |
+| --- | --- |
+| One recording, repeated until it had 30 minutes | pads after 2 minutes, at most 2.1 GB of memory |
+| Four different songs one after the other, 30 minutes | pads after 2 minutes 15, at most 2.4 GB. At first the speeds were mixed up: 70.9 BPM, and only a fifth of the beats on an even grid. Now the engine looks for the borders first: 87 BPM, every beat on the grid, and the same 16 pads as from this song alone |
+| The borders between these four songs | found, at most 6 seconds beside the true place |
+| Does it see a second song where there is none? 44 other recordings, up to 15 minutes | in 42 it finds one song. In the other two the band plays faster at the end, for a minute (115 to 120 beats a minute, and 70 to 120), and it says so |
+| 30 minutes of music without the voice | 2 minutes, at most 2.5 GB. The MP3 has 36 MB |
+
+## The sound of the pads
+
+An iPhone can cut the connection between a page and the loudspeaker when another app plays something. We broke this connection on purpose, in Chrome and in the browser engine of Safari on a Mac:
+
+| Test | Result |
+| --- | --- |
+| Cut off, or the page believes that it plays and nothing moves, or it plays and nobody hears it | the next tap builds the sound anew and plays after 0.05 to 0.25 seconds |
+| Cut off while a pad is playing | the page says that it gets no sound, and one more tap plays |
+| A pad is tapped before its sound has arrived, on a slow line | it blinks, says *coming*, and plays by itself as soon as it is here |
+
 ## Big videos
 
 | Test | Result |
@@ -147,5 +169,5 @@ The songs are not in this repository.
 - **The import into Remixlive.** The files have the structure of a project that Remixlive exported, but no test opens the app.
 - **A real payment.** Selling is switched off until the owner opens the shop.
 - **The whole way through Google's own window** in an automatic test. The tests use a stand-in for Google.
-- **A real iPhone,** when it falls asleep and when it changes the key of a long song. The tests above use the browser engine of Safari on a Mac. A real phone has less memory.
+- **A real iPhone,** when it falls asleep, when another app takes the loudspeaker, and when it changes the key of a long song. The tests above use the browser engine of Safari on a Mac. A real phone has less memory.
 - **Remixlive for Android, and Linux as your own computer** with YouTube links.

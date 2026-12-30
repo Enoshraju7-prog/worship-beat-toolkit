@@ -164,7 +164,7 @@ def test_drums_that_change_all_the_time_still_make_pads():
 
 def test_an_even_song_is_not_called_rough(song):
     r = run(*song).result
-    assert r["rough"] is False
+    assert r["rough"] is False and "only" not in r
     assert abs(r["bpm"] - 120.5) < 0.02
 
 
@@ -176,6 +176,49 @@ def test_twenty_seconds_are_enough(bpm):
     r = run(x[a:a + 21 * SR], beat[i:i + 21 * FPS], down[i:i + 21 * FPS]).result
     assert any(p["kind"] == "beat" for p in r["pads"])
     assert min(abs(r["bpm"] / bpm - q) for q in (1, 2, 0.5)) < 0.01
+
+
+def heard(*parts):
+    """the beats that the network would hear: (speed, seconds), one part after the other. Speed 0 = somebody speaks"""
+    beat, at = np.zeros(int(sum(seconds for _, seconds in parts) * FPS)), 0
+    for bpm, seconds in parts:
+        if bpm:
+            beat[np.round(np.arange(at, at + seconds - 0.1, 60 / bpm) * FPS).astype(int)] = 0.95
+        at += seconds
+    return beat
+
+
+def test_the_longest_song_of_several_comes_first():
+    longest, *others = grid.songs_in(heard((70, 200), (150, 300), (87, 220), (84, 120)))
+    assert np.abs(np.array(longest) - (200, 500)).max() < 12
+    assert np.abs(np.array(others) - [(0, 200), (500, 720), (720, 840)]).max() < 12
+
+
+@pytest.mark.parametrize("parts", [
+    [(120, 300)],
+    [(70, 150), (140, 150), (70, 150)],                        # the beats are counted twice as fast for a while
+    [(94, 150), (141, 100), (94, 150)],                        # and in threes
+    [(90, 150), (0, 80), (90, 150)],                           # somebody speaks between two songs with one speed
+    [(120, 40), (90, 45)],                                     # too short to say
+    [(72 + k / 8, 10) for k in range(33)],                     # a band that slowly gets faster
+], ids=["one song", "twice as fast", "in threes", "talk", "short", "drift"])
+def test_one_song_stays_one_song(parts):
+    beat = heard(*parts)
+    assert grid.songs_in(beat) == [(0.0, len(beat) / FPS)]
+
+
+def test_songs_with_different_speeds_in_one_part():
+    """a pack has one speed. The pads are as good as if only the longest song had been chosen, and the page can say where the other one is"""
+    songs = [make(bpm=150, bars=62), make(bpm=87, bars=52)]
+    steps = [len(x) // 882 for x, *_ in songs]
+    x = np.concatenate([s[0][:n * 882] for s, n in zip(songs, steps)])
+    beat, down = (np.concatenate([s[k][:n] for s, n in zip(songs, steps)]) for k in (2, 3))
+    r, border = run(x, beat, down, start=100.0).result, 100 + steps[0] / FPS
+    assert r["bpm"] == 87 and r["steady"] > 0.95 and not r["rough"]
+    assert abs(r["only"][0] - border) < 12 and r["only"][1] == round(r["end"])
+    assert r["others"] == [[100, r["only"][0]]]
+    assert all(r["only"][0] <= p["from"] <= r["only"][1] for p in r["pads"])
+    assert sorted(p["bars"] for p in r["pads"]) == sorted(p["bars"] for p in run(*songs[1][:1], *songs[1][2:]).result["pads"])
 
 
 def test_a_pause_in_the_middle():

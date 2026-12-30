@@ -2,7 +2,7 @@ import { random, songId } from "@/lib/keys.ts";
 import { wrongPart } from "@/lib/part.ts";
 import { elsewhere, foreign, isId, read, reply } from "@/lib/reply.ts";
 import { arrived, linkToFetch, linkToSend } from "@/lib/store.ts";
-import { videoId } from "@/lib/time.ts";
+import { LONGEST_US, videoId } from "@/lib/time.ts";
 import { DAYS, add, again, drop, helperSeen, look, progress, room } from "@/lib/us.ts";
 import { isOneOfUs } from "@/lib/visitor.ts";
 
@@ -31,7 +31,7 @@ export async function POST(req: Request) {
     }
     if (b.do === "add") {
       const start = Number(b.start), end = Number(b.end), skip = Number(b.skip ?? 0), name = String(b.name ?? "").replace(/\s+/g, " ").trim().slice(0, 60);
-      const wrong = wrongPart(start, end) ?? (!(skip > -1) || skip > start ? "Check the start and end times." : null), id = mine(), video = b.file ? undefined : videoId(String(b.link).slice(0, 300));
+      const wrong = wrongPart(start, end, LONGEST_US) ?? (!(skip > -1) || skip > start ? "Check the start and end times." : null), id = mine(), video = b.file ? undefined : videoId(String(b.link).slice(0, 300));
       if (video === null) return reply({ error: "That does not look like a YouTube link." }, 400);
       if (wrong) return reply({ error: wrong }, 400);
       const file = video ? undefined : await arrived(id);

@@ -8,6 +8,7 @@ flowchart TD
     B -- "on our page, when I play the pads" --> C["The count or the cut:<br/>It sounds wrong"]
     B -- "only in Remixlive" --> D["Settings or columns:<br/>In Remixlive"]
     B -- "no pads at all" --> E["The song or the file:<br/>No pads"]
+    B -- "I tap a pad and hear nothing" --> H["The loudspeaker:<br/>No sound on the phone"]
     B -- "in the music without the voice" --> G["The voice or the key:<br/>The music"]
     B -- "the program does not start" --> F["Your own computer"]
 ```
@@ -25,9 +26,27 @@ flowchart TD
 | Remixlive shows a strange speed, for example 107.43 | The song counts in 3, 5, 6 or 7. Remixlive always counts in 4, so its number must be another one. | Nothing. The pads fit exactly. |
 | A filler sounds like a normal bar | Small changes count as fillers when the song has no big ones. | Leave it out, or use a filler of another column. |
 | It gets slowly out of time | The band changes the speed a lot. | Take a shorter part. |
+| *This part has songs with different speeds* | A pack has one speed, so the pads come only from the longest song. | Make a pack for each song. The page shows where the others begin and end. |
 | The start of a pad sounds cut | The hit comes earlier than the beat. | Report it with the pad number, or let [an AI assistant](01-quick-start.md#c-an-ai-assistant) cut that pad again. |
 
 **Nothing of this helps?** Press **Report it** below the pads. The maker of the site then hears your song and the beat it gave: [when a beat is wrong](12-when-a-beat-is-wrong.md).
+
+## No sound on the phone
+
+You tap a pad on our page. It blinks or lights up, but you hear nothing. Try this, in this order:
+
+1. **Tap the pad once more.** Another app may have taken the loudspeaker, for example YouTube, or a call. An iPhone often does not give it back to a page that is still open. The page notices
+   that and builds its sound anew, but it may do so only when you tap.
+2. **Is the pad pale, and does it say *coming*?** Then its sound is still on its way. It plays by itself as soon as it is here.
+3. **Turn the volume up while a pad is playing.** Drums are deep, and the small loudspeaker of a phone plays deep sounds softly. Headphones or a speaker play them best.
+4. **Is a Bluetooth speaker or headset connected?** Then the sound goes there.
+5. **Load the page again.** Your songs stay in the list.
+
+The silent switch of an iPhone should not matter: the page tells the phone that it plays music. That works since iOS 16.4. On an older iPhone, switch the silent mode off.
+
+**What was wrong before?** Until 30 December 2026 the page kept one connection to the loudspeaker for as long as it was open. An iPhone can cut this connection when you look at YouTube in between, and it does
+not always mend it ([a known problem of Safari](https://bugs.webkit.org/show_bug.cgi?id=276016)). Then every pad stayed silent until the page was loaded again. That is most likely what happened to us.
+We tried the repair in Chrome and in the browser engine of Safari on a Mac, with the connection broken on purpose in three ways. A real iPhone was not at hand.
 
 ## No pads
 
@@ -35,7 +54,7 @@ flowchart TD
 | --- | --- |
 | *There are no drums in this part of the song*, *There are hardly any drums* | The drums play for less than seven seconds in this part, or not at all. Take the whole song, or a part where they play. |
 | *No beat was found in this part* | Something sounds like drums, but nobody could clap to it. Take a part where the drums play. |
-| *Choose at least 20 seconds*, *Choose at most 15 minutes* | Change the start or the end. |
+| *Choose at least 20 seconds*, *Choose at most 15 minutes* | Change the start or the end. (On the private page and on your own computer it is 30 minutes.) |
 | *This file could not be read* | Save it as MP3, M4A or WAV and try again. Files with copy protection do not work. |
 | *Sign in first*, *Sign in with Google to make your free song* | Press **Sign in with Google**. After that the box for your song appears. |
 | You press the Google button and nothing happens | An ad or pop-up blocker stops Google’s window. Chrome then asks in its own window at the top of the page. If nothing appears there either, turn the blocker off for this page and load it again. |
@@ -65,6 +84,7 @@ try another part of the song.
 | The choir is gone too | Backing singers are voices. | The program cannot keep them. |
 | A flute or violin sounds thin | It sounds similar to a voice, so a part of it went out. | Try another recording. |
 | It sounds strange in another key | Big steps change the sound. | Stay within three half steps, if your voice allows it. |
+| There are no buttons for another key | The music is longer than 15 minutes. That is too much for the memory of a phone. | Choose a shorter part. |
 | *This device could not change the key* | It has too little memory free, or the browser is old. | Close other tabs and try again, or do it on a computer. The original key works anyway. |
 | Pads, but no music (or the other way round) | One of the two did not work out. The sentence above it says why. | The file that is there is complete. |
 | Two drums at the same time | The MP3 has the drums in it. | Play the MP3 **or** the pads. |

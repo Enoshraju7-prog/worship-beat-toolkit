@@ -52,6 +52,12 @@ def test_the_mp3_is_the_same_music(song):
     assert abs(late - 3000) < 0.03 * SR and np.abs(sound).max() < 1
 
 
+def test_very_long_music_stays_small(song, monkeypatch):
+    monkeypatch.setattr(track, "LONG", 60)                                  # the made-up song is longer than that
+    sound, (_, kind, rate) = heard(track.mp3(song[0][:70 * SR].astype("f4"), "Long"))
+    assert (kind, rate) == ("mp3float", 160) and abs(len(sound) / SR - 70) < 0.1
+
+
 def test_names():
     assert track.plain_name("కన్న తల్లి / live?") == "కన్న తల్లి live"
     assert track.plain_name("../..") == track.plain_name(None) == "Worship song"

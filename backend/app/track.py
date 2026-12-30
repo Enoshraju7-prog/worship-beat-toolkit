@@ -11,6 +11,7 @@ import numpy as np
 SR = 44100
 PEAK = 0.92                      # MP3 makes the peaks a little higher, so some room stays free
 LOUDER = 2.0                     # without the voice there is room to be louder, but never more than twice as loud
+LONG = 15 * 60 + 1               # seconds. Longer music gets a smaller MP3
 NOBODY = 0.03                    # a "voice" 30 dB softer than the song is only a trace of the instruments
 
 
@@ -34,10 +35,11 @@ def without(voice, x):
 # Step 2: The MP3, in the best quality an MP3 can have
 # --------------------------------------------------------------
 def mp3(y, title, say=lambda share: None):
+    """the best quality up to 15 minutes. Longer music gets half of the bits, so half an hour is no bigger than that: about 36 MB"""
     box = io.BytesIO()
     with av.open(box, "w", format="mp3") as f:
         f.metadata["title"] = title
-        s = f.add_stream("libmp3lame", rate=SR, layout="stereo", bit_rate=320_000)
+        s = f.add_stream("libmp3lame", rate=SR, layout="stereo", bit_rate=320_000 if len(y) <= LONG * SR else 160_000)
         for a in range(0, len(y), 10 * SR):
             part = av.AudioFrame.from_ndarray(np.ascontiguousarray(y[a:a + 10 * SR].T), format="fltp", layout="stereo")
             part.sample_rate = SR

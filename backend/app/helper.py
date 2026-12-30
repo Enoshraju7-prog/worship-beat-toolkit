@@ -31,6 +31,7 @@ ALONE = bool(os.environ.get("HELPER_ALONE"))                                    
 SONGS = HOME / "songs"                                                              # the files that were sent to this computer
 DAYS = 14                                                                           # so long they stay here, like the songs on the page
 BIGGEST = 170 << 20
+LONGEST = 30 * 60                                                                   # seconds: as long as the engine can take (workflow.py)
 APPLE = platform.system() == "Darwin" and platform.machine() == "arm64"
 
 
@@ -131,7 +132,7 @@ def good(o):
     return bool(
         isinstance(o, dict) and re.fullmatch(r"beats-[0-9a-f]{18}", str(o.get("id")))
         and (re.fullmatch(r"[A-Za-z0-9_-]{11}", str(o["video"])) if "video" in o else o.get("file") is True and number(o.get("skip")) and -1 < o["skip"] < 86400)
-        and number(o.get("start")) and number(o.get("end")) and 0 <= o["start"] < o["end"] <= 86400 and 20 <= o["end"] - o["start"] <= 901
+        and number(o.get("start")) and number(o.get("end")) and 0 <= o["start"] < o["end"] <= 86400 and 20 <= o["end"] - o["start"] <= LONGEST + 1
         and o.get("want") in ("pads", "track") and number(o.get("speed")) and o["speed"] in (0.5, 1, 2) and number(o.get("move")) and o["move"] in range(-5, 6))
 
 

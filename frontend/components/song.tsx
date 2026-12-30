@@ -15,13 +15,15 @@ type Props = {
   wait?: boolean;
   /** the owner and friends have a page of their own */
   us?: boolean;
+  /** the longest part, in seconds */
+  most?: number;
 };
 
 /** listen to the file on this device and mark where the song starts and ends. Nothing is sent yet */
-export function Song({ song: { file, part, link }, set, bad, links, wait, us }: Props) {
+export function Song({ song: { file, part, link }, set, bad, links, wait, us, most = LONGEST }: Props) {
   const input = useRef<HTMLInputElement>(null), [over, setOver] = useState(false);
   const setPart = (part: Chosen["part"]) => set({ part });
-  const sound = useSound(file, (d) => set({ long: d, ...(!part.to && { part: { from: "0:00", to: Math.floor(d) <= LONGEST ? showTime(Math.floor(d)) : "" } }) })), { now, long, mute, jump } = sound;
+  const sound = useSound(file, (d) => set({ long: d, ...(!part.to && { part: { from: "0:00", to: Math.floor(d) <= most ? showTime(Math.floor(d)) : "" } }) })), { now, long, mute, jump } = sound;
 
   const choose = (f?: File | null) => f && set({ file: f, long: undefined, part: { from: "0:00", to: "" } });
 
@@ -62,11 +64,11 @@ export function Song({ song: { file, part, link }, set, bad, links, wait, us }: 
           <div>
             <h3>Choose the part</h3>
             {link !== null ? null : !mute ? (
-              <Player sound={sound} mark={[readTime(part.from) ?? 0, readTime(part.to) ?? (part.to.trim() ? 0 : Math.min(long, (readTime(part.from) ?? 0) + LONGEST))]} />
+              <Player sound={sound} mark={[readTime(part.from) ?? 0, readTime(part.to) ?? (part.to.trim() ? 0 : Math.min(long, (readTime(part.from) ?? 0) + most))]} />
             ) : (
               <p className="small">Your browser cannot play this file, but we can still read it. Type the times.</p>
             )}
-            {!!file && long > LONGEST + 1 && <div className="row steps-row">{[-60, -10, 10, 60].map((s) => <button key={s} type="button" className="btn tiny ghost" onClick={() => jump(now + s)}>{s > 0 ? "+" : "−"}{Math.abs(s)} s</button>)}</div>}
+            {!!file && long > most + 1 && <div className="row steps-row">{[-60, -10, 10, 60].map((s) => <button key={s} type="button" className="btn tiny ghost" onClick={() => jump(now + s)}>{s > 0 ? "+" : "−"}{Math.abs(s)} s</button>)}</div>}
             <div className="times">
               {(["from", "to"] as const).map((k) => (
                 <div key={k}>
@@ -77,7 +79,7 @@ export function Song({ song: { file, part, link }, set, bad, links, wait, us }: 
                 </div>
               ))}
             </div>
-            {!part.to.trim() && <p className="small">An empty End means: until the song is over, at most {LONGEST / 60} minutes.</p>}
+            {!part.to.trim() && <p className="small">An empty End means: until the song is over, at most {most / 60} minutes.</p>}
           </div>
         </div>
       )}

@@ -42,7 +42,7 @@ The speed does not change with the key, so pads and MP3 of one song always fit t
    was also there alone, so it knows what a voice sounds like. It hears the song in pieces of 7.8 seconds and gives back **only the voice**.
 2. **We take this voice away from the song.** Sound is a long row of numbers, 44,100 for every second. For each number we calculate: *song minus voice*. What is left is the music.
 3. **We make it a little louder** if there is room, but never more than twice as loud, and never so loud that it breaks.
-4. **We save it as an MP3** in the best quality an MP3 can have (320 kbit/s).
+4. **We save it as an MP3** in the best quality an MP3 can have (320 kbit/s). Only music longer than 15 minutes gets half of that, so the file is not too big for a phone.
 
 An example with four numbers:
 
@@ -118,7 +118,8 @@ A song of five minutes on the website:
 | Fetch the file, 12 MB | a few seconds, or about 45 on a slow connection |
 
 - **The longest part, 15 minutes:** about 4 minutes of work. Its server lives for 25.
-- **Another key:** 3 to 4 seconds for two minutes of music on a new Mac, 20 seconds for fifteen minutes. An older phone needs longer.
+- **Half an hour,** which works only where your own Mac does the work: about 2 minutes on a Mac with an M4 chip.
+- **Another key:** 3 to 4 seconds for two minutes of music on a new Mac, 20 seconds for fifteen minutes. An older phone needs longer. Longer music has no buttons for the key: the whole sound must fit into the memory of the device, and half an hour is too much for a phone.
 
 What that costs: [the rented servers](11-the-servers.md#what-it-costs).
 

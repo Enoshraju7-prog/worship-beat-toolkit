@@ -29,7 +29,7 @@ import separate
 import track
 
 SR = 44100
-LONGEST = 15 * 60
+LONGEST = 30 * 60                # on your own computer. On the website visitors can choose at most 15 minutes (frontend/lib/time.ts)
 SHORTEST = 20
 
 
@@ -154,28 +154,32 @@ class Song:
     # --------------------------------------------------------------
     def make(self):
         self.say("beat")
-        seconds = self.stem[:len(self.stem) // SR * SR].reshape(-1, SR * 2)
+        songs = grid.songs_in(self.beat)                           # a pack has one speed. With several songs in this part, the longest one gives the pads
+        i, j = (round(t * grid.FPS) for t in songs[0])
+        stem, beat, down, start = self.stem[i * 882:j * 882], self.beat[i:j], self.down[i:j], self.start + i / grid.FPS      # 882 samples are one step of the two curves
+        seconds = stem[:len(stem) // SR * SR].reshape(-1, SR * 2)
         playing = int((np.sqrt((seconds ** 2).mean(1)) > 0.02 * self.loud).sum())      # what is softer is only a trace of other instruments
         if playing < 7:
             raise fetch.Refused(f"There are {'hardly any' if playing else 'no'} drums in this part of the song. Choose a part where they play.")
-        g = grid.read(self.beat, self.down, self.stem, self.speed, self.move, 0.01 * self.loud)
+        g = grid.read(beat, down, stem, self.speed, self.move, 0.01 * self.loud)
         if g is None:
             raise fetch.Refused("No beat was found in this part. Choose a part where the drums play.")
         self.say("pads", 0.3)
-        again = repeats.Repeats(self.stem, g["bars"], 60 / g["exact"] * g["pulses"])
+        again = repeats.Repeats(stem, g["bars"], 60 / g["exact"] * g["pulses"])
         c = pads.choose(g["bars"], g["d"], g["bpm"], g["pulses"], count=again.count)
         columns = pads.layout(c, pads.ending(c, g["bars"], g["d"]))
-        made, places, order, k = cut.cut(self.stem, g, c, columns, self.start, again)
+        made, places, order, k = cut.cut(stem, g, c, columns, start, again)
         name = pack.plain_name(self.name or self.title, k.tempo)
         self.say("pads", 0.7)
         data = pack.build(name, k.tempo, made, places)
         bad = pack.check(data, k.tempo, made, places)
         if bad:
             raise RuntimeError("; ".join(bad))
+        only, *others = [[round(self.start + t) for t in s] for s in songs]
         show = ("number", "kind", "bars", "beats", "seconds", "from", "level", "word", "rest", "takes")
         self.finish(data, name=name, bpm=k.tempo, pulses=g["pulses"], pulse_bpm=g["bpm"], bar=round(k.bar / SR, 3), columns=places, order=order,
                     pads=[{q: p[q] for q in show} for p in made], steady=round(g["steady"], 2), pull=max(abs(p["pull"]) for p in made),
-                    speed=self.speed, move=self.move, rough=c["rough"] > 0)
+                    speed=self.speed, move=self.move, rough=c["rough"] > 0, **(dict(only=only, others=others) if others else {}))
 
     # --------------------------------------------------------------
     # The listener corrects the speed or beat 1: only steps 4 to 8 run again

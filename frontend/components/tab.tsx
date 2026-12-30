@@ -4,7 +4,7 @@ import { forget, inPocket, note, noted, pocket, store, stored } from "@/lib/devi
 import type { Piece } from "@/lib/only-sound.ts";
 import { Told, alive, carry, newAsk, send, type Job, type Made, type Now, type Want } from "@/lib/talk.ts";
 import { partLength, readPart } from "@/lib/part.ts";
-import { BIGGEST, SMALL, videoId } from "@/lib/time.ts";
+import { BIGGEST, LONGEST, LONGEST_US, SMALL, videoId } from "@/lib/time.ts";
 import { noLimit, useMe } from "./me.tsx";
 import { Pack } from "./pack.tsx";
 import { Report, useReport } from "./report.tsx";
@@ -26,7 +26,7 @@ type Props = {
 
 /** one tab: a song on its way from the form to the finished file. The work goes on while the other tab is open */
 export function Tab({ want, open, song, set, clear, say, waits, too }: Props) {
-  const { me, look, signIn, leave } = useMe(), home = me?.kind === "home", { file, part, name, link, long } = song;
+  const { me, look, signIn, leave } = useMe(), home = me?.kind === "home", most = home ? LONGEST_US : LONGEST, { file, part, name, link, long } = song;
   const [view, setView] = useState<View>({ kind: "form" }), [trouble, setTrouble] = useState<Trouble | null>(null), [last, setLast] = useState<Made | null>(null), reports = useReport(trouble?.job);
   const run = useRef({ stop: (): unknown => null, over: Promise.resolve() }), panel = useRef<HTMLDivElement>(null);
   useEffect(() => say(want, view.kind), [say, want, view.kind]);
@@ -81,7 +81,7 @@ export function Tab({ want, open, song, set, clear, say, waits, too }: Props) {
   }, [busy]);
 
   const make = async () => {
-    const times = readPart(part.from, part.to, long), stop = (text: string, field?: "from" | "to") => (setTrouble({ text, field }), field && document.getElementById(field)?.focus());
+    const times = readPart(part.from, part.to, long, most), stop = (text: string, field?: "from" | "to") => (setTrouble({ text, field }), field && document.getElementById(field)?.focus());
     setTrouble(null);
     if (link !== null ? !videoId(link) : !file) return stop(link !== null ? "Paste a YouTube link first." : "Choose the song first.");
     if (file && file.size > BIGGEST << 20) return stop(`This file is bigger than ${BIGGEST} MB. Use the audio of the song instead, for example an MP3.`);
@@ -123,7 +123,7 @@ export function Tab({ want, open, song, set, clear, say, waits, too }: Props) {
     if (view.kind === "done") return <Pack key={view.made.result.name} made={view.made} change={(made) => (void store(want, made), setView({ kind: "done", made }))} again={again} too={chosen ? too : undefined} />;
     if (view.kind === "busy") return <Working want={want} now={view.now} link={view.link} cut={view.cut} long={view.long} home={home} cancel={() => (run.current.stop(), setView({ kind: "form" }))} />;
     if (!open) return null;
-    const length = chosen && partLength(part.from, part.to, long);
+    const length = chosen && partLength(part.from, part.to, long, most);
     return (
       <div className="card form">
         {last && !file && !link && (
@@ -146,7 +146,7 @@ export function Tab({ want, open, song, set, clear, say, waits, too }: Props) {
           </>
         ) : (
           <form onSubmit={(e) => (e.preventDefault(), void make())} noValidate>
-            <Song song={song} set={(news) => (set(news), ("file" in news || "link" in news) && setTrouble(null))} bad={trouble?.field} links={home} wait={!me} us={noLimit(me)} />
+            <Song song={song} set={(news) => (set(news), ("file" in news || "link" in news) && setTrouble(null))} bad={trouble?.field} links={home} most={most} wait={!me} us={noLimit(me)} />
             {chosen && (
               <div className="step">
                 <span className="n">3</span>

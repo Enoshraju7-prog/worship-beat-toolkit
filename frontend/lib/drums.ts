@@ -23,8 +23,8 @@ const kit: Record<string, Hit> = { k: kick, s: snare, h: hat, c: crash, r: ride,
 
 const single = new Map<string, AudioBuffer>();
 /** one drum, once: now, or at a moment of the clock of the sound system */
-export function strike(who: string, at = 0) {
-  const ctx = speakers(), src = ctx.createBufferSource();
+export function strike(who: string, at = 0, ctx = speakers()) {
+  const src = ctx.createBufferSource();
   if (!single.has(who)) {
     const b = new AudioBuffer({ numberOfChannels: 1, length: RATE * 1.7, sampleRate: RATE });
     kit[who](b.getChannelData(0), 0, 0.8);
