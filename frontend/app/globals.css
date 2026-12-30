@@ -269,7 +269,7 @@ textarea.field { font: inherit; color: var(--ink); resize: vertical; }
 
 /* ---------- the private page for YouTube links ---------- */
 .us { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: 28px 32px; align-items: start; padding: 26px 0 60px; } .us:not(:has(.room)) .us-main { align-self: center; } .us .demo { position: sticky; top: 20px; }
-.us-main { max-width: none; padding: 0; } .hello { display: grid; gap: 14px; } .hello h1 { font-size: clamp(33px, 4.6vw, 54px); max-width: none; } .hello .kicker { display: flex; gap: 12px; align-items: center; font-weight: 600; color: var(--muted); } .kicker [lang="te"] { padding: 3px 11px 1px; border-radius: 99px; background: var(--fill); color: var(--fill-t); font-size: 15px; line-height: 1.6; } .us .lede { margin: 0; }
+.us-main { max-width: none; padding: 0; } .hello { display: grid; gap: 14px; } .hello h1 { font-size: clamp(33px, 4.6vw, 54px); max-width: none; } .hello .kicker { font-weight: 600; color: var(--muted); } .us .lede { margin: 0; }
 .us:has(.pack) { grid-template-columns: minmax(0, 1fr); } .us:has(.pack) :is(.hello, .demo) { display: none; } .us .list { gap: 18px; }
 .us .form { display: block; } .room { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; } .room[hidden] { display: none; }
 .seg.wide { display: grid; grid-template-columns: 1fr 1fr; }
