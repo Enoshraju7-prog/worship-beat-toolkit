@@ -55,7 +55,6 @@ const Bass = () => (
     <circle cx={KICK.x} cy={KICK.y - 9} r="117" fill="url(#k-wood)" className="k-edge" />
     <circle cx={KICK.x} cy={KICK.y} r="120" fill="url(#k-wood)" className="k-edge" /><circle cx={KICK.x} cy={KICK.y} r="113" className="k-inlay" />
     <circle cx={KICK.x} cy={KICK.y} r="106" fill="url(#k-front)" className="k-edge" />
-    <path d={`M${KICK.x} ${KICK.y - 58}V${KICK.y + 58}M${KICK.x - 34} ${KICK.y - 22}H${KICK.x + 34}`} className="k-cross" />
     {[23, 67, 113, 157, 203, 247, 293, 337].map((a) => <rect key={a} x="-4" y="-124" width="8" height="19" rx="3" transform={`translate(${KICK.x} ${KICK.y}) rotate(${a})`} className="k-steel k-edge" />)}
     <Ring o={{ ...KICK, rx: 104, ry: 104 }} />
   </>
@@ -83,11 +82,13 @@ const MOVES: Record<string, [Keyframe[], number]> = {
 
 /** a church window with a round top, around the middle x, standing on y */
 const arch = (x: number, y: number, w: number, h: number) => `M${x - w / 2} ${y}V${y - h + w / 2}A${w / 2} ${w / 2} 0 0 1 ${x + w / 2} ${y - h + w / 2}V${y}Z`;
+/** what divides it: a post, two small arches, and a round window above them. No bars cross each other: the drawings show no cross */
+const bars = (x: number, y: number, w: number, h: number) => { const s = y - h + w / 2, a = w / 4, o = r1(w * 0.145); return `M${x} ${y}V${s}M${x - w / 2} ${s}a${a} ${a} 0 0 1 ${w / 2} 0a${a} ${a} 0 0 1 ${w / 2} 0M${r1(x - o)} ${r1(s - w / 3)}a${o} ${o} 0 1 1 ${2 * o} 0a${o} ${o} 0 1 1 ${-2 * o} 0`; };
 const WINDOWS = [[380, 330, 176, 306], [132, 330, 112, 244], [628, 330, 112, 244]];
 const Room = () => (
   <g aria-hidden="true">
     <rect width="760" height="520" fill="url(#r-wall)" /><rect y="404" width="760" height="116" fill="url(#r-floor)" /><path d="M0 404H760" className="r-skirt" />
-    <g className="far">{WINDOWS.map(([x, y, w, h]) => <g key={x}><path d={arch(x, y + 6, w + 18, h + 15)} className="r-frame" /><path d={arch(x, y, w, h)} fill="url(#r-glass)" /><path d={`M${x} ${y}V${y - h}M${x - w / 2} ${y - h * 0.34}H${x + w / 2}M${x - w / 2} ${y - h * 0.64}H${x + w / 2}`} className="r-bars" /></g>)}</g>
+    <g className="far">{WINDOWS.map(([x, y, w, h]) => <g key={x}><path d={arch(x, y + 6, w + 18, h + 15)} className="r-frame" /><path d={arch(x, y, w, h)} fill="url(#r-glass)" /><path d={bars(x, y, w, h)} className="r-bars" /></g>)}</g>
     <ellipse className="glow" cx="380" cy="230" rx="330" ry="250" fill="url(#r-glow)" />
     {WINDOWS.map(([x, , w]) => { const to = 380 + (x - 380) * 1.12; return <path key={x} d={`M${r1(x - w / 2)} 407H${r1(x + w / 2)}L${r1(to + w * 0.62)} 520H${r1(to - w * 0.62)}Z`} fill="url(#r-beam)" />; })}
     <ellipse cx="380" cy="470" rx="338" ry="34" className="r-rug" /><ellipse cx="380" cy="470" rx="316" ry="28" className="r-rug-line" />

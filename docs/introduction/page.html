@@ -34,9 +34,9 @@ svg { display: block; width: 100%; height: auto; flex: none; } svg text { font-f
 
 /* the drum kit of the website, in its morning colours */
 .kit { --r-wall-1: #efe5cf; --r-wall-2: #e9dcc0; --r-floor-1: #d9c7a3; --r-floor-2: #e6d8ba; --r-glass-1: #fff9e6; --r-glass-2: #fde9ab; --r-light: #fff6d6; --r-frame: #dccba8; --r-bar: #d3bf97; --r-rug: #54699f; --r-shade: rgba(40,28,8,.3); --glow: .75;
-  --k-wood-1: #6c86f2; --k-wood-2: #2f4fd8; --k-wood-3: #1c2f8f; --k-steel: #d6cfbf; --k-steel-2: #a89f8c; --k-head-1: #fffdf7; --k-head-2: #ece3cf; --k-brass-1: #ffdf8c; --k-brass-2: #e3a52e; --k-under: #a8741a; --k-line: #141414; --k-edge: 1.9px; --k-mark: #2f4fd8; }
+  --k-wood-1: #6c86f2; --k-wood-2: #2f4fd8; --k-wood-3: #1c2f8f; --k-steel: #d6cfbf; --k-steel-2: #a89f8c; --k-head-1: #fffdf7; --k-head-2: #ece3cf; --k-brass-1: #ffdf8c; --k-brass-2: #e3a52e; --k-under: #a8741a; --k-line: #141414; --k-edge: 1.9px; }
 .k-line { stroke: var(--k-line); } .k-steel-line { stroke: var(--k-steel); } .k-steel { fill: var(--k-steel); } .k-edge { stroke: var(--k-line); stroke-width: var(--k-edge); } .k-inlay { stroke: var(--k-brass-1); stroke-width: 1.8px; opacity: .8; }
-.k-brass-under { fill: var(--k-under); } .k-groove { stroke: var(--k-under); stroke-width: .8px; opacity: .5; } .k-cross { stroke: var(--k-mark); stroke-width: 9px; stroke-linecap: butt; }
+.k-brass-under { fill: var(--k-under); } .k-groove { stroke: var(--k-under); stroke-width: .8px; opacity: .5; }
 .k-wood { stroke: #dfae6d; } .k-bead { fill: #ebc083; stroke: var(--k-line); stroke-width: 1.4px; } .r-frame { fill: var(--r-frame); } .r-bars { stroke: var(--r-bar); stroke-width: 3.4px; } .r-skirt { stroke: var(--r-frame); stroke-width: 5px; }
 .r-rug { fill: var(--r-rug); opacity: .9; } .r-rug-line { stroke: var(--k-brass-1); stroke-width: 1.6px; opacity: .55; } .r-shade { fill: var(--r-shade); } .glow { opacity: var(--glow); } .ring { display: none; }
 
@@ -91,7 +91,7 @@ svg { display: block; width: 100%; height: auto; flex: none; } svg text { font-f
 .sheet { position: relative; flex: 1; border: 2.5px solid var(--ink); border-radius: 6px; box-shadow: 5px 5px 0 var(--ink); background: var(--plan); overflow: hidden; }
 .sheet::before { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--plan-grid) 1px, transparent 1px) 0 0 / 100% 15px, linear-gradient(90deg, var(--plan-grid) 1px, transparent 1px) 0 0 / 15px 100%; }
 .drawing { position: absolute; left: 0; top: 0; --k-edge: 2.4px; } .drawing text { font: 400 14px "Architects Daughter", cursive; fill: var(--plan-line); }
-.drawing :is(.near, .part) :is(path, ellipse, circle, rect) { fill: var(--plan); stroke: var(--plan-line); } .drawing .near .k-line { stroke: var(--plan-line); fill: none; } .drawing .near .k-steel-line { stroke: var(--plan); fill: none; } .drawing .near .k-groove, .drawing .near .k-inlay { fill: none; opacity: .55; stroke-width: 1.4px; } .drawing .near .k-cross { stroke: var(--plan-line); stroke-width: 9px; } .drawing .near .k-steel { stroke-width: 2px; }
+.drawing :is(.near, .part) :is(path, ellipse, circle, rect) { fill: var(--plan); stroke: var(--plan-line); } .drawing .near .k-line { stroke: var(--plan-line); fill: none; } .drawing .near .k-steel-line { stroke: var(--plan); fill: none; } .drawing .near .k-groove, .drawing .near .k-inlay { fill: none; opacity: .55; stroke-width: 1.4px; } .drawing .near .drawing .near .k-steel { stroke-width: 2px; }
 .drawing .part [fill^="url"] { stroke-width: 2.4px; } .drawing .stick .k-wood { stroke: var(--plan); }
 .drawing .thin { opacity: .5; } .drawing .thin .r-frame, .drawing .thin [fill^="url"] { fill: none; stroke: var(--plan-line); stroke-width: 1.8px; } .drawing .thin .r-bars { stroke: var(--plan-line); stroke-width: 1.5px; } .drawing .r-rug { fill: none; stroke: var(--plan-line); stroke-width: 1.8px; stroke-dasharray: 9 8; opacity: .6; } .drawing .mask { fill: var(--plan); }
 .block { position: absolute; right: 13px; bottom: 13px; width: 294px; border: 2px solid var(--plan-line); background: var(--plan); color: var(--plan-line); display: grid; grid-template-columns: 84px 1fr; font: 400 15.5px/1.25 "Architects Daughter", cursive; }
@@ -103,7 +103,7 @@ svg { display: block; width: 100%; height: auto; flex: none; } svg text { font-f
   --bg: #131211; --card: #1b1a18; --ink: #fcfcfc; --text: #cbc8c2; --muted: #a3a19d; --rule: #2b2925; --main: #f5c451; --beat: #20253d; --beat-t: #b9c4ff; --beat-on: #b9c4ff; --fill: #2e2613; --fill-t: #f5c451; --fill-on: #f5c451; --end: #292142; --end-t: #c9bcff; --end-on: #c9bcff; --good: #10291d; --good-t: #7be0a8;
   --plan: #1b1a18; --plan-line: #f0d698; --plan-grid: rgba(245,196,81,.07); --plan-thin: rgba(240,214,152,.4); --soft: #46549c; --strike: #f5c451; }
 .dark .kit { --r-wall-1: #131211; --r-wall-2: #2a241c; --r-floor-1: #1d1914; --r-floor-2: #171411; --r-glass-1: #6b4c1d; --r-glass-2: #d99a3a; --r-light: #f0b45a; --r-frame: #37301f; --r-bar: #3d321f; --r-rug: #20253d; --r-shade: rgba(0,0,0,.5); --glow: .42;
-  --k-wood-1: #7486d6; --k-wood-2: #35427f; --k-wood-3: #1b2145; --k-steel: #a39c8e; --k-steel-2: #5d574c; --k-head-1: #f3ead7; --k-head-2: #cdbf9f; --k-brass-1: #f7d685; --k-brass-2: #b98225; --k-under: #6e4a12; --k-line: #12100d; --k-edge: 1.3px; --k-mark: #35427f; }
+  --k-wood-1: #7486d6; --k-wood-2: #35427f; --k-wood-3: #1b2145; --k-steel: #a39c8e; --k-steel-2: #5d574c; --k-head-1: #f3ead7; --k-head-2: #cdbf9f; --k-brass-1: #f7d685; --k-brass-2: #b98225; --k-under: #6e4a12; --k-line: #12100d; --k-edge: 1.3px; }
 .dark h1, .dark h2, .dark h3 { letter-spacing: -.02em; }
 .dark h1 em { background: none; border: 0; box-shadow: none; padding: 0; transform: none; color: var(--fill-on); } .dark .cover h1 em { padding: 0; margin-top: 0; }
 .dark :is(.card, .pad, .tag, .make i, .make div:last-child, .kinds i, .no s, .sheet, .cover > svg), .dark :is(.count, .boxes, .way) li::before { border-width: 0; box-shadow: none; }

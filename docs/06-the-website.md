@@ -348,4 +348,6 @@ They show what the tool does, so that nobody has to read much. All of them are d
 | Draw your own beat | eight steps, four drums. *Send this beat* puts the beat into the link (`#beat=…`), *Save as WAV* makes one bar that loops | `components/beat.tsx`, `lib/groove.ts` |
 | The page moves with your own song | the page listens to the pads that are playing and finds the kick and the snare | `useEar` in `components/pack.tsx` |
 
+No drawing shows a cross, also not in the bars of the windows. That is a decision of the owner, so please keep it that way.
+
 On a computer the keys Q W E, A S D and Z X C play the nine demo pads. Who has asked their device for less motion sees everything without the movement.
