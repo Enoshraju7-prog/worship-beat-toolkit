@@ -61,13 +61,14 @@ def main(names):
         print(f"\n{f.name}  {order['name'] or 'A song'}  ({'without voice' if r['want'] == 'track' else 'beats'})")
         print(f"  visitor:  {', '.join(r['wrong']) or '-'}{'. ' + r['words'] if r['words'] else ''}{'. The visitor ' + corrected(old) if corrected(old) else ''}")
         print(f"  website:  {r.get('said') or (str(old.get('bpm', '')) + ' BPM' if r['want'] == 'pads' and old else 'music without the voice')}")
-        if not song:
+        if not song and not order.get("video"):
             print("  now:      the song itself did not arrive")
             continue
-        s = Song(order["start"], order["end"] or None, order["name"], want=r["want"], skip=order.get("skip") or 0)
+        s = Song(order["start"], order["end"] or None, order["name"], want=r["want"], skip=order.get("skip") or 0,
+                 link=None if song else "https://www.youtube.com/watch?v=" + order["video"])
         with tempfile.TemporaryDirectory() as t:
             try:
-                s.from_file(shutil.copy(song, os.path.join(t, song.name)))       # a copy, because the engine deletes the file it reads
+                s.from_link() if not song else s.from_file(shutil.copy(song, os.path.join(t, song.name)))       # a copy, because the engine deletes the file it reads
             except Refused as e:
                 print(f"  now:      {e}")
                 continue

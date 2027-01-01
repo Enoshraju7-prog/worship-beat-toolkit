@@ -1,5 +1,5 @@
 // The private page: only the owner and friends can order, only the helper can work, and nobody empties the store by asking.
-import { ask, google, world } from "./setup.ts";
+import { ask, google, keep, world } from "./setup.ts";
 import assert from "node:assert/strict";
 import { beforeEach, describe, test } from "node:test";
 
@@ -219,6 +219,60 @@ describe("the private page", () => {
     const codes = [];
     for (let i = 0; i < 22; i++) codes.push((await order()).code);
     assert.deepEqual(codes.slice(-3), [200, 429, 429]);
+  });
+});
+
+describe("a report from the private page", () => {
+  const DONE = { name: "Song 90", bpm: 90, end: 4440 };
+  /** a song that the Mac has finished */
+  const finished = async (more: object = {}) => {
+    const { id } = await order(more);
+    await mac({});
+    keep(id), await mac({ id, ...DONE });
+    return id;
+  };
+  const say = (id: string, more: object = {}) => ask(us, { do: "report", id, wrong: ["loop", "nonsense"], words: " The loop of pad 1 jumps. ", ...more });
+  const all = async () => (await signIn("owner"), (await ask(reports)).all as Record<string, any>[]);
+
+  test("keeps the words and the finished file, and nobody has to send the song", async () => {
+    const id = await finished(), r = await say(id);
+    assert.deepEqual([r.code, r.open, r.sound, r.beat], [200, 1, undefined, undefined]);
+    assert.deepEqual(world.files.get(`reports/${id}/beat`), world.files.get(`songs/${id}`));
+    assert.ok((await list()).songs[0].report.at, "the list shows it, so nobody reports it twice");
+    const [one] = await all();
+    assert.deepEqual([one.id, one.us, one.urgent, one.wrong, one.words, one.order.video, one.order.start, one.result.bpm], [id, true, undefined, ["loop"], "The loop of pad 1 jumps.", "abcdefghijk", 3835, 90]);
+  });
+  test("a very urgent one comes first, and the others are counted together", async () => {
+    const urgent = await finished(), second = await finished();
+    assert.equal((await say(urgent, { urgent: true })).open, 1);
+    assert.equal((await say(second)).open, 2);
+    assert.equal((await say(second, { words: "I know it better now." })).open, 2, "a song counts once");
+    assert.deepEqual((await all()).map((r) => [r.id, r.urgent]), [[urgent, true], [second, undefined]]);
+  });
+  test("after the repair it does not count any more, and the song can be made again", async () => {
+    const id = await finished();
+    await say(id), await signIn("owner");
+    assert.equal((await ask(reports, { do: "fixed", id })).code, 200);
+    assert.deepEqual([(await all())[0].fixed, !!(await list()).songs[0].report.fixed], [true, true]);
+    assert.equal((await ask(us, { do: "again", id })).code, 200);
+    assert.equal((await list()).songs[0].report, undefined);
+    await mac({}), await mac({ id, ...DONE });
+    assert.equal((await say(id)).open, 1, "still wrong: it waits again");
+    assert.equal((await all())[0].fixed, false);
+  });
+  test("a song that failed can be reported without a word, a finished one cannot", async () => {
+    const { id } = await order();
+    await mac({}), await mac({ id, error: "There are no drums in this part." });
+    assert.equal((await say(id, { wrong: [], words: "" })).code, 200);
+    assert.equal((await all())[0].said, "There are no drums in this part.");
+    assert.equal((await say(await finished(), { wrong: [], words: " " })).code, 400);
+  });
+  test("is only for the owner and friends, and only for a song in the list", async () => {
+    const id = await finished();
+    assert.equal((await say("beats-000000000000000000")).code, 404);
+    await signIn("stranger");
+    assert.equal((await say(id)).code, 403);
+    assert.equal([...world.files.keys()].some((f) => f.startsWith("reports/")), false);
   });
 });
 

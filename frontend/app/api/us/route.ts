@@ -1,9 +1,11 @@
 import { random, songId } from "@/lib/keys.ts";
 import { wrongPart } from "@/lib/part.ts";
 import { elsewhere, foreign, isId, read, reply } from "@/lib/reply.ts";
+import { heard } from "@/lib/report.ts";
+import { keepReport } from "@/lib/reports.ts";
 import { arrived, linkToFetch, linkToSend } from "@/lib/store.ts";
 import { LONGEST_US, videoId } from "@/lib/time.ts";
-import { DAYS, add, again, drop, helperSeen, look, progress, room } from "@/lib/us.ts";
+import { DAYS, add, again, drop, helperSeen, look, progress, reported, room } from "@/lib/us.ts";
 import { isOneOfUs } from "@/lib/visitor.ts";
 
 const NO = () => reply({ error: "This page is private. Sign in with your own Google account." }, 403);
@@ -44,6 +46,15 @@ export async function POST(req: Request) {
       const speed = Number(b.speed ?? 1), move = Number(b.move ?? 0);
       if (![0.5, 1, 2].includes(speed) || !Number.isInteger(move) || Math.abs(move) > 5) return reply({ error: "That is not possible." }, 400);
       return (await again(b.id, speed, move)) ? reply({ ok: true }) : reply({ error: "This song is not in the list any more." }, 404);
+    }
+    if (b.do === "report") {
+      const e = (await look()).all.find((e) => e.id === b.id), said = e && (heard(b, e.want) ?? (e.made ? null : { wrong: [], words: "" })), urgent = b.urgent === true;
+      if (!e) return reply({ error: "This song is not in the list any more." }, 404);
+      if (!said) return reply({ error: "First say what is wrong." }, 400);
+      const { start, end, video, skip, made, want } = e, name = made?.name ?? e.name;
+      const kept = await keepReport({ id: e.id, at: Date.now(), us: true, ...(urgent && { urgent }), want, ...said, said: made ? undefined : e.error, order: { start, end: made?.end ?? end, name, video, skip }, result: made && { name, bpm: made.bpm, speed: made.speed, move: made.move } });
+      if (!kept) return reply({ error: "There are very many reports already. Let us repair those first." }, 503);
+      return await reported(e.id, urgent), reply({ open: kept.open });
     }
     if (b.do === "open") return (await look()).all.find((e) => e.id === b.id)?.made ? reply({ file: await linkToFetch(b.id) }) : reply({ error: "This song is not finished yet." }, 409);
     return reply({ error: "Please use the page itself." }, 400);

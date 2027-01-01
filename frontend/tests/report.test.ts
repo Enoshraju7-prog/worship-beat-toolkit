@@ -80,4 +80,12 @@ test("only the owner sees, hears and deletes them", async () => {
   assert.equal((await ask(reports, { do: "delete", id: s.id })).code, 200);
   assert.deepEqual((await ask(reports)).all, []);
 });
+test("a stranger cannot make it urgent, and does not hear how many reports there are. The owner can", async () => {
+  const s = await song(), r = await say(s, { urgent: true });
+  assert.deepEqual([r.code, r.open], [200, undefined]);
+  owner();
+  assert.equal((await ask(reports)).all[0].urgent, undefined);
+  assert.equal((await say(s, { urgent: true })).open, 1);
+  assert.equal((await ask(reports)).all[0].urgent, true);
+});
 test("the days on the page are the days in the store", () => assert.ok(DAYS >= 30 && DAYS <= 60)); // above 60 the store counts it twice
