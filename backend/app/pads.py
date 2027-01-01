@@ -4,6 +4,7 @@ import numpy as np
 PLACES = 48                      # places in a bar
 BODY = [0, 1, 2, 3, 6, 7, 8, 9]  # kick, toms, body and snare, without sticks and cymbals
 EVEN = ((0.55, -0.17), (0.45, -0.25), (0.0, -1.0))          # how even a beat must be. If nothing is, the next step takes the best there is
+OWN = 0.9                        # no two bars of a live drummer are the same. There a beat is even if it is nearly as even as the song usually is
 
 
 # --------------------------------------------------------------
@@ -167,17 +168,30 @@ def same_beat(p, q):
     return max(float(alike(x, np.roll(y, k, 0)).mean()) for k in (0, 1))
 
 
-def first_bars(bars, parts, fills):
-    """with a 2-bar pattern: which of the two bars is the first one? A new phrase starts right after a filler"""
-    run = np.cumsum([not b["joined"] for b in bars])
-    for p in parts:
-        w = np.zeros(2)
-        for f in fills:
-            if run[f["end"] - 1] == run[p.a]:
-                far = 0 if p.a <= f["end"] <= p.b else min(abs(f["end"] - p.a), abs(f["end"] - p.b))
-                w[f["end"] % 2] += f["power"] * np.exp(-far / 12)
-        w[p.a % 2] += 0.12
-        p.first = int(np.argmax(w))
+def first_bars(H, bars, parts, fills):
+    """a beat of 2 bars: which of them is the first one? The bar with the strong kick on beat 1. All parts of a song are decided together:
+    if one pad began with the other bar, the beat would jump by one bar on the way from pad to pad"""
+    halves = np.stack([[np.median(H[[i for i in range(p.a, p.b) if i % 2 == r] or [p.a]], 0) for r in (0, 1)] for p in parts])
+    kick = halves[:, :, :2, :3].sum((2, 3))                    # kick and low drum at the very start of the bar
+    pull = (kick[:, 0] - kick[:, 1]) / (kick.sum(1) + 0.15 * kick.max() + 1e-9)          # above 0: the bars with an even number are the first ones
+    for j, p in enumerate(parts):
+        near = [(0 if p.a <= f["end"] <= p.b else min(abs(f["end"] - p.a), abs(f["end"] - p.b)), f) for f in fills]
+        hint = sum((1 if f["end"] % 2 == 0 else -1) * f["power"] * np.exp(-far / 12) for far, f in near)             # a phrase often starts after a filler
+        pull[j] += 0.15 * np.tanh(hint) + 0.03 * (1 if p.a % 2 == 0 else -1)
+    same = np.array([[float(alike(x, y).mean() - alike(x, y[::-1]).mean()) for y in halves] for x in halves])       # above 0: both parts count the same way
+    long = np.array([min(p.b - p.a, 16) for p in parts], float)
+    np.fill_diagonal(same, 0)
+    def best(way):
+        for _ in range(12):
+            old = way.copy()
+            for j in range(len(parts)):
+                way[j] = 1 if pull[j] + 6 * (same[j] * long * way).sum() / long.sum() >= 0 else -1
+            if (way == old).all():
+                break
+        return float((long * pull * way).sum() + 3 * (way * long) @ same @ (way * long) / long.sum()), way
+    _, way = max((best(w) for w in (np.where(pull >= 0, 1, -1), np.ones(len(parts), int), -np.ones(len(parts), int))), key=lambda v: v[0])
+    for p, w in zip(parts, way):
+        p.first = 0 if w > 0 else 1
 
 
 def likeness(H, parts):
@@ -262,7 +276,7 @@ def choose(bars, d, bpm, pulses=4, most=7, count=None):
     cuts = tidy(split_song(H, bars, odd, 2 if pairs > 0.25 else 1), H, odd, bars)
     parts = [Part(a, b, H, odd, pattern_length(S, odd, a, b)) for a, b in cuts if b > a]
     fills = [f for p in parts for f in fills_in(p, bars)]
-    first_bars(bars, parts, fills)
+    first_bars(H, bars, parts, fills)
     exact = float(np.median(np.concatenate([[p.usual] * (p.b - p.a) for p in parts])))
     like = likeness(H, parts)
     n = beat_bars(bar)
@@ -283,7 +297,7 @@ def choose(bars, d, bpm, pulses=4, most=7, count=None):
             best.update(part=j, good=float(good))
             loops.append(best)
     for step, (usual, worst) in enumerate(EVEN):
-        fine = [w for w in loops if parts[w["part"]].usual > usual and w["worst"] > worst]
+        fine = [w for w in loops if parts[w["part"]].usual > min(usual, OWN * exact) and w["worst"] > worst]
         if fine:
             break
     if not fine:
@@ -291,7 +305,7 @@ def choose(bars, d, bpm, pulses=4, most=7, count=None):
 
     # take the beats that together describe most of the song
     weight = np.where(odd > 0.045, 0.3, 1.0)
-    have = np.full(len(bars), max(0.45, exact - 0.35))
+    have = np.full(len(bars), min(max(0.45, exact - 0.35), 0.7 * exact))
     picked, left = [], fine
     while left and len(picked) < most:
         gain = [float((weight * np.maximum(0, like[:, w["part"]] - have)).sum() * w["good"] ** 1.5) for w in left]
