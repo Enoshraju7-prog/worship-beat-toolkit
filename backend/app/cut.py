@@ -1,10 +1,13 @@
 """Cut the chosen bars out of the drum track with the exact length the app expects, number the pads and check them."""
 import numpy as np
-from scipy.signal import resample_poly
+from scipy.ndimage import minimum_filter1d
+from scipy.signal import lfilter
 
 SR = 44100
 LEAD = 0.014                     # every pad starts 14 ms before the beat, so that the first hit is complete
 CROSS = 441                      # 10 ms: the end of a loop flows into its own start
+PEAK = 10 ** (-1 / 20)           # no hit is louder than 1 dB below the most a file can hold
+LOUD, LIFT = -13.5, 3.0          # so loud is the loudest beat of every song (in LUFS, the measure of radio and streaming), but never lifted by more than 3 dB
 
 
 # --------------------------------------------------------------
@@ -44,15 +47,54 @@ def first_attack(x, t):
 # --------------------------------------------------------------
 # Step 3: Cut one pad, so that its end flows into its start
 # --------------------------------------------------------------
-def stretch(x, a, b, frames):
-    """x from a to b (samples, may be fractions), fitted to a number of frames"""
-    pos = a + (b - a) * np.arange(frames) / frames
-    lo, hi = max(int(np.floor(a)) - 64, 0), min(int(np.ceil(b)) + 64, len(x))
-    y = resample_poly(x[lo:hi], 4, 1, axis=0)                  # four times finer, then straight lines: no audible loss
-    at = (pos - lo) * 4
-    i = np.clip(np.floor(at).astype(int), 0, len(y) - 2)
-    f = (at - i)[:, None]
-    return (y[i] * (1 - f) + y[i + 1] * f).astype("f4")
+def hits_in(d, a, b, apart=0.05):
+    """where the hits between a and b (seconds) begin. The strong ones are found first, so that no small noise can hide them"""
+    v = np.convolve(d.all, np.ones(3) / 3, "same")
+    i, j = max(int(a * d.rate), 3), min(int(b * d.rate), len(v) - 4)
+    if j <= i:
+        return np.zeros(0)
+    least, out = 0.18 * np.percentile(v[i:j], 97), []
+    tops = [k for k in range(i, j) if v[k] > least and v[k] == v[k - 3:k + 4].max()]
+    for k in sorted(tops, key=lambda k: -v[k]):
+        if all(abs(k - q) > apart * d.rate for q in out):
+            out.append(k)
+    return np.sort(out) / d.rate - 0.007                       # the sound rises for a moment before it is strongest
+
+
+def mend(hit, need, calm=0.022, fade=353, most=529):
+    """one hit with its echo, made a little shorter or longer. The start stays as it is. Further back, where two moments sound alike, a few
+    milliseconds are left out or played twice. So the drum keeps its pitch, which it would lose if the recording ran faster or slower"""
+    while len(hit) != need:
+        have = len(hit)
+        step = int(np.clip(have - need, -most, most))          # above 0: leave out, below 0: play twice
+        first = max(min(int(calm * SR), have // 3), -step)
+        last = have - fade - max(step, 0) - 88
+        if last <= first:                                      # too short for that
+            at = np.arange(need) * (have - 1) / max(need - 1, 1)
+            i = np.clip(at.astype(int), 0, have - 2)
+            f = (at - i)[:, None]
+            return (hit[i] * (1 - f) + hit[i + 1] * f).astype("f4")
+        k = np.arange(first, last, 12)
+        window = np.lib.stride_tricks.sliding_window_view(hit, fade, 0)[:, :, ::4]
+        here, there = window[k], window[k + step]
+        k = int(k[int(np.argmin(((here - there) ** 2).sum((1, 2)) + 0.05 * (here ** 2 + there ** 2).sum((1, 2))))])
+        f = (np.sin(np.linspace(0, np.pi / 2, fade + 2)[1:-1]) ** 2)[:, None].astype("f4")
+        hit = np.concatenate([hit[:k], hit[k:k + fade] * (1 - f) + hit[k + step:k + step + fade] * f, hit[k + step + fade:]])
+    return hit
+
+
+def on_the_clock(x, a, b, beats, frames, d):
+    """what a live drummer played from a to b (samples), put on an exact speed. beats: the drummer's own beats from a to b, in samples. Every hit
+    moves as a whole, and stays as early or as late inside its beat as it was played"""
+    clock = np.linspace(0, frames, len(beats))
+    t = hits_in(d, a / SR + 0.03, b / SR - 0.03) * SR
+    cuts = np.concatenate([[a], t, [b]]).astype(int)
+    outs = np.round(np.interp(cuts, beats, clock)).astype(int)
+    outs[0], outs[-1] = 0, frames
+    keep = np.r_[True, (np.diff(cuts) > 300) & (np.diff(outs) > 300)]
+    keep[-1] = True
+    cuts, outs = cuts[keep], outs[keep]
+    return np.concatenate([mend(x[i:j], n - m) for i, j, m, n in zip(cuts, cuts[1:], outs, outs[1:])])
 
 
 class Cutter:
@@ -87,10 +129,12 @@ class Cutter:
             clip = x[s:s + frames].copy()
             before = x[max(s - CROSS, 0):s]
         else:
-            b = (inside[-1]["b"] + shift - lead) * SR + tail * self.true * SR
-            pull = (b - a) / frames - 1
-            clip = stretch(x, max(a, 0), min(b, len(x) - 1), frames)
-            before = x[max(int(a) - CROSS, 0):max(int(a), 0)]
+            beats = np.concatenate([b["beats"][:-1] for b in inside] + [[inside[-1]["b"]]])
+            beats = np.append(beats, inside[-1]["b"] + np.arange(1, tail * self.pulses + 1) * self.true / self.pulses)
+            beats = np.clip((beats + shift - lead) * SR, 0, len(x) - 1)
+            pull = (beats[-1] - beats[0]) / frames - 1
+            clip = on_the_clock(x, int(beats[0]), int(beats[-1]), beats, frames, self.d)
+            before = x[max(int(beats[0]) - CROSS, 0):int(beats[0])]
         if len(clip) < frames:
             clip = np.vstack([clip, np.zeros((frames - len(clip), 2), "f4")])
         if loop and len(before) == CROSS:
@@ -107,7 +151,28 @@ class Cutter:
 
 
 # --------------------------------------------------------------
-# Step 4: Cut and number all pads
+# Step 4: Every song equally loud
+# --------------------------------------------------------------
+def loudness(x):
+    """how loud it sounds to a person, in LUFS (ITU-R BS.1770): deep tones count less than high ones"""
+    y = lfilter([1.5308412, -2.65098, 1.16907908], [1, -1.66365511, 0.71259543], x, axis=0)
+    y = lfilter([1, -2, 1], [1, -1.98916967, 0.98919904], y, axis=0)
+    return float(-0.691 + 10 * np.log10((y ** 2).mean(0).sum() + 1e-12))
+
+
+def louder(clip, gain, loop, near=882):
+    """the same gain everywhere. Only a single hit that would go over the top is turned down for a moment, 20 ms on both sides"""
+    need = np.minimum(1, PEAK / np.maximum(np.abs(clip).max(1) * gain, 1e-9))
+    if need.min() < 1:
+        edge = "wrap" if loop else "edge"
+        k = np.hanning(2 * near + 3)[1:-1]
+        low = minimum_filter1d(need, 2 * near + 1, mode="wrap" if loop else "nearest")
+        need = np.convolve(np.pad(low, near, mode=edge), k / k.sum(), "valid")
+    return (clip * (gain * need)[:, None]).astype("f4")
+
+
+# --------------------------------------------------------------
+# Step 5: Cut and number all pads
 # --------------------------------------------------------------
 def first_hit(clip):
     """milliseconds until the first hit reaches half of the peak of the first beat, and how full the first 30 ms are"""
@@ -148,10 +213,11 @@ def cut(x, g, c, columns, offset=0.0, again=None):
     for p in pads:
         p["rms"] = float(np.sqrt((p["clip"] ** 2).mean()))
     top = max(p["rms"] for p in beats)
-    peak = max(float(np.abs(p["clip"]).max()) for p in pads)
-    gain = 10 ** (-1 / 20) / max(peak, 1e-9)
+    gain = PEAK / max(max(float(np.abs(p["clip"]).max()) for p in pads), 1e-9)      # one gain for all pads, so a soft part of the song stays soft
+    lift = LOUD - max(loudness(p["clip"] * gain) for p in beats)
+    gain *= 10 ** (min(max(lift, 0), LIFT) / 20)
     for p in pads:
-        p["clip"] = (p["clip"] * gain).astype("f4")
+        p["clip"] = louder(p["clip"], gain, p["kind"] == "beat")
         p["level"] = round(20 * np.log10(p["rms"] / top + 1e-9), 1)
         p["word"] = words(p["level"])
         p["seconds"] = len(p["clip"]) / SR

@@ -174,9 +174,9 @@ def bar_pulses(parts, down, bpm):
 # --------------------------------------------------------------
 # Step 3: Follow the beats through the whole song
 # --------------------------------------------------------------
-def follow_beats(beat, bpm, jump=6.0, widest=0.08, turn=0.03):
+def follow_beats(beat, bpm, jump=6.0, widest=0.1, turn=0.03):
     """a time for every beat of the song. A band without a click speeds up and slows down, so every beat has a place and a speed of its own. The speed
-    changes little from beat to beat and stays within 8 % of the average; it slips only when many beats agree on it"""
+    changes little from beat to beat and stays within 10 % of the average; it slips only when many beats agree on it"""
     B = 60 / bpm
     n = max(int(round(B / 0.005)), 40)                        # places inside one beat, about 5 ms apart
     total = len(beat) / FPS
@@ -224,7 +224,7 @@ def follow_beats(beat, bpm, jump=6.0, widest=0.08, turn=0.03):
 
 def unbroken(times, B, least=8):
     """cut the list where a beat does not follow the one before it"""
-    cuts = np.flatnonzero(np.abs(np.diff(times) / B - 1) >= 0.1) + 1
+    cuts = np.flatnonzero(np.abs(np.diff(times) / B - 1) >= 0.14) + 1
     return [r for r in np.split(times, cuts) if len(r) >= least]
 
 

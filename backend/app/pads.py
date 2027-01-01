@@ -4,6 +4,9 @@ import numpy as np
 PLACES = 48                      # places in a bar
 BODY = [0, 1, 2, 3, 6, 7, 8, 9]  # kick, toms, body and snare, without sticks and cymbals
 EVEN = ((0.55, -0.17), (0.45, -0.25), (0.0, -1.0))          # how even a beat must be. If nothing is, the next step takes the best there is
+HEARD = 0.2                      # drums 14 dB softer than usual in this song are only a trace of other instruments
+CALM = 0.1                       # smaller changes than this share of a bar are not another beat
+ROUGH = 0.5                      # below this the bars of a song have so little in common that we tell the listener
 OWN = 0.9                        # no two bars of a live drummer are the same. There a beat is even if it is nearly as even as the song usually is
 
 
@@ -61,6 +64,23 @@ def oddness(S, reach=12, top=4):
     return usual - sup, sup
 
 
+def numbers(bars):
+    """the number of every bar. Where the bar line has a hole, the missing bars count too"""
+    n = [0]
+    for a, b in zip(bars, bars[1:]):
+        n.append(n[-1] + max(1, round((b["a"] - a["a"]) / (a["b"] - a["a"]))))
+    return np.array(n)
+
+
+def in_twos(S, odd, reach=5):
+    """does the beat of this song repeat every bar or every 2 bars? Asked around every bar, and most of them decide"""
+    n = len(S) - 2
+    calm = np.array([max(odd[i:i + 3]) < 0.045 for i in range(n)], bool)
+    more = np.array([S[i, i + 2] - S[i, i + 1] for i in range(n)])
+    told = [np.median(more[a:b][calm[a:b]]) for a, b in ((max(0, i - reach), i + reach + 1) for i in range(n)) if calm[a:b].sum() > 3]
+    return len(told) > 0 and np.mean(np.array(told) > 0.05) > 0.25
+
+
 # --------------------------------------------------------------
 # Step 2: Split the song where the beat changes
 # --------------------------------------------------------------
@@ -82,7 +102,8 @@ def split_song(H, bars, odd, m=1, least=4, cost=1.0):
     for i in range(1, n + 1):
         walls[i] = i - 1 if i > 1 and not bars[i - 1]["joined"] else walls[i - 1]
     step = [((X[i] - X[i - m]) ** 2).sum() for i in range(m, n) if odd[i] < 0.045 and odd[i - m] < 0.045]
-    fine = cost * 4 * (np.median(step) if len(step) else 1.0) / (m if m > 1 else 1) * (2 if m > 1 else 1)
+    noise = max(np.median(step) if len(step) else 1.0, CALM * np.median((X ** 2).sum(1)))     # a loop is the same every time. Then the smallest thing would count as a change
+    fine = cost * 4 * noise
     best, back = np.full(n + 1, np.inf), np.zeros(n + 1, int)
     best[0] = 0
     for j in range(1, n + 1):
@@ -97,14 +118,6 @@ def split_song(H, bars, odd, m=1, least=4, cost=1.0):
         cuts.append((int(back[j]), j))
         j = back[j]
     return cuts[::-1]
-
-
-def pattern_length(S, odd, a, b):
-    """does the beat repeat every bar or every 2 bars?"""
-    ok = lambda i, lag: i + lag < b and odd[i] < 0.045 and odd[i + lag] < 0.045
-    one = [S[i, i + 1] for i in range(a, b) if ok(i, 1)]
-    two = [S[i, i + 2] for i in range(a, b) if ok(i, 2)]
-    return 2 if len(two) >= 4 and len(one) and np.median(two) > np.median(one) + 0.05 else 1
 
 
 def tidy(cuts, H, odd, bars):
@@ -168,16 +181,16 @@ def same_beat(p, q):
     return max(float(alike(x, np.roll(y, k, 0)).mean()) for k in (0, 1))
 
 
-def first_bars(H, bars, parts, fills):
+def first_bars(H, no, parts, fills):
     """a beat of 2 bars: which of them is the first one? The bar with the strong kick on beat 1. All parts of a song are decided together:
     if one pad began with the other bar, the beat would jump by one bar on the way from pad to pad"""
-    halves = np.stack([[np.median(H[[i for i in range(p.a, p.b) if i % 2 == r] or [p.a]], 0) for r in (0, 1)] for p in parts])
+    halves = np.stack([[np.median(H[[i for i in range(p.a, p.b) if no[i] % 2 == r] or [p.a]], 0) for r in (0, 1)] for p in parts])
     kick = halves[:, :, :2, :3].sum((2, 3))                    # kick and low drum at the very start of the bar
     pull = (kick[:, 0] - kick[:, 1]) / (kick.sum(1) + 0.15 * kick.max() + 1e-9)          # above 0: the bars with an even number are the first ones
     for j, p in enumerate(parts):
         near = [(0 if p.a <= f["end"] <= p.b else min(abs(f["end"] - p.a), abs(f["end"] - p.b)), f) for f in fills]
-        hint = sum((1 if f["end"] % 2 == 0 else -1) * f["power"] * np.exp(-far / 12) for far, f in near)             # a phrase often starts after a filler
-        pull[j] += 0.15 * np.tanh(hint) + 0.03 * (1 if p.a % 2 == 0 else -1)
+        hint = sum((1 if no[f["end"]] % 2 == 0 else -1) * f["power"] * np.exp(-far / 12) for far, f in near)         # a phrase often starts after a filler
+        pull[j] += 0.15 * np.tanh(hint) + 0.03 * (1 if no[p.a] % 2 == 0 else -1)
     same = np.array([[float(alike(x, y).mean() - alike(x, y[::-1]).mean()) for y in halves] for x in halves])       # above 0: both parts count the same way
     long = np.array([min(p.b - p.a, 16) for p in parts], float)
     np.fill_diagonal(same, 0)
@@ -209,11 +222,11 @@ def likeness(H, parts):
 # --------------------------------------------------------------
 # Step 4: The best loop and the real fillers of a part
 # --------------------------------------------------------------
-def loop_in(p, H, n, count):
+def loop_in(p, H, n, count, no):
     """the cleanest n bars of a part. count: how often every bar comes back as the very same recording"""
     best = None
     for k in range(p.a, p.b - n + 1):
-        if p.m == 2 and k % 2 != p.first:
+        if p.m == 2 and no[k] % 2 != p.first:
             continue
         v = p.like[k - p.a:k - p.a + n]
         back = float(alike(H[k], H[k + n])) if k + n < p.b else p.usual - 0.03                  # what followed the loop is what comes next
@@ -225,12 +238,11 @@ def loop_in(p, H, n, count):
     return best
 
 
-def fills_in(p, bars):
-    """bars that leave the beat for a moment and lead back or on. A crash on beat 1 alone is not a filler"""
+def fills_in(p, bars, usual=0.0):
+    """bars that leave the beat for a moment and lead back or on. A crash on beat 1 alone is not a filler. usual: how loud the drums of the song are"""
     out = []
     loud = np.array([b["loud"] for b in bars[p.a:p.b]])
-    mid = np.median(loud)
-    odd = (p.gone > 0.045) & (loud > 0.15 * mid)
+    odd = (p.gone > 0.045) & (loud > max(0.15 * np.median(loud), 0.25 * usual))            # a nearly silent bar is only a hole on a pad
     i = 0
     while i < len(odd):
         if not odd[i]:
@@ -271,12 +283,11 @@ def choose(bars, d, bpm, pulses=4, most=7, count=None):
     S = table(H)
     odd, _ = oddness(S)
     bar = 60 / bpm * pulses
-    rough = split_song(H, bars, odd)
-    pairs = sum(b - a for a, b in rough if pattern_length(S, odd, a, b) == 2) / len(bars)
-    cuts = tidy(split_song(H, bars, odd, 2 if pairs > 0.25 else 1), H, odd, bars)
-    parts = [Part(a, b, H, odd, pattern_length(S, odd, a, b)) for a, b in cuts if b > a]
-    fills = [f for p in parts for f in fills_in(p, bars)]
-    first_bars(H, bars, parts, fills)
+    no, m = numbers(bars), 2 if in_twos(S, odd) else 1
+    parts = [Part(a, b, H, odd, min(m, b - a)) for a, b in tidy(split_song(H, bars, odd, m), H, odd, bars) if b > a]
+    usual = float(np.median([b["loud"] for b in bars]))
+    fills = [f for p in parts for f in fills_in(p, bars, usual)]
+    first_bars(H, no, parts, fills)
     exact = float(np.median(np.concatenate([[p.usual] * (p.b - p.a) for p in parts])))
     like = likeness(H, parts)
     n = beat_bars(bar)
@@ -287,17 +298,18 @@ def choose(bars, d, bpm, pulses=4, most=7, count=None):
     for j, p in enumerate(parts):
         best = None
         for size in (n, n // 2, 1):
-            w = loop_in(p, H, size, count) if size >= p.m and (size > 1 or best is None or n == 2) else None
+            w = loop_in(p, H, size, count, no) if size >= p.m and (size > 1 or best is None or n == 2) else None
             if w and (best is None or (best["worst"] < -0.10 and w["score"] > best["score"] + 0.05)):
                 best = w
         if best:
             good = np.clip(1 + 2.5 * min(0, best["worst"] + 0.04), 0.4, 1) * np.clip((best["score"] - 0.35) / max(exact - 0.35, 0.1), 0.3, 1.1)
             good *= (1 if best["n"] == n else 0.93) * (0.7 if calm and bars[best["at"]]["kind"] == "loose" else 1)
             good *= 1 if opens_well(d, bars[best["at"]]["a"]) else 0.45
-            best.update(part=j, good=float(good))
+            best.update(part=j, good=float(good), loud=float(np.median([b["loud"] for b in bars[best["at"]:best["at"] + best["n"]]])))
             loops.append(best)
-    for step, (usual, worst) in enumerate(EVEN):
-        fine = [w for w in loops if parts[w["part"]].usual > min(usual, OWN * exact) and w["worst"] > worst]
+    loops = [w for w in loops if w["loud"] > HEARD * usual] or loops
+    for step, (even, worst) in enumerate(EVEN):
+        fine = [w for w in loops if parts[w["part"]].usual > min(even, OWN * exact) and w["worst"] > worst]
         if fine:
             break
     if not fine:
@@ -336,7 +348,7 @@ def choose(bars, d, bpm, pulses=4, most=7, count=None):
         f.update(part=j, at=at, n=size, off=owner[j], to=owner[nxt], look=H[f["end"] - 1])
         keep.append(f)
     return dict(H=H, parts=parts, fills=keep, picked=picked, main=picked.index(main), owner=owner, like=like, exact=exact, n=n, bar=bar, odd=odd,
-                rough=step)
+                rough=step or exact < ROUGH)
 
 
 def ending(c, bars, d):
@@ -344,6 +356,8 @@ def ending(c, bars, d):
     last = len(bars) - 1
     p = c["parts"][-1]
     mid = np.median([b["loud"] for b in bars[p.a:p.b]])
+    if mid < 0.25 * np.median([b["loud"] for b in bars]):
+        return None                                            # the drums fade out long before the song does
     while last > p.a and bars[last]["loud"] < 0.35 * mid:
         last -= 1
     stop = bars[last]["b"]
