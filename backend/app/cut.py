@@ -8,6 +8,7 @@ LEAD = 0.014                     # every pad starts 14 ms before the beat, so th
 CROSS = 441                      # 10 ms: the end of a loop flows into its own start
 PEAK = 10 ** (-1 / 20)           # no hit is louder than 1 dB below the most a file can hold
 LOUD, LIFT = -13.5, 3.0          # so loud is the loudest beat of every song (in LUFS, the measure of radio and streaming), but never lifted by more than 3 dB
+NEARER = 0.5                     # a soft pad comes half of the way up to the loudest beat: a verse stays softer than a chorus, but on a stage it can be heard
 
 
 # --------------------------------------------------------------
@@ -213,11 +214,14 @@ def cut(x, g, c, columns, offset=0.0, again=None):
     for p in pads:
         p["rms"] = float(np.sqrt((p["clip"] ** 2).mean()))
     top = max(p["rms"] for p in beats)
-    gain = PEAK / max(max(float(np.abs(p["clip"]).max()) for p in pads), 1e-9)      # one gain for all pads, so a soft part of the song stays soft
-    lift = LOUD - max(loudness(p["clip"] * gain) for p in beats)
-    gain *= 10 ** (min(max(lift, 0), LIFT) / 20)
-    for p in pads:
-        p["clip"] = louder(p["clip"], gain, p["kind"] == "beat")
+    peak = [max(float(np.abs(p["clip"]).max()), 1e-9) for p in pads]
+    gain = PEAK / max(peak)                                    # first one gain for all pads
+    heard = [loudness(p["clip"] * gain) for p in pads]
+    best = max(h for h, p in zip(heard, pads) if p["kind"] == "beat")
+    gain *= 10 ** (min(max(LOUD - best, 0), LIFT) / 20)
+    for p, h, high in zip(pads, heard, peak):                  # then the soft ones come nearer. Their highest hits are turned down by 3 dB at most
+        own = min(gain * 10 ** (NEARER * max(best - h, 0) / 20), PEAK / high * 10 ** (LIFT / 20))
+        p["clip"] = louder(p["clip"], max(own, gain), p["kind"] == "beat")
         p["level"] = round(20 * np.log10(p["rms"] / top + 1e-9), 1)
         p["word"] = words(p["level"])
         p["seconds"] = len(p["clip"]) / SR

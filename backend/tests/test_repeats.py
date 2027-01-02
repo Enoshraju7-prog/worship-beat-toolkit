@@ -85,11 +85,11 @@ def error(clip, true):
 # Loops: the drums stay, the voice fades
 # --------------------------------------------------------------
 def test_the_voice_fades_and_the_drums_stay():
-    x, drums, beat, down = make(voice=0.03)
+    x, drums, beat, down = make(bpm=126, voice=0.03)           # a sixteenth is a whole number of samples: every bar is exactly the same
     g = grid.read(beat, down, x)
     again = repeats.Repeats(x, g["bars"], 60 / g["exact"] * g["pulses"])
     assert (again.count >= 3).mean() > 0.9
-    assert abs(again.bar / (240 / 120.5) - 1) < 1e-5
+    assert abs(again.bar / (240 / 126) - 1) < 1e-5
     c = pads.choose(g["bars"], g["d"], g["bpm"], g["pulses"], count=again.count)
     k, w = cut.Cutter(x, g["bars"], g["d"], g["bpm"], g["pulses"], again), c["picked"][0]
     whole = (0, len(g["bars"]))
