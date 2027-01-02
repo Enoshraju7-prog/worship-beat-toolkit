@@ -8,6 +8,7 @@ No program hears every song right. This page tells you what you can do, what hap
 - [What is sent, and who can hear it](#what-is-sent-and-who-can-hear-it)
 - [For the owner: listen to the reports](#for-the-owner-listen-to-the-reports)
 - [From a report to a better engine](#from-a-report-to-a-better-engine)
+- [A very urgent song starts by itself](#a-very-urgent-song-starts-by-itself)
 - [Why it does not learn by itself](#why-it-does-not-learn-by-itself)
 - [Why the reports get only a small room](#why-the-reports-get-only-a-small-room)
 
@@ -49,7 +50,7 @@ The owner and the people on [the private page](13-your-private-page.md) can also
 | You choose | What happens |
 | --- | --- |
 | **Normal** | The song waits until **5 songs** are reported. Then all five are repaired together. The page says how many there are |
-| **Very urgent** | It does not wait for the others |
+| **Very urgent** | It does not wait for the others. Claude, an AI assistant on the owner's Mac, [repairs it on a test copy](#a-very-urgent-song-starts-by-itself) |
 
 **Why five together?** One song shows one mistake, and a rule that is changed for it alone can spoil another song. Five songs show what they have in common.
 
@@ -142,6 +143,21 @@ The new file, `now.rmxl`, lies next to the old one. Listen to both.
 ```bash
 cd ../frontend && npm run reports -- repaired 2026-12-30-d90ba0
 ```
+
+## A very urgent song starts by itself
+
+On the owner's Mac, Claude looks for very urgent reports at 8, 12, 16 and 20 o'clock.
+
+| It does | It never does |
+| --- | --- |
+| makes the song again and measures what is wrong | put anything online |
+| repairs a **copy** of the engine, and runs all tests and the other reported songs with it | change the project itself |
+| sends the old and the new pads to the owner, and asks | say that it sounds good. It cannot listen |
+
+**The owner listens and decides.** Only after a yes does the repair go the normal way: branch, tests, online.
+
+It works only while the Claude app is open and the Mac is awake. A look that was missed is made up when the app opens again. Nobody wants to wait for the next look? Then press *Run now*:
+it is a task in the part **Scheduled** of the app, and there it can be switched off too.
 
 ## Why it does not learn by itself
 

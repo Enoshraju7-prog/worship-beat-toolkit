@@ -34,7 +34,7 @@
 | Music without the voice | what is left of the voice is **30 decibels** softer on average, about 3 % (five tests with a known answer) |
 | Music in another key | every note at most 0.02 of a half step off, the same length, the drum hits stay in place |
 | Time for a song of 4 minutes 20 | pads: about 2 minutes on the website, longer with slow internet; 18 seconds on a Mac with an M4 chip. Pads and music: about twice as long |
-| What the website costs to run | $0 for about 60 songs of five minutes a month (Vercel's free plan). Pads and music count as two, a part of 15 minutes as three |
+| What the website costs to run | $0 for about 50 songs of five minutes a month (Vercel's free plan). Pads and music count as two, a part of 15 minutes as three |
 | A finished song on a slow phone line, 1.2 MB a second | the pads are on the page after half a second, and the first one plays after 1.6 seconds. The whole file needs 10.6 seconds |
 | The longest part: 15 minutes of a 698 MB video | pads after 5 minutes on the website. The phone sent only the sound, 20 MB |
 | The longest part where your own Mac does the work: 30 minutes | pads after about 2 minutes on a Mac with an M4 chip. Several songs with different speeds in it? The longest one gives the pads, and the page shows where the others begin |
