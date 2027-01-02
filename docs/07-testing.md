@@ -98,12 +98,12 @@ networks. Then we compared the finished pads with the true drums, in six groups 
 
 - 100 % means: exactly the same as the true drums. Speed and bar were right in all three.
 - **No hit gets lost.** In these three songs the hits are at most 0.8 decibels softer than in the single cut, mostly less than 0.3. That is hard to hear. In real songs it is mostly less than 1, and never more than 3:
-  [then the pad is not built from repeats](#four-more-songs-old-engine-against-new).
+  [then the pad is not built from repeats](#five-more-songs-old-engine-against-new).
 - **The repeats lie on each other** to less than a third of one value (a second has 44,100 of them).
 
-## Four more songs, old engine against new
+## Five more songs, old engine against new
 
-On 1 January 2027 a listener reported a song: the loop of the first beat stumbled, there was only one beat, and some pads were soft and dull. We repaired that, and then tried the new engine on three more recordings.
+On 1 January 2027 a listener reported a song: the loop of the first beat stumbled, there was only one beat, and some pads were soft and dull. We repaired that, and then tried the new engine on four more recordings.
 
 | Song | Before | Now |
 | --- | --- | --- |
@@ -111,8 +111,9 @@ On 1 January 2027 a listener reported a song: the loop of the first beat stumble
 | A live recording with played-back loops, 157 BPM | 7 beats and 10 fillers, but the beat jumps on the way from pad 01 to pad 03 | 7 beats and 9 fillers, all begin with the same bar. 3 decibels louder |
 | A studio song, 100 BPM | 5 beats, 8 fillers, 1 ending | 6 beats, 8 fillers, 1 ending |
 | A live recording, 73 BPM | 7 beats, 9 fillers, 1 ending | 7 beats, 8 fillers, 1 ending |
+| Another live recording, 71 BPM | 7 beats and 10 fillers | the same pads, and the full beats are 1 to 3 decibels louder |
 
-In all four, the beat at the join of a loop is at most 14 thousandths of a second early or late. Inside the pads, where nothing was joined, it is about the same.
+In all five, the beat at the join of a loop is at most 17 thousandths of a second early or late. Inside the pads, where nothing was joined, it is about the same.
 
 **The studio song showed a mistake that nobody had seen.** A filler was played on top of a loop, only once in the song. The program had found three more bars with the same loop, and in the mean of all four the filler was nearly gone:
 13 decibels too soft. Now every strong hit is compared before and after:
@@ -132,7 +133,8 @@ In the bars that are built, a strong hit is usually 0.4 to 0.9 decibels softer t
 | The same, listening much more carefully | 0.3 decibels better, up to three times the work |
 | [The better voice model](10-music-without-the-voice.md#two-models-for-the-voice) for strong computers, a band and a voice that we mixed ourselves | the mistakes lie 17.0 instead of 12.5 decibels below the music, and 14.9 instead of 11.8 with the echo of a hall |
 | A made-up song and four real pieces, one to five half steps up and down | single notes at most 0.02 of a half step off, drum hits within 2 thousandths of a second |
-| Pads and music of a five-minute song on the real server | about 2 minutes 40 of work, 8.2 minutes of computing time |
+| Pads and music of a five-minute song on the real server, December 2026 | about 2 minutes 40 of work, 8.2 minutes of computing time |
+| Only the pads of a five-minute song on the real server | 5.2 minutes of computing time with the engine of January 2027, 4.3 before |
 | Pads and music of a song of 12 minutes, with 4 processors of a Mac | 4 minutes 36, and 2.4 GB of memory. A server has 8 |
 | Another key in the browser engine of Safari | 2 minutes of music: 3.5 seconds. 12 minutes: 15 seconds and up to 0.9 GB of memory. 15 minutes: 20 seconds |
 

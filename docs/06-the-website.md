@@ -230,8 +230,8 @@ against the real Razorpay. It stays closed until all of these are set: `GOOGLE_C
 
 ## What it costs to run
 
-Vercel's free plan includes [5 hours of computing time](https://vercel.com/docs/sandbox/pricing) for such servers each month. A song of five minutes needs about 4 minutes of it for the pads,
-and about 4 for the music without the voice. So there is room for **about 60 songs a month**. When the time is used up, Vercel refuses new servers. It does not send a bill.
+Vercel's free plan includes [5 hours of computing time](https://vercel.com/docs/sandbox/pricing) for such servers each month. A song of five minutes needs about 5 minutes of it for the pads,
+and about 4 for the music without the voice. So there is room for **about 50 songs a month**. When the time is used up, Vercel refuses new servers. It does not send a bill.
 
 The site stops a little earlier by itself (`MONTH_MINUTES`) and says when there is room again. When people pay, free songs may use only 60 % of the time.
 
@@ -241,7 +241,7 @@ The site stops a little earlier by itself (`MONTH_MINUTES`) and says when there 
 computing time ends first. But a store that is over its limit is closed for 30 days. That is why [the reports](12-when-a-beat-is-wrong.md#why-the-reports-get-only-a-small-room) get only a small room in it.
 
 On Vercel Pro there are [no free hours](https://vercel.com/docs/sandbox/pricing), but the price of the plan includes [$20 of usage each month](https://vercel.com/docs/plans/pro-plan). A song costs about 5 cents of it at most.
-With `MONTH_MINUTES=1500` there is room for about 350 songs, and the usage stays below those $20.
+With `MONTH_MINUTES=1500` there is room for about 290 songs, and the usage stays below those $20.
 
 Where these numbers come from, and why not a server by the month: [the rented servers](11-the-servers.md#what-it-costs).
 

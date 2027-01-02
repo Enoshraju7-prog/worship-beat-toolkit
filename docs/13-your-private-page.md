@@ -154,7 +154,7 @@ The places where another song begins are right to within 6 seconds.
 First try the buttons under **Does the beat feel wrong?**: half, double, one beat earlier or later. Is it still wrong? Then press **Still wrong? Report it**, below them.
 
 1. Choose what is wrong, and write it in your own words. A place helps a lot: *pad 01 stumbles at its end*.
-2. Choose **Normal** or **Very urgent**. Normal reports wait until there are five, and are repaired together. A very urgent one does not wait.
+2. Choose **Normal** or **Very urgent**. Normal reports wait until there are five, and are repaired together. A very urgent one does not wait: [it starts by itself](12-when-a-beat-is-wrong.md#a-very-urgent-song-starts-by-itself).
 3. Press **Send the report**. Nothing has to be uploaded: the Mac has the song already.
 
 The list then says *Reported. It waits for the repair.* Later it says *The tool was repaired after your report*, with the button **Make it again**. For a song that gave no pads at all, the same box is right below the message.

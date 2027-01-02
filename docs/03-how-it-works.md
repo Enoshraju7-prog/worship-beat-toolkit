@@ -32,7 +32,7 @@ because the singing and the chords tell where a bar starts. For every fiftieth o
 ## 3. Take the drums out: `separate.py`
 
 [Demucs](https://github.com/adefossez/demucs), in the version that is specialised on drums, splits the song in pieces of 7.8 seconds and keeps only what sounds
-like drums. A little voice or keyboard always stays in. No separation is perfect.
+like drums. At the edge of a piece it is less sure, so the pieces overlap by a quarter. A little voice or keyboard always stays in. No separation is perfect.
 
 The same file can also keep **only the voice**, with a second model. Step 9 needs that.
 

@@ -6,6 +6,20 @@ when you install it, and each one keeps its own license.
 **Music has its own rights too.** Making pads from a recording does not give you permission to share the recording, the drums or the pack. This repository
 contains no songs, no separated drums, no sample packs, no models, no lyrics and no keys. The songs in the tests are made up by a program.
 
+## What does MIT mean?
+
+It is a short permission text that was first used at the Massachusetts Institute of Technology, a university in the USA. In easy words:
+
+| You may | You must | You cannot |
+| --- | --- | --- |
+| use it, change it, share it and sell it, free of charge, also inside an app that costs money | leave the name of the author and the text of the license with it | complain when it does not work. Nobody promises anything |
+
+- **Why does code need a permission?** Because it belongs to the person who wrote it, like a song. Without a license you may read it, but not build it into your own work.
+- **Does it have to be MIT?** No. It has to be a license that fits what you want to do. Apache-2.0 and BSD allow nearly the same. *Non-commercial* does not allow any business, so nothing of that kind is in here.
+- **A model needs it twice:** for the code, and for the numbers that it has learned. All models in the next table have both.
+
+This is general information, not legal advice. The full text is in [LICENSE](LICENSE).
+
 ## The listening programs
 
 | Model | What it does | License | Where it comes from |
