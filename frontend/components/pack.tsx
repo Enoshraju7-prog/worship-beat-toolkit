@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Coming } from "@/lib/coming.ts";
 import { Deck, isIphone, noSound, onNoSound, speakers, type Kind } from "@/lib/play.ts";
+import { report as tell, type Arrived, type Said } from "@/lib/report.ts";
 import { Told, alive, carry, fix, hasPads, status, type Job, type Made, type WithPads } from "@/lib/talk.ts";
 import { fromTo } from "@/lib/part.ts";
 import { showTime } from "@/lib/time.ts";
@@ -48,6 +49,8 @@ type Props = {
   too?: () => void;
   /** the private page: the Mac cuts the pads again, and `again` goes back to the list */
   redo?: Redo;
+  /** the private page: a report needs only the words, because everything else is there already */
+  report?: (said: Said) => Promise<Arrived>;
   /** why the file did not arrive */
   bad?: ReactNode;
   /** there is no connection right now */
@@ -57,8 +60,8 @@ type Props = {
 };
 
 /** the finished song: the pads, or the music without the voice */
-export function Pack({ made, change, again, too, redo, bad, lost, sign }: Props) {
-  const { result: r, bytes, job } = made, here = useHere(made.coming), whole = here === 100, drums = hasPads(r) ? r : null, reports = useReport(job);
+export function Pack({ made, change, again, too, redo, report, bad, lost, sign }: Props) {
+  const { result: r, bytes, job } = made, here = useHere(made.coming), whole = here === 100, drums = hasPads(r) ? r : null, reports = useReport(job) || !!report;
   const head = useRef<HTMLHeadingElement>(null), [busy, setBusy] = useState(false);
   const file = useMemo(() => fileOf({ result: whole ? r : { ...r, size: 0 }, bytes }), [bytes, r, whole]); // an empty one until then: the buttons look at its name
   const count = (k: Kind, one: string, more: string) => { const n = drums!.pads.filter((p) => p.kind === k).length; return n ? `${n} ${n === 1 ? one : more}` : ""; };
@@ -85,7 +88,7 @@ export function Pack({ made, change, again, too, redo, bad, lost, sign }: Props)
       {drums?.rough && <p className="rough"><b>The drums change a lot in this song.</b> These are the most even bars in it. Listen to each beat before you use it.</p>}
       {drums && drums.pulses !== 4 && <p className="small"><b>This song counts in {drums.pulses}</b>, at {drums.pulse_bpm} BPM. Remixlive always counts in 4, so it shows {drums.bpm} BPM. That is right, and the pads fit exactly.</p>}
       {drums ? <Drums r={drums} made={made} change={change} busy={busy} setBusy={setBusy} redo={redo} /> : whole && <Track file={file} long={r.end - r.start} />}
-      {reports && whole && <details className="fix"><summary>{drums ? "Still wrong? Report it" : "Is something wrong with it? Report it"}</summary><Report want={drums ? "pads" : "track"} job={job!} made={made} /></details>}
+      {reports && whole && <details className="fix"><summary>{drums ? "Still wrong? Report it" : "Is something wrong with it? Report it"}</summary><Report want={drums ? "pads" : "track"} ours={!!report} send={report ?? ((said, share) => tell(drums ? "pads" : "track", job!, { made }, said, share))} /></details>}
       <div className="row end">
         {drums
           ? <p className="small how"><b>In Remixlive:</b> on an iPhone or iPad, open the file and choose Remixlive in the share menu. The pads appear in the same places as here. There, a ring is a beat, and a line plays once.</p>

@@ -8,6 +8,8 @@ export const WRONG: Record<Want, Record<string, string>> = {
   pads: { speed: "Too fast or too slow", one: "It starts in the wrong place", mixed: "Beats and fillers are mixed up", loop: "A loop stumbles", dirty: "Other instruments are in it" },
   track: { voice: "The voice is still in it", missing: "Music is missing", noise: "It sounds bad" },
 };
+/** so many songs are collected, then they are repaired together. A very urgent one does not wait for the others */
+export const TOGETHER = 5;
 /** after so many days a report is deleted by itself */
 export const DAYS = 60;
 /** the biggest sound that we take: 15 minutes of a good MP3 are 36 MB */
@@ -17,14 +19,24 @@ const ENDS: Record<string, string> = { "audio/aac": "aac", "audio/mpeg": "mp3", 
 /** the end of the file name for a kind of sound */
 export const ending = (type: string) => ENDS[type.split(";")[0]] ?? "mkv";
 
-/** what we keep about a report. said = the message on the page when nothing was made */
-export type Note = { id: string; at: number; want: Want; wrong: string[]; words: string; order: Order; said?: string; result?: Result };
-export type Said = { wrong: string[]; words: string; said?: string; made?: Made };
+/** what we keep about a report. said = the message on the page when nothing was made. urgent = only the owner and friends can say that.
+    us = it comes from the private page. Then the song itself is not in the store: the owner's Mac has it, or gets it from YouTube again */
+export type Note = { id: string; at: number; want: Want; wrong: string[]; words: string; order: Order & { video?: string }; said?: string; result?: Partial<Result>; urgent?: true; us?: true };
+/** what somebody chose and wrote in the box */
+export type Said = { wrong: string[]; words: string; urgent?: boolean };
+/** what the page says after that. noSong = only the song itself is missing, open = so many reports wait for a repair now */
+export type Arrived = { noSong?: boolean; open?: number };
 
-/** true = the song itself has arrived too */
-export async function report(want: Want, job: Job, { wrong, words, said, made }: Said, share: (v: number) => void) {
+/** what was chosen and written, checked. null = nothing at all */
+export function heard(b: Record<string, unknown>, want: Want): Omit<Said, "urgent"> | null {
+  const given = Array.isArray(b.wrong) ? b.wrong : [], wrong = Object.keys(WRONG[want]).filter((w) => given.includes(w)), words = String(b.words ?? "").trim().slice(0, 500);
+  return wrong.length || words ? { wrong, words } : null;
+}
+
+/** the first page: the words go to the website, the song from this device straight into the store */
+export async function report(want: Want, job: Job, { said, made }: { said?: string; made?: Made }, { wrong, words, urgent }: Said, share: (v: number) => void): Promise<Arrived> {
   const { start, end, name, skip } = job.order, result = made?.result;
-  const r = await send<{ sound?: string; beat?: string }>("/api/report", { id: job.id, key: job.key, want, wrong, words, said, order: { start, end, name, skip }, result });
+  const r = await send<{ sound?: string; beat?: string; open?: number }>("/api/report", { id: job.id, key: job.key, want, wrong, words, urgent, said, order: { start, end, name, skip }, result });
   if (!r.ok) throw new Told(r.data.error ?? "Please try again in a moment.");
   const sound = r.data.sound ? await inPocket(want, job) : null, files: [string, Blob][] = [];
   if (sound && sound.size <= MOST) files.push([r.data.sound!, sound]);
@@ -35,5 +47,17 @@ export async function report(want: Want, job: Job, { wrong, words, said, made }:
     if (!(await toStore(link, file, (n) => share((before + n) / all)))) throw new Told("Your words have arrived, but the song did not. Please try again with a better connection.");
     before += file.size;
   }
-  return files.some(([, f]) => f === sound);
+  return { noSong: !files.some(([, f]) => f === sound), open: r.data.open };
 }
+
+/** the private page: the finished file is in the store already, and the Mac has the song itself. So only the words go out */
+export async function reportOurs(id: string, { wrong, words, urgent }: Said): Promise<Arrived> {
+  const r = await send<{ open?: number }>("/api/us", { do: "report", id, wrong, words, urgent });
+  if (!r.ok) throw new Told(r.data.error ?? "Please try again in a moment.");
+  return { open: r.data.open };
+}
+
+/** is it time to repair? In words for the owner */
+export const due = (open: number, urgent: number) =>
+  !open ? "No song is waiting for a repair." : urgent ? `${urgent === 1 ? "One song is" : `${urgent} songs are`} very urgent. Repair ${urgent === 1 ? "it" : "them"} now, without waiting for others.`
+    : open < TOGETHER ? `${open} of ${TOGETHER} songs are waiting. At ${TOGETHER} they are repaired together.` : `${open} songs are waiting. It is time to repair them together.`;

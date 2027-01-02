@@ -4,6 +4,7 @@ No program hears every song right. This page tells you what you can do, what hap
 
 - [First try the buttons](#first-try-the-buttons)
 - [Report it](#report-it)
+- [Normal or very urgent](#normal-or-very-urgent)
 - [What is sent, and who can hear it](#what-is-sent-and-who-can-hear-it)
 - [For the owner: listen to the reports](#for-the-owner-listen-to-the-reports)
 - [From a report to a better engine](#from-a-report-to-a-better-engine)
@@ -36,10 +37,24 @@ Is it still wrong? Press **Still wrong? Report it**. Choose what is wrong, write
 | A loop stumbles | |
 | Other instruments are in it | |
 
-- **A place helps a lot,** for example: *the filler at 2:10 comes too early*.
+- **A place helps a lot,** for example: *the filler at 2:10 is too early*.
 - **No beat was made at all?** The message has its own button: **Should this song work? Report it**.
 - **Later is fine too.** The last song with beats and the last one without the voice stay on your device, so you can still report it tomorrow.
 - **On your own computer** there is no such button. The engine is yours there.
+
+## Normal or very urgent
+
+The owner and the people on [the private page](13-your-private-page.md) can also say how urgent it is:
+
+| You choose | What happens |
+| --- | --- |
+| **Normal** | The song waits until **5 songs** are reported. Then all five are repaired together. The page says how many there are |
+| **Very urgent** | It does not wait for the others |
+
+**Why five together?** One song shows one mistake, and a rule that is changed for it alone can spoil another song. Five songs show what they have in common.
+
+**After the repair** the private page says at your song: *The tool was repaired after your report.* Press **Make it again** next to it, and the song is made with the new engine.
+Visitors of the first page simply send their song again.
 
 ## What is sent, and who can hear it
 
@@ -61,14 +76,15 @@ sequenceDiagram
 - We get the part of the song you chose, the beat that came out, your words, and the corrections you tried. **Not** your name and not your e-mail address.
 - **Only the owner of the website** can open it. It is never published.
 - After **60 days** the website deletes it by itself. The owner may keep a copy longer on their own computer, to test new versions with it.
+- **From the private page** only your words, the finished file and the order are kept in the store. The song itself is on the Mac already, or it comes from YouTube again.
 
 ## For the owner: listen to the reports
 
 Open the website where you are [the owner](06-the-website.md#you-are-the-owner), then **Your shop** → **Reports from visitors**, or the address `/reports`.
 
-For every report you see the name, the day, what is wrong and the visitor's words. Tap it, and you can play **the song** and **the beat it gave**, one after the other.
+At the top it says how many songs wait for a repair, and if one of them is very urgent. For every report you see the name, the day, what is wrong and the visitor's words. Tap it, and you can play **the song** and **the beat it gave**, one after the other.
 For some songs the player can only guess the length, because a bare AAC file does not say it. Then a place in the song can be some seconds off.
-You can save both files and delete the report.
+You can save both files, delete the report, or press **It is repaired**.
 
 > The corrections that a visitor tried are shown as well, for example *speed doubled*. That is often the answer already.
 
@@ -85,9 +101,11 @@ cd frontend && npm run reports
 
 | In the folder of a report | What it is |
 | --- | --- |
-| `song.aac` (or `.mp3`, `.m4a` …) | the part of the song |
+| `song.aac` (or `.mp3`, `.m4a`, `.sound` …) | the part of the song. It is missing for a YouTube link: then the next step gets it again |
 | `website.rmxl` or `website.mp3` | what the website made of it |
-| `report.json` | what is wrong, the visitor's words, start and end, the speed and all pads |
+| `report.json` | what is wrong, the visitor's words, how urgent it is, start and end, the speed and all pads |
+
+The list shows very urgent songs first, and says when it is time: *Repair that one now*, or *5 songs wait. Time to repair them together.*
 
 **2. Let today's engine try them all:**
 
@@ -118,6 +136,12 @@ The new file, `now.rmxl`, lies next to the old one. Listen to both.
 | Nothing was made | [`workflow.py`](../backend/app/workflow.py): the sentences and when they appear |
 
 **4. Run the script again.** The reported song should be right now, and **the other songs should say** *same speed and same beat 1*. Then run [the tests](07-testing.md) and publish.
+
+**5. Say that it is done.** Then the songs do not count any more, and the private page offers *Make it again*:
+
+```bash
+cd ../frontend && npm run reports -- repaired 2026-12-30-d90ba0
+```
 
 ## Why it does not learn by itself
 

@@ -179,7 +179,7 @@ def test_a_file_that_stops_half_way_is_fetched_again(web, monkeypatch, tmp_path)
 
 def test_old_files_do_not_stay_for_ever():
     helper.SONGS.mkdir()
-    for name, days in (("old", 15), ("new", 13)):
+    for name, days in (("old", helper.DAYS + 1), ("new", helper.DAYS - 1)):
         (helper.SONGS / name).write_bytes(b"x")
         helper.os.utime(helper.SONGS / name, (0, helper.time.time() - days * 86400))
     helper.tidy()

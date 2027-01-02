@@ -46,7 +46,7 @@ Doors 1 and 2 also show the finished song with the same parts of the page. So an
 | --- | --- | --- | --- |
 | **The page** ([`frontend/components`](../frontend/components)) | choose, wait, play the pads, change the key | TypeScript, React | your phone or computer |
 | **The website functions** ([`frontend/app/api`](../frontend/app/api)) | sign-in, counting, starting a server | TypeScript, Next.js | Vercel |
-| **The engine** ([`backend/app`](../backend/app)) | everything about sound | Python, about 2,600 lines | a [rented server](11-the-servers.md), or your Mac |
+| **The engine** ([`backend/app`](../backend/app)) | everything about sound | Python, about 3,000 lines | a [rented server](11-the-servers.md), or your Mac |
 | **The store** | the counter, a copy of the finished file for one or two days | — | Vercel Blob |
 
 **The engine knows nothing about the website.** A song goes in, a file comes out. That is why the same code works behind all three doors, and why it can be tested alone.
@@ -103,7 +103,7 @@ never plays the same bar twice: two of his bars on top of each other sound like 
 | Is it the same recording? | It lays bars on each other at every possible place and measures how alike they are. |
 | Is it a machine? | The distances between the repeats must share one clock, to a seventh of a thousandth of a second. |
 | Do these two bars have the same instruments? | Kick, body, snare and hi-hat are compared one by one. |
-| Is anything lost? | The result is taken away from the single bar. If a drum pattern is left over, a person plays along, and that part comes from the single bar. |
+| Is anything lost? | The result is taken away from the single bar. If a drum pattern is left over, a person plays along, and that part comes from the single bar. And every strong hit is compared before and after: if one is missing, the whole pad comes from the recording. |
 
 **How much does it help?** We took three clean drum loops, laid the singing of another song over them and sent that through the whole engine. So we know what the drums *should* sound like:
 
@@ -138,6 +138,7 @@ A program that always answers must notice when it may be wrong.
 | **The song goes straight to its server** | through the website | Quicker, and the website never has your song. |
 | **The phone takes the sound out of a video** | send the whole video | 698 MB became 20 MB. |
 | **The Mac at home asks the website** | the website calls the Mac | No door to the home is open. The Mac asks every 10 seconds. |
+| **The better voice model only at home** | use it everywhere | It needs three times the computing time. On the Mac that costs nothing, on the rented servers it would use up the free hours. |
 | **Another key is made on the phone** | on the server | The music is already there, and it costs nothing. |
 | **One file, `.rmxl`** | twelve sound files | Open it and play. No pad has to be put in its place by hand. |
 
@@ -151,7 +152,8 @@ A program that always answers must notice when it may be wrong.
 | **Songs whose drums we know** | the right speed and the right bar in all three, and the likeness in the table above |
 | **A song that counts in 7** | first refused, then one beat and fourteen fillers. Since the engine knows bars of 7: seven beats of 9 seconds and nine fillers. No other song changed |
 | **Four songs in one recording of 30 minutes** | it finds the places where a new song begins, to within 6 seconds, and makes the same 16 pads as from that song alone |
-| **Automatic tests** | 82 for the engine, more than 170 for the website. One of them plays a song made of numbers, whose speed, beat 1 and fillers are known exactly |
+| **Automatic tests** | 100 for the engine, more than 200 for the website. One of them plays a song made of numbers, whose speed, beat 1 and fillers are known exactly |
+| **A live band without a click** | one beat that stumbled. Since every beat has a speed of its own: five beats that run on evenly |
 | **Compared with packs made by hand** | the pads are now made in the same way as the best two of them |
 
 More: [testing](07-testing.md).
@@ -197,7 +199,7 @@ Beat 1, and knowing when two bars are really the same. If beat 1 is wrong, every
 With songs whose answer is known. We make a song out of numbers, or we put a clean drum loop under the singing of another song. Then the result can be compared with the truth. The last word still has a person.
 
 **"What happens when it is wrong?"**
-Three things: buttons for the most frequent mistakes, a report button, and every report becomes a test song. After a change, one command runs the engine over all of them again.
+Three things: buttons for the most frequent mistakes, a report button, and every report becomes a test song. Five reports are repaired together, a very urgent one at once. After a change, one command runs the engine over all of them again.
 
 **"Would it work for a thousand users?"**
 The songs do not get in each other's way, because each has its own server. The limits are money and the number of servers at the same time (five today). Both are settings. The first thing to change would be the plan at the hosting company.

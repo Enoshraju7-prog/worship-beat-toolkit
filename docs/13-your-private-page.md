@@ -9,6 +9,7 @@ for example your family or your team. There you can paste a **YouTube link** or 
 - [Set it up, once](#set-it-up-once)
 - [Every day](#every-day)
 - [Long recordings](#long-recordings)
+- [When a song came out wrong](#when-a-song-came-out-wrong)
 - [Why a song opens at once](#why-a-song-opens-at-once)
 - [Why the Mac asks, and nobody calls it](#why-the-mac-asks-and-nobody-calls-it)
 - [Is that safe?](#is-that-safe)
@@ -65,6 +66,7 @@ Nearly everything. Both pages are made of the same parts, so an improvement goes
 | An empty end means: until the song is over | yes | yes |
 | Half and double speed, beat 1 earlier or later, **Send to Remixlive** | yes | yes |
 | Another key for the music without the voice | yes | yes |
+| **Report it,** when a song came out wrong | yes | yes, and you also say [how urgent it is](#when-a-song-came-out-wrong) |
 
 These things are different, and there is a reason for each of them:
 
@@ -73,7 +75,7 @@ These things are different, and there is a reason for each of them:
 | A YouTube link | no | yes | YouTube blocks rented servers, and its rules do not let other websites download its videos |
 | The longest part | 15 minutes | [30 minutes](#long-recordings) | on the first page all visitors share a few free hours of computing time |
 | A list of songs, with **Share** and a picture for each song | no, only the last song stays on the device | yes | a visitor has one or two songs, you have many |
-| **Report it** | yes | no | here you would only write to yourself |
+| The program that finds the voice | the quick one | [the better one](10-music-without-the-voice.md#two-models-for-the-voice), when its file is on the Mac | it needs three times the computing time. On your Mac that costs nothing |
 
 ## Set it up, once
 
@@ -147,6 +149,18 @@ You need [your own copy of the website](06-the-website.md#put-your-own-copy-onli
 We tried this with four songs in one recording of 30 minutes. Before, their speeds were mixed up, and no loop was even. Now the pads are the same 16 as when we choose that one song ourselves.
 The places where another song begins are right to within 6 seconds.
 
+## When a song came out wrong
+
+First try the buttons under **Does the beat feel wrong?**: half, double, one beat earlier or later. Is it still wrong? Then press **Still wrong? Report it**, below them.
+
+1. Choose what is wrong, and write it in your own words. A place helps a lot: *pad 01 stumbles at its end*.
+2. Choose **Normal** or **Very urgent**. Normal reports wait until there are five, and are repaired together. A very urgent one does not wait.
+3. Press **Send the report**. Nothing has to be uploaded: the Mac has the song already.
+
+The list then says *Reported. It waits for the repair.* Later it says *The tool was repaired after your report*, with the button **Make it again**. For a song that gave no pads at all, the same box is right below the message.
+
+What happens with a report: [when a beat is wrong](12-when-a-beat-is-wrong.md#normal-or-very-urgent).
+
 ## Why a song opens at once
 
 A finished song has about 13 MB. Before, the page fetched it anew every time that somebody pressed *Open* or *Share*. On a busy line that took minutes. Now the page works ahead:
@@ -182,7 +196,7 @@ and your songs wait in the list.
 - **The helper can do one thing:** make the beat, or the music without the voice, from one part of one YouTube video or of one file. It checks every order again, even though the website has checked it already.
   So even somebody who gets into the website cannot do anything else on your Mac.
 - **The key** (`key.json`) only opens the list of songs. Did you lose it, or sell the Mac? Set `HELPER_KEY_NUMBER` to `2`, in Vercel and in `frontend/.env.local`, and publish again. The old key is useless then, and steps 3 and 4 make a new one.
-- **A file** waits in the private store of the website only until your Mac has it. On the Mac it stays for 14 days in the helper's folder, so nobody has to send it again for a correction.
+- **A file** waits in the private store of the website only until your Mac has it. On the Mac it stays for 60 days in the helper's folder, so nobody has to send it again for a correction, or when the song was reported.
 - **Your songs lie on every device that has opened the page,** as long as they are in the list. *Sign out* takes them away from this device. Do that on a computer that is not yours.
 - **Somebody should not use the page any more?** Take the code out of `FRIEND_ACCOUNTS` and publish again. It works at once, also on phones that are signed in.
 
@@ -198,6 +212,7 @@ background programs read *Downloads*, *Documents* and *Desktop*.
 | --- | --- |
 | see what it is doing | open `~/.worship-beats-helper/log.txt` |
 | update it, after you have changed the toolkit | double-click `Helper.command` again. A song that is being made starts again by itself |
+| give it the better voice model | [put the file into its folder `models`](10-music-without-the-voice.md#two-models-for-the-voice) and double-click `Helper.command` again |
 | switch it off | double-click `Helper.command`, type `off` and press Return. Songs then wait on the page |
 | remove it completely | switch it off, then delete the folder `~/.worship-beats-helper` |
 
@@ -220,7 +235,8 @@ All files that wait for the Mac may be 320 MB together. That is enough for the 2
 | *The Mac is asleep* | Switch the Mac on, log in, and check its internet. If it still says so after two minutes, double-click `Helper.command` |
 | *The helper is not set up yet* | Double-click `Helper.command` on the Mac, once |
 | *This page is private, and this account is not on its list* | You are signed in with another Google account, or its code is missing in `FRIEND_ACCOUNTS`. After a change, publish again |
-| *The Mac does not have this file any more* | The song is older than 14 days, or it was made on another Mac. Send the file again |
+| *The Mac does not have this file any more* | The song is older than 60 days, or it was made on another Mac. Send the file again |
+| *Spotify locks its songs* | Look for the same song on YouTube, or choose a file. [Why](08-troubleshooting.md#youtube-links) |
 | The song waits, but the Mac is awake | It is making another song first. The list shows which one |
 | It stays at *Getting the song from YouTube* | The internet at home is slow. The Mac gets only your part of the video, and it goes on by itself |
 | *On its way to this device: 20%*, and it goes up slowly | Your internet is slow, or something else uses it at the same time. Open the song anyway and tap a pad: it plays as soon as its own sound is here |

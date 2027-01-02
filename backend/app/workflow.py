@@ -2,7 +2,7 @@
 
     1. fetch.py     get the chosen part of the song
     2. Beat This!   listen for beats and bar lines in the full recording
-    3. separate.py  take the drums out
+    3. separate.py  take the drums out. With voice.py, a better model for a strong computer, the voice goes out first
     4. grid.py      exact tempo and beat 1
     5. repeats.py   which bars are the very same recording again?
     6. pads.py      choose the beats and the fillers
@@ -146,7 +146,7 @@ class Song:
         b, d = Audio2Frames(checkpoint_path=os.environ.get("BEAT_MODEL", "final0"), device="cpu", float16=False)(self.x.mean(1), SR)
         self.beat, self.down = grid.sigmoid(np.asarray(b)), grid.sigmoid(np.asarray(d))
         self.say("drums")
-        self.stem = separate.only("drums", self.x, say=lambda v: self.say("drums", v), device=self.device).astype("f4")
+        self.stem = separate.drums(self.x, lambda v: self.say("drums", v), self.device).astype("f4")
         self.make()
 
     # --------------------------------------------------------------
@@ -193,7 +193,7 @@ class Song:
     # --------------------------------------------------------------
     def music(self):
         self.say("voice")
-        voice = separate.only("vocals", self.x, say=lambda v: self.say("voice", v), device=self.device)
+        voice = separate.vocals(self.x, lambda v: self.say("voice", v), self.device)
         y = track.without(voice, self.x)
         if y is None:
             raise fetch.Refused("Nobody sings in this part of the song, so there is no voice to take out.")

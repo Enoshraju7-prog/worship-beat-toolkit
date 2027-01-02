@@ -174,8 +174,9 @@ def bar_pulses(parts, down, bpm):
 # --------------------------------------------------------------
 # Step 3: Follow the beats through the whole song
 # --------------------------------------------------------------
-def follow_beats(beat, bpm, jump=6.0):
-    """a time for every beat of the song. It may drift slowly; it slips only when many beats agree on it"""
+def follow_beats(beat, bpm, jump=6.0, widest=0.1, turn=0.03):
+    """a time for every beat of the song. A band without a click speeds up and slows down, so every beat has a place and a speed of its own. The speed
+    changes little from beat to beat and stays within 10 % of the average; it slips only when many beats agree on it"""
     B = 60 / bpm
     n = max(int(round(B / 0.005)), 40)                        # places inside one beat, about 5 ms apart
     total = len(beat) / FPS
@@ -186,19 +187,28 @@ def follow_beats(beat, bpm, jump=6.0):
     time = origin + np.arange(count)[:, None] * B + np.arange(n)[None] * B / n
     seen = np.interp(time, t, beat, left=0, right=0)
     seen -= seen.mean(1, keepdims=True)
-    score, back = seen[0].copy(), np.zeros((count, n), int)
+    speeds = np.arange(-int(widest * n), int(widest * n) + 1)  # how many places a beat comes later (or earlier) than at the average speed
+    far = turn * 0.15 * np.abs(speeds)[:, None]
+    score = seen[0] - turn * np.abs(speeds)[:, None]
+    come, leap, tops = np.zeros((count, len(speeds), n), "i2"), np.zeros((count, len(speeds), n), bool), np.zeros((count, 2), int)
+    rows = (np.arange(n)[None] - speeds[:, None]) % n         # the place where this beat was one beat ago
     for k in range(1, count):
-        ways = np.stack([np.roll(score, 1) - .03, score, np.roll(score, -1) - .03])
-        come = np.argmax(ways, 0)
-        val = ways[come, np.arange(n)]
-        best = int(np.argmax(score))
-        leap = score[best] - jump > val
-        back[k] = np.where(leap, best, (np.arange(n) + come - 1) % n)
-        score = np.where(leap, score[best] - jump, val) + seen[k]
+        best, way = score, np.repeat(np.arange(len(speeds))[:, None], n, 1)
+        for d in (-2, -1, 1, 2):                              # a little faster or slower than before
+            i = np.arange(len(speeds)) + d
+            ok = (i >= 0) & (i < len(speeds))
+            v = np.where(ok[:, None], score[i.clip(0, len(speeds) - 1)] - 2 * turn * abs(d), -np.inf)
+            best, way = np.where(v > best, v, best), np.where(v > best, i[:, None], way)
+        best, way = np.take_along_axis(best, rows, 1), np.take_along_axis(way, rows, 1)
+        tops[k] = np.unravel_index(int(np.argmax(score)), score.shape)
+        slip = score[tuple(tops[k])] - jump
+        leap[k], come[k] = slip > best, way
+        score = np.maximum(best, slip) + seen[k] - far
     path = np.zeros(count, int)
-    path[-1] = int(np.argmax(score))
+    i, path[-1] = np.unravel_index(int(np.argmax(score)), score.shape)
     for k in range(count - 1, 0, -1):
-        path[k - 1] = back[k, path[k]]
+        j = path[k]
+        i, path[k - 1] = tops[k] if leap[k, i, j] else (come[k, i, j], rows[i, j])
     times = origin + np.arange(count) * B + path * B / n
     # the table is a ring: a step over its edge counts one beat twice, or leaves one out
     found = [times[0]]
@@ -206,7 +216,7 @@ def follow_beats(beat, bpm, jump=6.0):
         gap = (x - found[-1]) / B
         if gap < 0.5:
             continue
-        if 1.9 < gap < 2.1:
+        if 1.8 < gap < 2.2:
             found.append((found[-1] + x) / 2)
         found.append(x)
     return unbroken(np.array(found), B)
@@ -214,7 +224,7 @@ def follow_beats(beat, bpm, jump=6.0):
 
 def unbroken(times, B, least=8):
     """cut the list where a beat does not follow the one before it"""
-    cuts = np.flatnonzero(np.abs(np.diff(times) / B - 1) >= 0.1) + 1
+    cuts = np.flatnonzero(np.abs(np.diff(times) / B - 1) >= 0.14) + 1
     return [r for r in np.split(times, cuts) if len(r) >= least]
 
 
@@ -422,8 +432,8 @@ def stretches(runs, d, bpm, close=0.009, least=24):
     return bpm, neat, sorted(joined + loose, key=lambda p: p["t"][0]), float(min(share, 1))
 
 
-def smooth(t, half=10):
-    """each beat from a straight line through its neighbours"""
+def smooth(t, half=3):
+    """each beat from a straight line through its neighbours. Only a few of them: a drummer without a click changes the speed within two bars"""
     k = np.arange(len(t))
     out = np.zeros(len(t))
     for i in k:

@@ -29,7 +29,7 @@ HERE = Path(__file__).resolve().parent
 HOME = Path(os.environ.get("HELPER_HOME") or HERE.parents[1] / ".helper")           # key.json: the website and the key (npm run helper-key)
 ALONE = bool(os.environ.get("HELPER_ALONE"))                                        # macOS started it, there is no window
 SONGS = HOME / "songs"                                                              # the files that were sent to this computer
-DAYS = 14                                                                           # so long they stay here, like the songs on the page
+DAYS = 60                                                                           # so long they stay here: for a correction, and for a reported song (frontend/lib/report.ts)
 BIGGEST = 170 << 20
 LONGEST = 30 * 60                                                                   # seconds: as long as the engine can take (workflow.py)
 APPLE = platform.system() == "Darwin" and platform.machine() == "arm64"
@@ -261,7 +261,7 @@ def link_for(what, order_id, web):
 
 
 def bring(order, web, far):
-    """a file waits in the store until it is here. Here it stays for two weeks, so nobody has to send it again for a correction"""
+    """a file waits in the store until it is here. Here it stays for 60 days, so nobody has to send it again for a correction"""
     here = SONGS / order["id"]
     if here.exists():
         return here

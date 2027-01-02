@@ -38,7 +38,7 @@
 | A finished song on a slow phone line, 1.2 MB a second | the pads are on the page after half a second, and the first one plays after 1.6 seconds. The whole file needs 10.6 seconds |
 | The longest part: 15 minutes of a 698 MB video | pads after 5 minutes on the website. The phone sent only the sound, 20 MB |
 | The longest part where your own Mac does the work: 30 minutes | pads after about 2 minutes on a Mac with an M4 chip. Several songs with different speeds in it? The longest one gives the pads, and the page shows where the others begin |
-| Automatic tests | 82 for the beat engine, the voice and the helper, more than 190 for the website, 3 for the assistant's scripts |
+| Automatic tests | 100 for the beat engine, the voice and the helper, more than 200 for the website, 3 for the assistant's scripts |
 | **Not tested** | How it sounds, the import into Remixlive, and a real iPhone. No program here can listen or open the app: that part is yours |
 
 <p align="center">
@@ -213,7 +213,8 @@ flowchart TD
 ```
 
 Three of the steps use small neural networks that were trained to hear: **Beat This!** finds beats, one model of **Demucs** takes the drums out and another
-one the voice. Everything else is normal code with fixed rules, so the same song on the same computer always gives the same pads. There is no chat AI in it and no paid service.
+one the voice. On your own Mac you can add [a better one for the voice](docs/10-music-without-the-voice.md#two-models-for-the-voice).
+Everything else is normal code with fixed rules, so the same song on the same computer always gives the same pads. There is no chat AI in it and no paid service.
 
 **Why the drums are clean.** In many songs the drums come from a loop, so the same bar comes back exactly, each time with another line of the song above it. The engine finds these bars and
 lays them on top of each other. It is like twenty photos of the same street: the street stays, and the people who walked by disappear. A live drummer never plays the same bar twice. Then the
@@ -274,6 +275,7 @@ worship-beat-toolkit/
 │   │   ├── pads.py         6 · choose beats and fillers, three columns
 │   │   ├── cut.py          7 · exact cuts, one volume
 │   │   ├── pack.py         8 · write and check the .rmxl file
+│   │   ├── voice.py        3 and 9 · a better model for the voice, if you have a strong computer and its file
 │   │   ├── track.py        9 · song minus voice, as an MP3
 │   │   ├── helper.py       your Mac asks the private page for songs and makes them
 │   │   └── rmxl/           an empty Remixlive project that pack.py fills

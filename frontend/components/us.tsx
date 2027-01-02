@@ -9,6 +9,7 @@ import { keepList, lastList } from "@/lib/device.ts";
 import { give, save } from "@/lib/give.ts";
 import { macNow } from "@/lib/mac.ts";
 import { partLength, readPart, showPart, type Wrong } from "@/lib/part.ts";
+import { reportOurs } from "@/lib/report.ts";
 import { Told, nap, newAsk, send, toStore, type Want } from "@/lib/talk.ts";
 import { BIGGEST, LONGEST_US, SHORTEST, SMALL, showTime, videoId } from "@/lib/time.ts";
 import type { Entry, Now } from "@/lib/us.ts";
@@ -16,6 +17,7 @@ import { DotFigure } from "./dots.tsx";
 import { noLimit, useMe } from "./me.tsx";
 import { Icon } from "./icons.tsx";
 import { OnWay, Pack, fileOf } from "./pack.tsx";
+import { Report } from "./report.tsx";
 import { Glass, Sign, done } from "./sign.tsx";
 import { Song as Choose, type Chosen } from "./song.tsx";
 import { useAwake, useStay } from "./stay.ts";
@@ -144,7 +146,7 @@ function Finished({ song, way, close, again, redo }: { song: Song; way: Way; clo
   const { coming } = way, result = coming.song?.result;
   useAwake(!coming.whole && !way.bad);
   const bad = way.bad ? <div className="bad" role="alert"><p>{way.bad}</p><button type="button" className="btn small" onClick={again}>Try again</button></div> : undefined;
-  if (result) return <Pack made={{ result, bytes: coming.bytes, coming }} again={close} redo={redo} bad={bad} sign={<Sign name={song.sign} />} />;
+  if (result) return <Pack made={{ result, bytes: coming.bytes, coming }} again={close} redo={redo} report={(said) => reportOurs(song.id, said)} bad={bad} sign={<Sign name={song.sign} />} />;
   return (
     <section className="card pack">
       <div className="who"><Sign name={song.sign} /><h2>{song.made?.name}</h2></div>
@@ -287,6 +289,9 @@ function Row({ s, awake, tell, open }: { s: Song; awake: boolean; tell: (what: o
       )}
       {more && <p className="small">It goes on after that. For the rest, add it again with the start {showTime(more)}.</p>}
       {s.error && <p className="bad">{s.error}</p>}
+      {s.report && !s.report.fixed && <p className="small">Reported{s.report.urgent && " as very urgent"}. It waits for the repair.</p>}
+      {s.report?.fixed && !atWork(s) && <div className="row start"><p className="small"><b>The tool was repaired after your report.</b></p><button type="button" className="btn tiny" onClick={() => void tell({ do: "again", id: s.id })}>Make it again</button></div>}
+      {s.state === "failed" && !s.report && <details className="fix"><summary>Should this song work? Report it</summary><Report want={s.want} said={s.error} ours send={(said) => reportOurs(s.id, said)} /></details>}
       {bad && <p className="bad" role="alert">{bad}</p>}
       {sure ? <div className="row start"><button type="button" className="btn tiny" onClick={() => void tell({ do: "drop", id: s.id })}>Yes, delete it</button><button type="button" className="btn tiny ghost" onClick={() => setSure(false)}>Keep it</button></div>
         : (

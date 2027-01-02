@@ -39,6 +39,14 @@ export function videoId(link: string): string | null {
   return m ? m[1] : null;
 }
 
+/** what the page says about a link that is not from YouTube. Spotify, Apple Music and JioSaavn lock their songs: no other program can read them */
+export function otherLink(link: string): string | null {
+  if (videoId(link) || !/^\s*(https?:\/\/|www\.)?[\w-]+(\.[\w-]+)+\/\S/i.test(link)) return null; // still typing, or a good one
+  if (/youtu\.?be/i.test(link)) return "This link does not lead to one video. Open the song on YouTube, tap Share and copy the link.";
+  const [, name] = Object.entries({ "spotify": "Spotify", "music\\.apple": "Apple Music", "saavn": "JioSaavn", "gaana": "Gaana", "wynk": "Wynk", "music\\.amazon": "Amazon Music" }).find(([w]) => new RegExp(w, "i").test(link)) ?? [];
+  return `${name ? `${name} locks its songs, so no other program can read them.` : "Only YouTube links work here."} Find the same song on YouTube and paste that link, or choose a file.`;
+}
+
 /** the start time inside a shared link: …?t=6945 or …&t=1h55m45s */
 export function linkTime(link: string): number | null {
   const m = link.match(/[?&#](?:t|start)=([0-9hms]+)/);

@@ -5,6 +5,7 @@ down until it fits your voice, and sing over it.
 
 - [Use it](#use-it)
 - [How the voice goes out](#how-the-voice-goes-out)
+- [Two models for the voice](#two-models-for-the-voice)
 - [How the key changes](#how-the-key-changes)
 - [Why it is made this way](#why-it-is-made-this-way)
 - [What you will hear](#what-you-will-hear)
@@ -53,6 +54,34 @@ An example with four numbers:
 | **Song minus voice** | **0.30** | **0.00** | **−0.10** | **0.10** |
 
 In the last column nobody sings, and the music stays exactly as it was. That is the idea behind it: **we only touch what the singer did.**
+
+---
+
+## Two models for the voice
+
+There are two listening programs that can find the voice. One is quick, the other one is better and needs a strong computer.
+
+| | Demucs | Mel-Band RoFormer |
+| --- | --- | --- |
+| Where | the website for everybody, and every computer without the other file | **your own Mac,** when the file is there: [the private page](13-your-private-page.md) |
+| How far the mistakes lie below the music, voice without echo | 12.5 decibels | **17.0 decibels** |
+| The same, voice with the echo of a hall | 11.8 decibels | **14.9 decibels** |
+| A song of five minutes on a Mac with an M4 chip | | about 75 seconds |
+| A song of five minutes on four processors, like the rented server | 1.2 minutes | 3.8 minutes |
+
+We mixed a band and a voice ourselves for this test, so we know the right answer. More decibels are better: 6 more mean half as many mistakes.
+
+**Why not on the website for everybody?** All visitors share the free computing time of a month. With the better model only about a third of the songs would fit into it.
+
+**It also makes the drum pads cleaner.** When the voice is taken out first, the drum model hears less that is not a drum. In our tests the mistakes in the drums then lie 14.1 instead of 12.4 decibels below the drums.
+
+**How to use it on your Mac.** It is not installed by itself, because the file is big:
+
+1. Get `MelBandRoformer.ckpt` (913 MB) from [the page of Kimberley Jensen, who trained it](https://huggingface.co/KimberleyJSN/melbandroformer). It is free, also for selling ([MIT license](../THIRD_PARTY_NOTICES.md)).
+2. Put it into the folder `~/.worship-beats-helper/models/`.
+3. Double-click `Helper.command` again. It says: *It uses the better voice model.*
+
+The engine checks the file before it opens it. If it is not exactly this one, the song stops with a clear message instead of using something unknown.
 
 ---
 
@@ -157,6 +186,7 @@ knew the right answer and could compare.
 
 ```text
 backend/app/separate.py          only("vocals", …) finds the voice, only("drums", …) the drums
+backend/app/voice.py             the better voice model, if its file is there
 backend/app/track.py             song minus voice, loudness, MP3
 backend/app/workflow.py          music(): step 9, instead of the pads
 frontend/components/tabs.tsx     the two tabs
@@ -164,7 +194,7 @@ frontend/components/track.tsx    the player, Transpose, and the download
 frontend/lib/key.ts              reads the MP3 and gives it to the worker, piece by piece
 frontend/lib/key.worker.ts       its own thread, so the page stays quick
 frontend/lib/transpose.ts        stretch, play faster, write the MP3
-backend/tests/test_track.py      tests for the voice
+backend/tests/test_track.py      tests for the voice, and test_voice.py for the better model
 frontend/tests/transpose.test.ts tests for the key
 ```
 

@@ -1,8 +1,14 @@
-"""One part of a recording: only the drums, or only the voice. With the official models of Demucs (htdemucs_ft, MIT licence)."""
+"""One part of a recording: only the drums, or only the voice. With the official models of Demucs (htdemucs_ft, MIT licence).
+
+If the better voice model is there (voice.py), it finds the voice. And it takes the voice out before the drums are looked for: the drum model
+then hears less that is not a drum, and the drums come out cleaner. Measured with songs whose drums we know: 14.1 instead of 12.4 dB.
+"""
 import hashlib
 import os
 
 import numpy as np
+
+import voice
 
 HOST = "https://dl.fbaipublicfiles.com/demucs/hybrid_transformer/"
 PIECE = 343980                   # 7.8 seconds, the length these models were trained on
@@ -33,6 +39,20 @@ def model(part, device="cpu"):
 
 
 # --------------------------------------------------------------
+# The two things a song is needed for
+# --------------------------------------------------------------
+def drums(x, say=lambda share: None, device="cpu"):
+    if not voice.file():
+        return only("drums", x, overlap=0.25, say=say, device=device)
+    sung = voice.only(x, lambda v: say(0.7 * v), device)
+    return only("drums", x - sung, overlap=0.25, say=lambda v: say(0.7 + 0.3 * v), device=device)
+
+
+def vocals(x, say=lambda share: None, device="cpu"):
+    return voice.only(x, say, device) if voice.file() else only("vocals", x, say=say, device=device)
+
+
+# --------------------------------------------------------------
 # Take one part out, piece by piece
 # --------------------------------------------------------------
 def only(part, x, overlap=0.1, say=lambda share: None, device="cpu"):
@@ -49,7 +69,7 @@ def only(part, x, overlap=0.1, say=lambda share: None, device="cpu"):
 
 def take(part, x, overlap, say, device):
     """x: float stereo at 44.1 kHz, returns only this part of it, at the same level.
-    More overlap, or listening twice, needs up to three times as long. For the voice we measured it: only 0.3 dB better"""
+    Overlap 0.25 instead of 0.1 makes the drums 0.4 dB cleaner and needs a fifth more time. Twice or four times as long gives hardly more, also for the voice"""
     import torch
     net = model(part, device)
     k = net.sources.index(part)

@@ -11,6 +11,8 @@ PRE = 441                        # ... and 10 ms more, to flow from one bar into
 EXACT = 0.00015                  # a repeat is on the clock to a seventh of a millisecond. No drummer can do that
 FEWEST, MOST = 3, 16             # other takes that are needed, and that are used
 SOUNDS = (60, 400, 1500, 6000, 12000)                          # a repeat must be the same in all of these bands
+SAME = 0.8                       # ... and nearly all of it in the lowest one, where the bass drum is. If somebody plays along with a loop, it is not
+HALF, MOSTLY = 0.5, 0.7          # so much of its sound every strong hit must keep, and the usual one. Or the pad is not built from repeats
 EDGES = (0, 130, 320, 900, 2500, 6000, 22050)                  # every band is judged on its own
 WINDOW, HOP = 1024, 256
 
@@ -107,7 +109,7 @@ class Repeats:
             v[k, k] = -1
             best = np.sort(v[k], 0)[-FEWEST:].mean(0)          # what a true repeat of this bar looks like
             mean = v[k].mean(1)
-            if best[1:3].min() < 0.2:
+            if best[0] < SAME or best[1:3].min() < 0.2:
                 continue
             good = (v[k] > best - np.maximum(0.12, 0.3 * best)).all(1) & (mean > np.sort(mean)[-FEWEST:].mean() - 0.12)
             order = np.argsort(-mean)
@@ -142,7 +144,7 @@ class Repeats:
     # Step 2: Lay the repeats of a pad on top of each other
     # --------------------------------------------------------------
     def pad(self, at, n, frames, start, loop):
-        """n bars from bar number `at`, each `frames` long. The pad begins at `start` (seconds). None: play the single take"""
+        """n bars from bar number `at`, each `frames` long. The pad begins at `start` (seconds). None: play the recording as it is"""
         run = self.start[at:at + n]
         if self.count[at:at + n].min() < FEWEST or np.abs(np.diff(run) - self.bar).max(initial=0) > 0.002:
             return None
@@ -156,7 +158,11 @@ class Repeats:
         # where a person plays along with the loop, the average loses the hits. There the sound of the single take comes back
         own = np.clip((np.mean(gone, 0) - 0.65) / 0.13, 0, 1)[BINS]
         own = np.convolve(np.pad(own, 1, mode="edge"), [.25, .5, .25], "valid").astype("f4")
-        clips = [sound(T * (1 - own) + one * own, size).T for one, T in done]
+        done = [(one, T * (1 - own) + one * own) for one, T in done]
+        left = hits_left(done)
+        if left.min() < HALF or np.median(left) < MOSTLY:      # a hit is missing. Somebody plays it here on top of the loop, for example a filler
+            return None
+        clips = [sound(T, size).T for _, T in done]
         fade = np.sin(np.linspace(0, np.pi / 2, PRE + 2)[1:-1])[:, None].astype("f4") ** 2
         for q in range(n if loop else n - 1):                  # the end of every bar flows into the start of the next one
             clips[q][-PRE:] = clips[q][-PRE:] * (1 - fade) + clips[(q + 1) % n][:PRE] * fade
@@ -277,3 +283,21 @@ def lost(X, T, g, bar):
         floor = np.median(left[~hit, b]) if (~hit).sum() > 4 else 0
         out.append(np.maximum(0, left[hit, b] - floor).sum() / (usual[hit, b].sum() + 1e-12))
     return np.array(out)
+
+
+def hits_left(pairs, near=8, long=7):
+    """pairs: the bar itself and the new one, both 2 x moments x pitches. At the moment of a hit the drums are far louder than the rest of a voice.
+    So there the new bar must be as loud as the bar itself. Returns for every strong hit, how much of it is still there (1 = all)"""
+    bands = np.flatnonzero(np.diff(BINS, prepend=-1))
+    both = [[np.add.reduceat((Y.real ** 2 + Y.imag ** 2).sum(0), bands, axis=1) for Y in p] for p in pairs]
+    even = 1 / (np.mean([e.mean(0) for e, _ in both], 0) + 1e-12)                              # every band counts the same, or only the bass drum would
+    had, has = [], []
+    for e, f in both:
+        a, up = np.sqrt(e * even), np.zeros(len(e))
+        up[2:] = np.maximum(0, a[2:] - a[:-2]).sum(1)
+        for k in np.flatnonzero(up > 0.2 * up.max()):
+            if up[k] == up[max(k - near, 0):k + near + 1].max():
+                had.append((e[k:k + long] @ even).sum())
+                has.append((f[k:k + long] @ even).sum())
+    had, has = np.array(had), np.array(has)
+    return has[had > 0.15 * had.max()] / had[had > 0.15 * had.max()] if len(had) else np.ones(1)

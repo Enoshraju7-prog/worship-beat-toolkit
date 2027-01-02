@@ -5,6 +5,7 @@ import type { Piece } from "@/lib/only-sound.ts";
 import { signed } from "@/lib/signs.ts";
 import { Told, alive, carry, hasPads, newAsk, send, type Job, type Made, type Now, type Want } from "@/lib/talk.ts";
 import { partLength, readPart } from "@/lib/part.ts";
+import { report } from "@/lib/report.ts";
 import { BIGGEST, LONGEST, LONGEST_US, SMALL, videoId } from "@/lib/time.ts";
 import { noLimit, useMe } from "./me.tsx";
 import { Pack } from "./pack.tsx";
@@ -171,7 +172,7 @@ export function Tab({ want, open, song, set, clear, say, waits, too }: Props) {
             {trouble && (
               <div className="bad" role="alert"><p>{trouble.text}</p>{trouble.plan && <a className="btn small" href="#plan">{me?.plan ? "Get more songs" : "See the price"}</a>}</div>
             )}
-            {trouble && reports && <details className="fix"><summary>Should this song work? Report it</summary><Report key={trouble.job!.ask} want={want} job={trouble.job!} said={trouble.text} /></details>}
+            {trouble && reports && <details className="fix"><summary>Should this song work? Report it</summary><Report key={trouble.job!.ask} want={want} said={trouble.text} send={(said, share) => report(want, trouble.job!, { said: trouble.text }, said, share)} /></details>}
             <button className="btn main big" disabled={!chosen || waits}>{WANTS[want].make}{length && <small>{length}</small>}</button>
             <p className="small center">{waits ? "Your other song is still being made. You can start here when it is ready." : noLimit(me) ? "No limit for you." : me?.kind === "free" ? (me.left[want] ? "This song is free." : want === "pads" ? "Your free song with beats is used." : "Your free song without the voice is used.") : me?.kind === "plan" ? `${me.left[want]} of ${me.songs?.[want]} left.` : " "}{me?.account && <button type="button" className="link show-s" onClick={() => void leave()}>Sign out</button>}</p>
           </form>

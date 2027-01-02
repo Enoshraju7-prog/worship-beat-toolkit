@@ -136,6 +136,45 @@ def test_a_hit_that_somebody_plays_on_top_is_kept():
     assert high(kept) > 0.8 * high(single)
 
 
+def claps(seed=7, size=4000):
+    """a clap has no deep tone, so the bass drum below it stays the same as everywhere"""
+    noise = np.fft.rfft(np.random.default_rng(seed).normal(size=size) * np.exp(-np.arange(size) / 700))
+    f = np.fft.rfftfreq(size, 1 / SR)
+    return np.fft.irfft(noise * ((f > 800) & (f < 7000)), size)
+
+
+def test_a_filler_on_top_of_the_loop_is_not_lost():
+    """the loop goes on, and once somebody claps to it. All other bars have only the loop, so the mean of them would be the bar without its filler"""
+    x, _, beat, down = make()
+    bar, at, clap = 240 / 120.5, 20, 0.5 * claps()
+    for s in (3, 6, 9, 11, 13, 15):
+        a = int((1.137 + at * bar + s * bar / 16) * SR)
+        x[a:a + len(clap)] += np.stack([clap, clap], 1).astype("f4")
+    g = grid.read(beat, down, x)
+    again = repeats.Repeats(x, g["bars"], 60 / g["exact"] * g["pulses"])
+    k = cut.Cutter(x, g["bars"], g["d"], g["bpm"], g["pulses"], again)
+    i = int(np.argmin([abs(b["a"] - 1.137 - at * bar) for b in g["bars"]]))
+    filler, facts = k.piece(i, 1, False, (0, len(g["bars"])))
+    plain, others = k.piece(i - 2, 1, False, (0, len(g["bars"])))
+    assert others["takes"] > 3 and facts["takes"] == 1         # the loop comes from all its repeats, the filler from the recording
+    k.again = None
+    assert np.array_equal(filler, k.piece(i, 1, False, (0, len(g["bars"])))[0])
+
+
+def test_a_drummer_who_plays_along_with_a_loop_is_not_averaged():
+    """the hi-hats come from a machine, the drums from a person: no two bars are the same, and the mean of them would be soft and dull"""
+    x, _, beat, down = make()
+    rng, bar = np.random.default_rng(11), 240 / 120.5
+    for b in range(47):
+        for s, sound in ((0, KICK), (4, SNARE), (8, KICK), (11, TOM), (12, SNARE)):
+            a = int((1.137 + b * bar + s * bar / 16 + 0.006 * rng.normal()) * SR)
+            x[a:a + len(sound)] += np.stack([sound, sound], 1).astype("f4") * rng.uniform(0.4, 0.9)
+    g = grid.read(beat, down, x)
+    again = repeats.Repeats(x, g["bars"], 60 / g["exact"] * g["pulses"])
+    assert (again.count > 0).mean() < 0.1
+    assert all(p["takes"] == 1 for p in run(x, beat, down).result["pads"])
+
+
 def test_the_bar_line_is_moved_where_the_loop_says_so():
     """in the middle of the song beat 1 was put two beats too late: the same loop shows where it belongs"""
     x, _, beat, down = make()

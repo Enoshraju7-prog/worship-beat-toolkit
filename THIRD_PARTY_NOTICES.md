@@ -6,17 +6,21 @@ when you install it, and each one keeps its own license.
 **Music has its own rights too.** Making pads from a recording does not give you permission to share the recording, the drums or the pack. This repository
 contains no songs, no separated drums, no sample packs, no models, no lyrics and no keys. The songs in the tests are made up by a program.
 
-## The three listening programs
+## The listening programs
 
 | Model | What it does | License | Where it comes from |
 | --- | --- | --- | --- |
 | [Beat This!](https://github.com/CPJKU/beat_this), `final0` | hears beats and bar lines | MIT | the server of its authors at Johannes Kepler University Linz |
 | [Demucs](https://github.com/adefossez/demucs), drum model of `htdemucs_ft` | takes the drums out | MIT | `dl.fbaipublicfiles.com/demucs/hybrid_transformer/f7e0c4bc-ba3fe64a.th` |
 | Demucs, voice model of `htdemucs_ft` | takes the voice out | MIT | `dl.fbaipublicfiles.com/demucs/hybrid_transformer/04573f0d-f3cf25b2.th` |
+| [Mel-Band RoFormer](https://github.com/KimberleyJensen/Mel-Band-Roformer-Vocal-Model) by Kimberley Jensen | takes the voice out, better. Only if you put the file there yourself | MIT | [`MelBandRoformer.ckpt`](https://huggingface.co/KimberleyJSN/melbandroformer) |
 
 The two Demucs models are checked before they are opened. Their SHA-256 numbers have to be `ba3fe64ae8ef66ac9a4857222ce48efbdc5eb3ad375cb79dd13debee5aaa4066` (drums) and
 `f3cf25b222c4eed7cd49dd8b2c9597d50c18bd154090f7b919cfa5f93cf22c49` (voice). The scripts in `skills/` use the
 `htdemucs_ft` models through Demucs itself.
+
+The third voice file is checked too: `87201f4d31afb5bc79993230fc49446918425574db48c01c405e44f365c7559e`. The network for it is written down in [`voice.py`](backend/app/voice.py). It follows the paper
+[*Mel-Band RoFormer for Music Source Separation*](https://arxiv.org/abs/2310.01809) and its open version by [Phil Wang](https://github.com/lucidrains/BS-RoFormer) (MIT).
 
 ## The beat engine
 

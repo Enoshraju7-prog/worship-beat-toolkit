@@ -17,11 +17,11 @@ const run = async (what, cmd) => {
 };
 try {
   await run('folder', 'sudo mkdir -p /beats && sudo chown $(id -u):$(id -g) /beats && mkdir -p /beats/models && uname -m && nproc');
-  await box.writeFiles([{ path: '/beats/packages.txt', content: fs.readFileSync('../backend/requirements.txt') }, { path: '/beats/separate.py', content: fs.readFileSync('../backend/app/separate.py') }]);
+  await box.writeFiles([{ path: '/beats/packages.txt', content: fs.readFileSync('../backend/requirements.txt') }, ...['separate.py', 'voice.py'].map((f) => ({ path: `/beats/${f}`, content: fs.readFileSync(`../backend/app/${f}`) }))]);
   await run('python', 'cd /beats && uv venv -q --python 3.13 v && v/bin/python --version');
   await run('torch', 'cd /beats && uv pip install -q --python v/bin/python torch==2.16.0 torchaudio==2.11.1 --index-url https://download.pytorch.org/whl/cpu');
   await run('packages', 'cd /beats && uv pip install -q --python v/bin/python -r packages.txt && uv cache clean -q; du -sh v | cut -f1');
-  await run('drum and voice model', `cd /beats && PART_MODELS=/beats/models v/bin/python -c "import separate; print([type(separate.model(p)).__name__ for p in separate.MODELS])" && rm separate.py`);
+  await run('drum and voice model', `cd /beats && PART_MODELS=/beats/models v/bin/python -c "import separate; print([type(separate.model(p)).__name__ for p in separate.MODELS])" && rm separate.py voice.py`);
   await run('beat model', `cd /beats && TORCH_HOME=/beats/models v/bin/python -c "
 from beat_this.inference import Audio2Frames
 import numpy as np

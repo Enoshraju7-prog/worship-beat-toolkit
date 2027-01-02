@@ -5,7 +5,7 @@ import { describe, test } from "node:test";
 import { partLength, readPart, showPart, wrongPart } from "../lib/part.ts";
 import { Deck, type Pad } from "../lib/play.ts";
 import { stuck, way } from "../lib/signin.ts";
-import { LONGEST_US, linkTime, readTime, showLength, showTime, videoId } from "../lib/time.ts";
+import { LONGEST_US, linkTime, otherLink, readTime, showLength, showTime, videoId } from "../lib/time.ts";
 
 test("times the way people write them", () => {
   const right: [string, number | null][] = [
@@ -19,6 +19,12 @@ test("times the way people write them", () => {
 test("YouTube links, and nothing else", () => {
   for (const l of ["https://youtu.be/DJ0z2k7Svrk?si=JJE3", "https://www.youtube.com/live/DJ0z2k7Svrk?si=odu", "https://m.youtube.com/watch?app=desktop&v=DJ0z2k7Svrk"]) assert.equal(videoId(l), "DJ0z2k7Svrk", l);
   for (const l of ["https://vimeo.com/123", "https://www.youtube.com/watch?v=short", "hello"]) assert.equal(videoId(l), null, l);
+  // a link from somewhere else gets an answer, and not just a grey button
+  assert.match(otherLink("https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC?si=abc")!, /^Spotify locks its songs.*Find the same song on YouTube/);
+  assert.match(otherLink("https://music.apple.com/in/album/x/1?i=2")!, /^Apple Music locks/);
+  assert.match(otherLink("https://vimeo.com/123")!, /^Only YouTube links work here/);
+  assert.match(otherLink("https://www.youtube.com/@somebody/videos")!, /does not lead to one video/);
+  for (const l of ["", "htt", "https://you", "a song", "https://youtu.be/DJ0z2k7Svrk?si=JJE3", "https://music.youtube.com/watch?v=DJ0z2k7Svrk"]) assert.equal(otherLink(l), null, l);
   assert.equal(linkTime("https://youtu.be/DJ0z2k7Svrk?t=6945"), 6945);
 });
 

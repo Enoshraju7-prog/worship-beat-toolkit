@@ -27,6 +27,8 @@ export type Entry = {
   /** the finished file in the store, which correction it has, and where the song really ended */
   made?: { at: number; name: string; bpm?: number; end?: number; speed: number; move: number };
   error?: string;
+  /** somebody has reported it. fixed = the tool was changed since then, so it is worth making it again */
+  report?: { at: number; urgent?: true; fixed?: number };
   /** its own picture. No other song in the list has it (signs.ts) */
   sign?: string;
 };
@@ -87,10 +89,22 @@ export async function again(id: string, speed: number, move: number) {
     const e = all.find((e) => e.id === id);
     found = !!e;
     if (!e || e.state === "waiting" || e.state === "working") return false;
-    Object.assign(e, { state: "waiting", speed, move, error: undefined });
+    Object.assign(e, { state: "waiting", speed, move, error: undefined, ...(e.report?.fixed && { report: undefined }) });
   });
   return found;
 }
+
+/** the list shows that a song is reported, so nobody reports it twice */
+export const reported = (id: string, urgent: boolean) => edit((all) => {
+  const e = all.find((e) => e.id === id);
+  return e ? void (e.report = { at: Date.now(), ...(urgent && { urgent: true as const }) }) : false;
+});
+/** the reported songs come out right now */
+export const fixed = (ids: string[]) => edit((all) => {
+  const ours = all.filter((e) => e.report && ids.includes(e.id));
+  for (const e of ours) e.report!.fixed = Date.now();
+  return ours.length > 0;
+});
 
 export async function drop(id: string) {
   await edit((all) => {

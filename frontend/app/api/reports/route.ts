@@ -1,5 +1,6 @@
 import { elsewhere, foreign, isId, read, reply } from "@/lib/reply.ts";
-import { linksOf, remove, reports } from "@/lib/reports.ts";
+import { linksOf, remove, repaired, reports } from "@/lib/reports.ts";
+import { fixed } from "@/lib/us.ts";
 import { isOwner } from "@/lib/visitor.ts";
 
 export const maxDuration = 60;
@@ -12,12 +13,13 @@ export async function GET(req: Request) {
   return reports().then((all) => reply({ all }), failed);
 }
 
-/** hear one of them, or delete it */
+/** hear one of them, mark it as repaired, or delete it */
 export async function POST(req: Request) {
   if (foreign(req) || !(await isOwner())) return NO();
   const b = await read(req);
   if (!isId(b.id)) return reply({ error: "This report does not exist." }, 404);
   if (b.do === "open") return linksOf(b.id).then(reply, failed);
+  if (b.do === "fixed") return Promise.all([repaired(b.id), fixed([b.id])]).then(() => reply({ ok: true }), failed);
   if (b.do === "delete") return remove(b.id).then(() => reply({ ok: true }), failed);
   return reply({ error: "Unknown request." }, 400);
 }
