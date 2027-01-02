@@ -1,6 +1,6 @@
 /** "1:55:45", "8min 30 sec", "2:47:55 min", "1 hr 3 min 55 sec", "90" … → seconds. null if it makes no sense */
 export function readTime(text: string): number | null {
-  const t = text.toLowerCase().replace(/[;,]/g, " ").replace(/\s+/g, " ").trim().replace(/\.+$/, "");
+  const t = text.toLowerCase().replace(/[;,]/g, " ").replace(/\s+/g, " ").trim().replace(/\.+$/, "").replace(/:$/, ":00");
   if (!t) return null;
   const clock = t.match(/^(?:(\d{1,2})\s*[:.]\s*)?(\d{1,3})\s*[:.]\s*(\d{1,2})\s*(?:h|hr|hrs|hours?|m|mins?|minutes?|s|secs?|seconds?)?$/);
   if (clock) {
@@ -17,6 +17,29 @@ export function readTime(text: string): number | null {
     return "";
   });
   return found && /^[\s:.]*$/.test(rest) ? Math.round(total) : null;
+}
+
+/** What a time field shows while somebody types. They type only the numbers, and the colons come by themselves. The numbers fill up from the
+    right, as on a microwave: 2940 → "29:40", and 20538 → "2:05:38". So the field shows at every moment what it means.
+    before = what stood there until now. Whoever types the colons too gets the same, also with "3:4:22" */
+export function typeTime(next: string, before = ""): string {
+  if (/[a-z]/i.test(next)) return /[a-z]/i.test(before) ? next : next.replace(/^0:0?(?=\d)/, ""); // "1 hr 3 min": it is read when the field is left
+  const more = next.length > before.length, groups = next.split(/[:.,;]/).map(Number);
+  if (more && /\d[:.,;]$/.test(next)) { // the colon ends these numbers
+    while (groups.length > 2 && !groups[0]) groups.shift();
+    if (groups.length < 4) return groups.slice(0, -1).map((g, i) => String(g).padStart(i ? 2 : 1, "0")).join(":") + ":";
+  }
+  if (more && before.endsWith(":") && next.slice(0, -1) === before && /\d$/.test(next)) return next;
+  const numbers = next.replace(/\D/g, "").replace(/^0+/, "").slice(0, 6);
+  if (!numbers) return more && /\d/.test(next) ? "0:00" : "";
+  return numbers.padStart(3, "0").replace(/\d(?=(\d\d)+$)/g, "$&:");
+}
+/** where the cursor belongs after that: as many numbers as before stand on its right side */
+export function cursorIn(text: string, right: number): number {
+  let at = text.length;
+  if (!right) return at;
+  for (let n = right; n && at; ) if (/\d/.test(text[--at])) n--;
+  return at && !/\d/.test(text[at - 1]) ? at - 1 : at;
 }
 
 /** 6945 → "1:55:45" */

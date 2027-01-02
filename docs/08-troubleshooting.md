@@ -21,13 +21,15 @@ flowchart TD
 | Every pad starts on the wrong beat | Beat 1 was heard at the wrong place. | *Does the beat feel wrong?* → **One beat later** or **One beat earlier** |
 | Only some pads start on the wrong beat | The song changes its count in the middle. | Make the song in two parts, before and after that place. |
 | Voice or keyboard in the drums | The drums are taken out of a finished recording. Some rest always stays. It is least in songs that play their drums from a loop. | Take the **whole song**: the more often a beat comes back, the cleaner it gets. Or try another recording, best one with loud drums. |
+| Claps of the people, or a hissing cymbal, in a beat | In that part of the song it never gets quiet between the drum hits. Since 2 January 2027 the tool takes the same beat from a cleaner place, if the song has one. | Make the song again. Is there no cleaner place? Then use another beat pad. |
 | A beat you know is missing | It repeats too little, or it is nearly the same as another one. | Make only that part of the song, for example 30 seconds around it. |
 | Only one or two beats, and very many fillers | The bar was counted wrongly, so no two bars are alike. Until 30 December 2026 that happened with songs that count in 7. | Try *Half* or *Double*. If that does not help, [report the song](12-when-a-beat-is-wrong.md). |
 | Remixlive shows a strange speed, for example 107.43 | The song counts in 3, 5, 6 or 7. Remixlive always counts in 4, so its number must be another one. | Nothing. The pads fit exactly. |
 | A filler sounds like a normal bar | Small changes count as fillers when the song has no big ones. | Leave it out, or use a filler of another column. |
 | A loop stumbles at its end | The band plays without a click. Until 2 January 2027 such songs were not followed closely enough. | Make the song again. If it still stumbles, [report it](12-when-a-beat-is-wrong.md) with the pad number. |
 | The beat jumps when you change from one pad to the next | The pattern is two bars long, and the two pads began with different ones. Also repaired on 2 January 2027. | Make the song again. |
-| A pad is softer or duller than in the song | A filler on top of a loop could fade. Also repaired on 2 January 2027. | Make the song again. Is it still so? Report it with the pad number. |
+| A pad is softer or duller than in the song | A filler on top of a loop could fade, and soft beats stayed very soft. Also repaired on 2 January 2027. | Make the song again. Still too soft? In Remixlive every pad has its own **GAIN**: open the pad and turn it up. |
+| The pads were better before | On the private page every song keeps its older versions. | Choose the older one in [the dropdown above the pads](13-your-private-page.md#another-name-and-older-versions). |
 | It gets slowly out of time | The band changes the speed a lot. | Take a shorter part. |
 | *This part has songs with different speeds* | A pack has one speed, so the pads come only from the longest song. | Make a pack for each song. The page shows where the others begin and end. |
 | The start of a pad sounds cut | The hit comes earlier than the beat. | Report it with the pad number, or let [an AI assistant](01-quick-start.md#c-an-ai-assistant) cut that pad again. |

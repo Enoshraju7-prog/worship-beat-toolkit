@@ -11,6 +11,7 @@ make the beat, or the music without the voice, from one part of one YouTube vide
     Helper.command      double-click it once. A Mac then starts the helper by itself at every login (scripts/helper.sh)
 """
 import fcntl
+import hashlib
 import json
 import os
 import platform
@@ -33,6 +34,17 @@ DAYS = 60                                                                       
 BIGGEST = 170 << 20
 LONGEST = 30 * 60                                                                   # seconds: as long as the engine can take (workflow.py)
 APPLE = platform.system() == "Darwin" and platform.machine() == "arm64"
+
+
+def state_of_the_engine(want):
+    """A short word for the programs that decide how a song sounds. After a repair it is another word. Then the website keeps the file from
+    before, and the new one is version 2. Programs that only bring the song or talk do not count, and a better beat is no other track"""
+    beats, other = ("grid.py", "repeats.py", "pads.py", "cut.py", "pack.py"), ("helper.py", "main.py", "fetch.py")
+    parts = [p for p in sorted(HERE.glob("*.py")) if p.name not in other + (beats if want == "track" else ("track.py",))]
+    return hashlib.sha256(b"".join(p.read_bytes() for p in parts)).hexdigest()[:10]
+
+
+TOOL = {want: state_of_the_engine(want) for want in ("pads", "track")}
 
 
 class Sorry(Exception):
@@ -217,7 +229,7 @@ def make(order, web, old=None, pause=2.0):
             if s["state"] == "done":
                 r = s["result"]
                 if order["want"] == "track" or corrected or (r["speed"], r["move"]) == (order["speed"], order["move"]):
-                    deliver(engine, web, s, far)
+                    deliver(engine, web, s, far, TOOL[order["want"]])
                     engine.finished = True
                     say(f"Ready after {time.time() - began:.0f} seconds: {r['name']}")
                     return engine
@@ -250,9 +262,9 @@ def tell_until_heard(web, **message):
     return None
 
 
-def link_for(what, order_id, web):
+def link_for(what, order_id, web, **more):
     """a link into the store that can do one thing with one file"""
-    answer = tell_until_heard(web, id=order_id, link=what)
+    answer = tell_until_heard(web, id=order_id, link=what, **more)
     if answer is None:
         raise RuntimeError("the website does not answer")
     if not answer.get("link"):
@@ -275,14 +287,14 @@ def bring(order, web, far):
     raise RuntimeError("the file could not be fetched")
 
 
-def deliver(engine, web, status, far):
+def deliver(engine, web, status, far, tool):
     """one line about the song, then the file: the same form that the rented servers leave in the store"""
     data, title, result = json.dumps(status).encode() + b"\n" + engine.ask("/pack", key=engine.pack), status.get("title", ""), status["result"]
     far("file", 0, title)
     say(f"Sending {len(data) / 1e6:.1f} MB.")
     for wait in (2, 5, 20, 60, 180):
-        if web.store(link_for("put", engine.id, web), data, lambda share: far("file", share, title)):
-            if tell_until_heard(web, id=engine.id, name=result["name"], **{k: result[k] for k in ("bpm", "end") if k in result}) is None:
+        if web.store(link_for("put", engine.id, web, tool=tool), data, lambda share: far("file", share, title)):
+            if tell_until_heard(web, id=engine.id, name=result["name"], tool=tool, **{k: result[k] for k in ("bpm", "end") if k in result}) is None:
                 raise RuntimeError("the website does not answer")
             return
         time.sleep(wait)

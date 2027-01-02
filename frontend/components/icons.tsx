@@ -10,6 +10,8 @@ const paths = {
   check: "m5 12.5 4.5 4.5L19 7.5",
   close: "M6 6l12 12M18 6 6 18",
   back: "M11 6 5 12l6 6M5 12h14",
+  pencil: "M4 20l1-4.5L16.2 4.3a1.8 1.8 0 0 1 2.5 0l1 1a1.8 1.8 0 0 1 0 2.5L8.5 19 4 20ZM14 6.5l3.5 3.5",
+  more: "m6.5 9.5 5.5 5.5 5.5-5.5",
 };
 export function Icon({ name, size = 18 }: { name: keyof typeof paths; size?: number }) {
   const solid = name === "play" || name === "stop";

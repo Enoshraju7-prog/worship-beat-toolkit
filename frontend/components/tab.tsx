@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { forget, inPocket, note, noted, pocket, store, stored } from "@/lib/device.ts";
 import type { Piece } from "@/lib/only-sound.ts";
 import { signed } from "@/lib/signs.ts";
+import { nameOf } from "@/lib/name.ts";
 import { Told, alive, carry, hasPads, newAsk, send, type Job, type Made, type Now, type Want } from "@/lib/talk.ts";
 import { partLength, readPart } from "@/lib/part.ts";
 import { report } from "@/lib/report.ts";
@@ -133,7 +134,10 @@ export function Tab({ want, open, song, set, clear, say, waits, too }: Props) {
   // --------------------------------------------------------------
   const chosen = !!file || (link !== null && !!videoId(link));
   const show = () => {
-    if (view.kind === "done") return <Pack key={view.made.result.name} made={view.made} lost={view.lost} sign={<Sign name={pictureOf(view.made.result.name)} />} change={(made) => (made.coming?.whole !== false && void store(want, made), setView({ kind: "done", made }))} again={again} too={chosen ? too : undefined} />;
+    if (view.kind === "done") {
+      const { made, lost } = view, { name } = made.result, whole = (m: Made) => m.coming?.whole !== false, keep = (m: Made) => (whole(m) && void store(want, m), setView({ kind: "done", made: m }));
+      return <Pack key={name} made={made} lost={lost} sign={<Sign name={pictureOf(name)} />} change={(m) => keep({ ...m, name: made.name })} rename={whole(made) ? async (name) => keep({ ...made, name }) : undefined} again={again} too={chosen ? too : undefined} />;
+    }
     if (view.kind === "busy") return <Working want={want} now={view.now} link={view.link} cut={view.cut} long={view.long} home={home} cancel={() => (run.current.stop(), setView({ kind: "form" }))} />;
     if (!open) return null;
     const length = chosen && partLength(part.from, part.to, long, most);
@@ -141,7 +145,7 @@ export function Tab({ want, open, song, set, clear, say, waits, too }: Props) {
       <div className="card form">
         {last && !file && !link && (
           <div className="last">
-            <div><b className="cut">{last.result.name}</b><span className="small">Your last song is still on this device.</span></div>
+            <div><b className="cut">{nameOf(last)}</b><span className="small">Your last song is still on this device.</span></div>
             <button className="btn small" onClick={() => setView({ kind: "done", made: last })}>Open</button>
           </div>
         )}

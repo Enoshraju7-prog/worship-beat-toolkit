@@ -65,13 +65,15 @@ There are three ways. **New here? Take way A.** The [small guide (PDF, 8 pages)]
 1. Open **https://worship-beats.vercel.app** on a computer or a phone, and **sign in with Google**. After that you can choose a song.
 2. **Choose a tab:** **Beats** makes the drum pads. **Without voice** makes the music to sing with.
 3. **Choose the song:** an audio or video file, up to 900 MB. From a big video your phone sends only the sound, about 20 MB, so mobile data is enough.
-4. **Choose the part:** type the start and the end, or press **Set to …** while it plays. The whole song works best, up to 15 minutes.
+4. **Choose the part:** type the start and the end, or press **Set to …** while it plays. Only the numbers are needed: `2940` becomes `29:40`. The whole song works best, up to 15 minutes.
    An empty end means: until the song is over.
 5. Press the blue button. Stay on the page until your song is sent. After that you can use other apps. A song of five minutes is ready in about two minutes.
 6. **The pads:** tap them and listen. If the count feels wrong, open **Does the beat feel wrong?** and correct it there. Then press **Download .rmxl**,
    or **Send to Remixlive** on an iPhone or iPad.
 7. **The music:** listen, find your key with **Transpose − +**, and press **Download .mp3**.
 8. **Something is still wrong?** Press **Report it** below the pads or the music. The maker of the site can then hear what went wrong. [What happens with a report](#when-it-gets-a-song-wrong)
+
+**Another name?** Press the pencil next to the name of the finished song. The new name goes into the file too.
 
 You want both from the same song? When the first is ready, press **Take the voice out too** or **Make the beats too**. Your song is still chosen.
 
@@ -240,7 +242,8 @@ flowchart LR
 ```
 
 **The engine does not learn by itself.** A person listens, finds the reason and changes a rule. Then the script tries all reported songs again. So you see at once
-whether the change helps this song, and whether it spoils another one. All about it: [when a beat is wrong](docs/12-when-a-beat-is-wrong.md).
+whether the change helps this song, and whether it spoils another one. On [the private page](docs/13-your-private-page.md#another-name-and-older-versions) the repaired song then becomes version 2, and version 1 stays.
+All about it: [when a beat is wrong](docs/12-when-a-beat-is-wrong.md).
 
 ## 5. What it can and cannot do
 
@@ -354,7 +357,7 @@ What is tested and what is not: [testing](docs/07-testing.md).
 | [03 · How it works](docs/03-how-it-works.md) | you want to know how a program finds beat 1 |
 | [04 · Process flow](docs/04-process-flow.md) | you make a pack by hand or with an AI assistant; also what each real song taught us |
 | [05 · Musical rules](docs/05-musical-rules.md) | you want to judge if a pack is good |
-| [06 · The website](docs/06-the-website.md) | you run your own copy: servers, limits, sign-in, selling songs, invoices, settings |
+| [06 · The website](docs/06-the-website.md) | you run your own copy: servers, limits, sign-in, selling songs, invoices, settings, going back to an older version |
 | [07 · Testing](docs/07-testing.md) | you change the code, or want to know how far to trust it |
 | [08 · Troubleshooting](docs/08-troubleshooting.md) | something sounds wrong or does not start |
 | [09 · Changing the key](docs/09-changing-the-key.md) | you want to sing the song higher or lower, and know what a key is |
@@ -407,6 +410,12 @@ about 20 MB for 15 minutes. [How that works](docs/06-the-website.md#big-videos).
 
 **The beat is wrong. What can I do?**
 First open **Does the beat feel wrong?** and try half or double speed, or another beat 1. Still wrong? Press **Report it**. Nothing is sent before you press that button.
+
+**One pad is too soft. Can I make it louder?**
+Yes, in Remixlive. Open the pad there and turn up **GAIN**. It changes only this pad.
+
+**A newer version is worse for me. Can I go back?**
+Yes. On the private page every song keeps its last three versions. For the whole website, [here is how](docs/06-the-website.md#go-back-to-an-older-version).
 
 **Can I change the key of the drum pads?**
 You do not need to. Drums have no key, so the pads fit every key of the song. Only the music has to move.

@@ -21,7 +21,7 @@ const put = (id: string, size = 10_000, first = 0) => {
 };
 globalThis.fetch = (async (url: string, how: RequestInit = {}) => {
   if (url === "/api/us") {
-    const { id } = JSON.parse(String(how.body)) as { id: string };
+    const { id: song, version } = JSON.parse(String(how.body)) as { id: string; version: number }, id = version > 1 ? `${song}-v${version}` : song;
     if (!line.open) throw new TypeError("Load failed");
     return store.has(id) ? Response.json({ file: `https://store.test/${id}` }) : Response.json({ error: "This song is not finished yet." }, { status: 409 });
   }
@@ -191,6 +191,24 @@ describe("the songs of the private page", () => {
     await ahead([entry("a", 2)]);
     await until(() => kept().join() === "a/2");
     assert.deepEqual((await fetchNow(entry("a", 2)).file()).bytes, bytes);
+  });
+  test("both versions of a song stay here, so changing between them needs no internet", async () => {
+    const one = put("a"), two = put("a-v2", 9000, 3), now = { id: "a", made: { n: 2, at: 2 }, others: [{ at: 1 }] }, before = { id: "a", made: { at: 1 }, others: [{ n: 2, at: 2 }] };
+    await ahead([entry("a")]);
+    await until(() => kept().length === 1);
+    await ahead([now]);
+    await until(() => kept().join() === "a/1,a/2");
+    line.open = false;
+    assert.deepEqual([(await fetchNow(before).file()).bytes, (await fetchNow(now).file()).bytes], [one, two]);
+    await ahead([before]);
+    assert.deepEqual(kept(), ["a/1", "a/2"]);
+  });
+  test("an older version comes only when somebody chooses it", async () => {
+    put("a"), put("a-v2");
+    await ahead([{ id: "a", made: { n: 2, at: 2 }, others: [{ at: 1 }] }]);
+    await until(() => kept().length === 1);
+    await nap(20);
+    assert.deepEqual(asked, ["a-v2"]);
   });
   test("says why a song does not come, and tries again when asked", async () => {
     await assert.rejects(fetchNow(entry("gone")).file(), /not finished yet/);

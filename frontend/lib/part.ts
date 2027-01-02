@@ -4,19 +4,22 @@ import { LONGEST, SHORTEST, readTime, showLength, showTime } from "./time.ts";
 /** a text = what is wrong with it, in words for the visitor. field = where to correct it */
 export type Wrong = { text: string; field: "from" | "to" };
 
+/** 2:94, or words that are not a time */
+const noTime = (text: string) => `${text.trim()} is not a time. ${/[a-z]/i.test(text) ? "Type only the numbers: 2940 becomes 29:40." : "Minutes and seconds go up to 59."}`;
+
 /** An empty start is the beginning, and an empty end is the end of the song, as long as that is not more than we take.
     long = the length of the file in seconds, if the page knows it. most = the longest part, in seconds.
     open = nobody knows yet where the song ends, so the engine finds out */
 export function readPart(from: string, to: string, long = Infinity, most = LONGEST): { start: number; end: number; open?: true } | Wrong {
   const start = from.trim() ? readTime(from) : 0;
-  if (start === null) return { text: "Write the start like 1:30.", field: "from" };
+  if (start === null) return { text: noTime(from), field: "from" };
   if (!to.trim()) {
     const end = Math.min(start + most, Math.floor(long));
     if (end - start < SHORTEST) return { text: "The start is too close to the end of the song.", field: "from" };
     return { start, end, ...(long === Infinity && { open: true }) };
   }
   const end = readTime(to);
-  if (end === null) return { text: "Write the end like 4:45, or leave it empty.", field: "to" };
+  if (end === null) return { text: noTime(to), field: "to" };
   if (end - start < SHORTEST) return { text: end <= start ? "The end must come after the start." : `Choose at least ${SHORTEST} seconds. A whole song works best.`, field: "to" };
   if (end - start > most) return { text: `That is ${showLength(end - start)}. Choose at most ${most / 60} minutes.`, field: "to" };
   return { start, end };

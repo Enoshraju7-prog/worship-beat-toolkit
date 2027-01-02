@@ -54,7 +54,7 @@ The owner and the people on [the private page](13-your-private-page.md) can also
 
 **Why five together?** One song shows one mistake, and a rule that is changed for it alone can spoil another song. Five songs show what they have in common.
 
-**After the repair** the private page says at your song: *The tool was repaired after your report.* Press **Make it again** next to it, and the song is made with the new engine.
+**After the repair** the Mac makes your song again by itself. On the private page it then is **version 2**, and [version 1 stays](13-your-private-page.md#another-name-and-older-versions): a dropdown brings it back.
 Visitors of the first page simply send their song again.
 
 ## What is sent, and who can hear it
@@ -85,7 +85,7 @@ Open the website where you are [the owner](06-the-website.md#you-are-the-owner),
 
 At the top it says how many songs wait for a repair, and if one of them is very urgent. For every report you see the name, the day, what is wrong and the visitor's words. Tap it, and you can play **the song** and **the beat it gave**, one after the other.
 For some songs the player can only guess the length, because a bare AAC file does not say it. Then a place in the song can be some seconds off.
-You can save both files, delete the report, or press **It is repaired**.
+You can save both files, delete the report, or press **It is repaired**. Press that only when the repaired engine is online: a song from the private page is then made again at once.
 
 > The corrections that a visitor tried are shown as well, for example *speed doubled*. That is often the answer already.
 
@@ -132,13 +132,15 @@ The new file, `now.rmxl`, lies next to the old one. Listen to both.
 | Too fast or too slow, wrong place | [`grid.py`](../backend/app/grid.py): speed and beat 1 |
 | Beats and fillers are mixed up | [`pads.py`](../backend/app/pads.py): what is a beat, what is a filler |
 | A loop stumbles | [`pads.py`](../backend/app/pads.py) chooses the bars, [`cut.py`](../backend/app/cut.py) cuts them |
+| People clap in a beat, or a cymbal hisses | [`pads.py`](../backend/app/pads.py), the function `sound`: how clean a bar is |
+| A pad is too soft | [`cut.py`](../backend/app/cut.py), at its end: how loud every pad gets |
 | Other instruments are in the beats | [`repeats.py`](../backend/app/repeats.py): did it find the repeats? Then [`separate.py`](../backend/app/separate.py) |
 | The voice is still in the music | [`track.py`](../backend/app/track.py) and [`separate.py`](../backend/app/separate.py) |
 | Nothing was made | [`workflow.py`](../backend/app/workflow.py): the sentences and when they appear |
 
 **4. Run the script again.** The reported song should be right now, and **the other songs should say** *same speed and same beat 1*. Then run [the tests](07-testing.md) and publish.
 
-**5. Say that it is done.** Then the songs do not count any more, and the private page offers *Make it again*:
+**5. Say that it is done,** when the repaired engine is online and the helper on the Mac is updated too. Then the songs do not count any more, and the Mac makes those of the private page again at once, each as a new version:
 
 ```bash
 cd ../frontend && npm run reports -- repaired 2026-12-30-d90ba0

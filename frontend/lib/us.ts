@@ -4,10 +4,12 @@
 // It starts by itself with the computer (scripts/helper.sh).
 // The list is one note in the private store. Whoever only looks gets the copy in the fast memory (memory.ts).
 import { recall, remember } from "./memory.ts";
+import { fullName } from "./name.ts";
 import { signed } from "./signs.ts";
-import { change, forgetSong, load } from "./store.ts";
+import { change, forgetFiles, load, song as place, sound } from "./store.ts";
 import type { Want } from "./talk.ts";
 import { WAITS } from "./time.ts";
+import { KEEP, lastMade, nextNumber, number, versions, type Version } from "./versions.ts";
 
 const NOTE = "us/songs.json", COPY = 1800, DAY = 86_400_000;
 /** a song and its file stay for this many days */
@@ -24,10 +26,12 @@ export type Entry = {
   open?: true;
   /** what the listener corrected: another speed, or beat 1 somewhere else */
   speed: number; move: number;
-  /** the finished file in the store, which correction it has, and where the song really ended */
-  made?: { at: number; name: string; bpm?: number; end?: number; speed: number; move: number };
+  /** the finished file in the store, which correction it has, and where the song really ended. others = its other versions */
+  made?: Version; others?: Version[];
+  /** somebody has changed the name afterwards, so the name from the Mac does not count any more */
+  renamed?: true;
   error?: string;
-  /** somebody has reported it. fixed = the tool was changed since then, so it is worth making it again */
+  /** somebody has reported it. fixed = the tool was repaired since then. Then the song is made again, and after that the report is gone */
   report?: { at: number; urgent?: true; fixed?: number };
   /** its own picture. No other song in the list has it (signs.ts) */
   sign?: string;
@@ -36,7 +40,17 @@ export type Entry = {
 export type Now = { step: string; share: number; title: string };
 type Note = { turn: number; all: Entry[] };
 
-const young = (all: Entry[]) => all.filter((e) => Date.now() - Math.max(e.at, e.made?.at ?? 0) < DAYS * DAY).slice(0, MOST);
+const fresh = (at: number) => Date.now() - at < DAYS * DAY;
+/** what is still in the store. An older version leaves it before the newer one */
+const young = (all: Entry[]) => all.filter((e) => fresh(Math.max(e.at, lastMade(e)))).slice(0, MOST).map((e) => {
+  const here = versions(e).filter((v) => fresh(v.at));
+  return e.others ? pick(e, here, here.find((v) => number(v) === number(e.made!)) ?? here.at(-1)!) : e;
+});
+/** the same song with these versions, and `made` is the one that opens */
+function pick(e: Entry, all: Version[], made: Version): Entry {
+  const others = all.filter((v) => v !== made);
+  return Object.assign({ ...e }, { made, others: others.length ? others : undefined });
+}
 
 /** cold = the copy was gone, so the store was asked. Whoever asks all the time must then slow down, or the store is used up */
 export async function look(): Promise<{ all: Entry[]; cold: boolean }> {
@@ -82,14 +96,42 @@ export async function add(order: Order) {
   return room;
 }
 
+const atWork = (e: Entry) => e.state === "waiting" || e.state === "working";
+/** without a speed and a beat 1: the same correction as before */
+const onceMore = (e: Entry, { speed, move }: Pick<Entry, "speed" | "move"> = e.made ?? e) => void Object.assign(e, { state: "waiting", speed, move, error: undefined });
+
 /** once more: after a failure, or with a correction */
-export async function again(id: string, speed: number, move: number) {
+export async function again(id: string, how?: { speed: number; move: number }) {
   let found = false;
   await edit((all) => {
     const e = all.find((e) => e.id === id);
     found = !!e;
-    if (!e || e.state === "waiting" || e.state === "working") return false;
-    Object.assign(e, { state: "waiting", speed, move, error: undefined, ...(e.report?.fixed && { report: undefined }) });
+    return e && !atWork(e) ? onceMore(e, how) : false;
+  });
+  return found;
+}
+
+/** another version is the song from now on, for everybody. false = it is not there any more */
+export async function choose(id: string, n: number) {
+  let found = false;
+  await edit((all) => {
+    const i = all.findIndex((e) => e.id === id), v = i < 0 ? undefined : versions(all[i]).find((v) => number(v) === n);
+    found = !!v;
+    if (!v || v === all[i].made) return false;
+    all[i] = pick(all[i], versions(all[i]), v);
+  });
+  return found;
+}
+
+/** another name, for all versions of the song. Every file keeps its own ending, for example the speed */
+export async function rename(id: string, name: string) {
+  let found = false;
+  await edit((all) => {
+    const e = all.find((e) => e.id === id);
+    found = !!e;
+    if (!e) return false;
+    Object.assign(e, { name, renamed: true });
+    for (const v of versions(e)) v.name = fullName(name, e.want, v.bpm);
   });
   return found;
 }
@@ -99,19 +141,24 @@ export const reported = (id: string, urgent: boolean) => edit((all) => {
   const e = all.find((e) => e.id === id);
   return e ? void (e.report = { at: Date.now(), ...(urgent && { urgent: true as const }) }) : false;
 });
-/** the reported songs come out right now */
+/** the reported songs come out right now, so the Mac makes each of them again by itself */
 export const fixed = (ids: string[]) => edit((all) => {
   const ours = all.filter((e) => e.report && ids.includes(e.id));
-  for (const e of ours) e.report!.fixed = Date.now();
+  for (const e of ours) {
+    e.report!.fixed = Date.now();
+    if (!atWork(e)) onceMore(e);
+  }
   return ours.length > 0;
 });
 
 export async function drop(id: string) {
+  const files = [place(id), sound(id)];
   await edit((all) => {
     const at = all.findIndex((e) => e.id === id);
-    return at < 0 ? false : void all.splice(at, 1);
+    if (at < 0) return false;
+    for (const v of versions(all.splice(at, 1)[0])) if (v.n) files.push(place(id, v.n));
   });
-  await forgetSong(id).catch(() => {}); // else the store deletes it by itself, after two weeks
+  await forgetFiles(files).catch(() => {}); // else the store deletes them by itself, after two weeks
 }
 
 export const progress = (id: string) => recall<Now>(`us/${id}`);
@@ -130,12 +177,12 @@ export async function helperIsHere() {
     nobody: the helper was started again, or an answer got lost on the way. It must not hang in the list for ever.
     calm = nobody has used the page for an hour, so the helper may ask less often. A free month of the fast memory is not endless */
 export async function next(): Promise<{ song: Entry | null; cold: boolean; calm: boolean }> {
-  const { all, cold } = await look(), open = (e: Entry) => e.state === "waiting" || e.state === "working";
-  const calm = !all.some((e) => Date.now() - Math.max(e.at, e.made?.at ?? 0) < 3_600_000);
-  if (!all.some(open)) return { song: null, cold, calm };
+  const { all, cold } = await look();
+  const calm = !all.some((e) => Date.now() - Math.max(e.at, lastMade(e)) < 3_600_000);
+  if (!all.some(atWork)) return { song: null, cold, calm };
   let song: Entry | null = null;
   await edit((all) => {
-    for (const e of all) if (open(e)) (e.state = "waiting"), (song = e); // new songs are at the top, so the last one is the oldest
+    for (const e of all) if (atWork(e)) (e.state = "waiting"), (song = e); // new songs are at the top, so the last one is the oldest
     if (!song) return false;
     song.state = "working";
   });
@@ -151,11 +198,31 @@ export async function working(id: string, now?: Now) {
   return { ours, cold };
 }
 
-/** the file is in the store, or it did not work. A correction that failed leaves the song as it was */
-export const over = (id: string, how: { name: string; bpm?: number; end?: number } | { error: string }) =>
-  edit((all) => {
-    const e = all.find((e) => e.id === id);
-    if (!e || e.state !== "working") return false;
-    if (!("error" in how)) Object.assign(e, { state: "ready", error: undefined, made: { at: Date.now(), ...how, speed: e.speed, move: e.move } });
-    else Object.assign(e, { state: e.made ? "ready" : "failed", error: how.error, ...(e.made && { speed: e.made.speed, move: e.made.move }) });
+/** which version is the file that the Mac is about to bring? The copy in the fast memory can be a moment old, so the store is asked */
+export async function bringing(id: string, tool?: string) {
+  const e = (await load<Note>(NOTE)).note?.all.find((e) => e.id === id);
+  return e ? nextNumber(e, tool) : 1;
+}
+
+/** the file is in the store, or it did not work. A song that is made again and fails stays as it was */
+export async function over(id: string, how: { name: string; bpm?: number; end?: number; tool?: string } | { error: string }) {
+  const gone = new Set<string>();
+  await edit((all) => {
+    const i = all.findIndex((e) => e.id === id), e = all[i];
+    gone.clear();
+    if (e?.state !== "working") return false;
+    if ("error" in how) return void Object.assign(e, { state: e.made ? "ready" : "failed", error: how.error, ...(e.made && { speed: e.made.speed, move: e.made.move }) });
+    const n = nextNumber(e, how.tool), others = versions(e).filter((v) => number(v) !== n); // the same number: a correction takes the place of the file before
+    const made: Version = { ...how, ...(e.renamed && { name: fullName(e.name, e.want, how.bpm) }), ...(n > 1 && { n }), at: Date.now(), speed: e.speed, move: e.move };
+    all[i] = { ...pick(e, [...others, made], made), state: "ready", error: undefined, ...(e.report?.fixed && { report: undefined }) };
+    // The store may not get too full. So a song keeps only its newest versions, and with very many songs the oldest versions go first
+    const spare = all.flatMap((e) => (e.others ?? []).map((v) => ({ e, v }))).sort((a, b) => a.v.at - b.v.at);
+    let files = all.flatMap(versions).length;
+    for (const { e, v } of spare) {
+      if (files <= MOST && versions(e).length <= KEEP) continue;
+      Object.assign(e, pick(e, versions(e).filter((o) => o !== v), e.made!)), files--;
+      gone.add(place(e.id, number(v)));
+    }
   });
+  if (gone.size) await forgetFiles([...gone]).catch(() => {});
+}

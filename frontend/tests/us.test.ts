@@ -222,6 +222,113 @@ describe("the private page", () => {
   });
 });
 
+describe("the versions of a song", () => {
+  const DONE = { name: "Song 90", bpm: 90 };
+  /** the Mac makes a song with an engine of this state */
+  const made = async (id: string, tool?: string, more: object = {}) => {
+    assert.equal((await mac({})).song.id, id);
+    const { link } = await mac({ id, link: "put", tool }), file = link.split("/songs/")[1] as string;
+    keep(file, undefined, `made by ${tool}`), await mac({ id, ...DONE, ...more, tool });
+    return file;
+  };
+  const again = (id: string, more: object = {}) => ask(us, { do: "again", id, ...more });
+  const first = async () => (await list()).songs[0] as Record<string, any>;
+  const numbers = (s: Record<string, any>) => [s.made, ...(s.others ?? [])].map((v: any) => v.n ?? 1);
+  const opens = async (id: string, version?: number) => { const r = await ask(us, { do: "open", id, version }); return r.file?.split("/get/songs/")[1] ?? r.code; };
+
+  test("a repaired engine makes version 2, and version 1 stays", async () => {
+    const { id } = await order();
+    assert.equal(await made(id), id); // a song from the time before the versions
+    await again(id);
+    const s = await first();
+    assert.deepEqual([s.state, s.made.name], ["waiting", "Song 90"], "until the new one is there, everybody can open the old one");
+    assert.equal(await opens(id), id);
+    assert.equal(await made(id, "repaired"), `${id}-v2`);
+    assert.deepEqual([numbers(await first()), await opens(id), await opens(id, 1), await opens(id, 2), await opens(id, 3)], [[2, 1], `${id}-v2`, id, `${id}-v2`, 409]);
+  });
+  test("a correction takes the place of the file that the same engine has made", async () => {
+    const { id } = await order();
+    await made(id, "one"), await again(id), await made(id, "two");
+    await again(id, { speed: 2, move: 1 });
+    assert.equal(await made(id, "two", { name: "Song 180", bpm: 180 }), `${id}-v2`);
+    const s = await first();
+    assert.deepEqual([numbers(s), s.made.name, s.made.speed, s.others[0].name, s.others[0].speed], [[2, 1], "Song 180", 2, "Song 90", 1]);
+    await again(id), await made(id, "three");
+    const now = await first();
+    assert.deepEqual([numbers(now), now.made.speed, now.made.move], [[3, 1, 2], 2, 1], "a repair does not forget what somebody has corrected");
+  });
+  test("going back to version 1 is for everybody, and no version gets lost", async () => {
+    const { id } = await order();
+    await made(id, "one"), await again(id), await made(id, "two");
+    await signIn("owner");
+    assert.equal((await ask(us, { do: "choose", id, version: 1 })).code, 200);
+    await signIn("friend");
+    assert.deepEqual([numbers(await first()), await opens(id)], [[1, 2], id]);
+    await ask(us, { do: "choose", id, version: 2 });
+    assert.deepEqual([numbers(await first()), await opens(id)], [[2, 1], `${id}-v2`]);
+    assert.deepEqual([(await ask(us, { do: "choose", id, version: 7 })).code, (await ask(us, { do: "choose", id: "beats-ffffffffffffffffff", version: 1 })).code], [404, 404]);
+  });
+  test("when the Mac cannot make it again, the song stays as it was", async () => {
+    const { id } = await order();
+    await made(id, "one"), await again(id), await mac({}), await mac({ id, error: "This video is private." });
+    const s = await first();
+    assert.deepEqual([s.state, s.error, numbers(s), await opens(id)], ["ready", "This video is private.", [1], id]);
+  });
+  test("a song keeps three versions, and takes all of them with it", async () => {
+    const { id } = await order(), files = () => [...world.files.keys()].filter((f) => f.startsWith("songs/")).sort();
+    await made(id, "0");
+    for (const tool of ["1", "2", "3"]) await again(id), await made(id, tool);
+    assert.deepEqual([numbers(await first()).sort(), files()], [[2, 3, 4], [2, 3, 4].map((n) => `songs/${id}-v${n}`)]);
+    await ask(us, { do: "drop", id });
+    assert.deepEqual(files(), []);
+  });
+  test("with very many songs the oldest versions go, and never the file of a song", async () => {
+    const { id } = await order();
+    await made(id, "one"), await again(id);
+    const note = JSON.parse(world.files.get("us/songs.json")!.text), old = (i: number, n: number) => ({ n, at: Date.now() - (100 - i) * 1000 - (9 - n), name: "x", speed: 1, move: 0 });
+    for (let i = 0; i < 59; i++) note.all.push({ ...note.all[0], id: `beats-${String(i).padStart(18, "0")}`, state: "ready", made: old(i, 2), others: i < 2 ? [old(i, 1)] : undefined });
+    world.files.set("us/songs.json", { text: JSON.stringify(note), etag: "many" }), world.memory!.clear();
+    await made(id, "two");
+    const { songs } = await list();
+    assert.equal(songs.length, 60);
+    assert.deepEqual(songs.filter((s: any) => s.others).map((s: any) => s.id), [], "60 songs are 60 files, so there is no room for more");
+  });
+  test("a version that is older than two weeks is not offered any more", async () => {
+    const { id } = await order();
+    await made(id, "one"), await again(id), await made(id, "two"), await ask(us, { do: "choose", id, version: 1 });
+    const note = JSON.parse(world.files.get("us/songs.json")!.text);
+    note.all[0].at = note.all[0].made.at -= (DAYS + 1) * 86_400_000;
+    world.files.set("us/songs.json", { text: JSON.stringify(note), etag: "old" }), world.memory!.clear();
+    assert.deepEqual([numbers(await first()), await opens(id)], [[2], `${id}-v2`], "the store has deleted version 1 by itself");
+  });
+});
+
+describe("another name for a song", () => {
+  const rename = (id: string, name: unknown) => ask(us, { do: "rename", id, name });
+  test("counts for everybody, for every version and for what the Mac makes later", async () => {
+    const { id } = await order();
+    await mac({}), await mac({ id, name: "Song one 90", bpm: 90, tool: "one" }), await ask(us, { do: "again", id }), await mac({}), await mac({ id, name: "Song one 45", bpm: 45, tool: "two" });
+    const { sign } = (await list()).songs[0];
+    assert.equal((await rename(id, "  The  new: name ")).code, 200);
+    let [s] = (await list()).songs;
+    assert.deepEqual([s.name, s.made.name, s.others[0].name, s.sign], ["The new name", "The new name 45", "The new name 90", sign], "the picture stays");
+    await ask(us, { do: "again", id, speed: 2, move: 0 });
+    assert.equal((await mac({})).song.name, "The new name", "so the Mac writes it into the file");
+    await mac({ id, name: "Song one 90", bpm: 90, tool: "two" }); // its engine was still running, with the name from before
+    [s] = (await list()).songs;
+    assert.equal(s.made.name, "The new name 90");
+  });
+  test("is as strict as the engine, and a track may have every letter", async () => {
+    const pads = await order(), track = await order({ want: "track" });
+    for (const bad of ["", "  :: ", "పాట", null]) assert.equal((await rename(pads.id, bad)).code, 400);
+    assert.equal((await rename(track.id, "పాట")).code, 200);
+    assert.deepEqual((await list()).songs.map((s: any) => s.name), ["పాట", "Song one"]);
+    assert.equal((await rename("beats-ffffffffffffffffff", "New")).code, 404);
+    await signIn("stranger");
+    assert.equal((await rename(pads.id, "New")).code, 403);
+  });
+});
+
 describe("a report from the private page", () => {
   const DONE = { name: "Song 90", bpm: 90, end: 4440 };
   /** a song that the Mac has finished */
@@ -249,16 +356,27 @@ describe("a report from the private page", () => {
     assert.equal((await say(second, { words: "I know it better now." })).open, 2, "a song counts once");
     assert.deepEqual((await all()).map((r) => [r.id, r.urgent]), [[urgent, true], [second, undefined]]);
   });
-  test("after the repair it does not count any more, and the song can be made again", async () => {
+  test("after the repair it does not count any more, and the Mac makes the song again by itself", async () => {
     const id = await finished();
     await say(id), await signIn("owner");
     assert.equal((await ask(reports, { do: "fixed", id })).code, 200);
-    assert.deepEqual([(await all())[0].fixed, !!(await list()).songs[0].report.fixed], [true, true]);
-    assert.equal((await ask(us, { do: "again", id })).code, 200);
-    assert.equal((await list()).songs[0].report, undefined);
-    await mac({}), await mac({ id, ...DONE });
+    let [s] = (await list()).songs;
+    assert.deepEqual([(await all())[0].fixed, !!s.report.fixed, s.state, s.made.name], [true, true, "waiting", "Song 90"]);
+    assert.equal((await mac({})).song.id, id, "nobody has to press anything");
+    keep(`${id}-v2`, undefined, "the repaired one"), await mac({ id, ...DONE, tool: "repaired" });
+    [s] = (await list()).songs;
+    assert.deepEqual([s.state, s.report, s.made.n, s.others.length], ["ready", undefined, 2, 1]);
     assert.equal((await say(id)).open, 1, "still wrong: it waits again");
     assert.equal((await all())[0].fixed, false);
+    assert.deepEqual(world.files.get(`reports/${id}/beat`), world.files.get(`songs/${id}-v2`), "and the report is about version 2");
+  });
+  test("a repaired song that cannot be made again can be tried once more", async () => {
+    const id = await finished();
+    await say(id), await signIn("owner"), await ask(reports, { do: "fixed", id });
+    await mac({}), await mac({ id, error: "This video is private." });
+    const [s] = (await list()).songs;
+    assert.deepEqual([s.state, s.error, !!s.report.fixed, s.made.name], ["ready", "This video is private.", true, "Song 90"]);
+    assert.equal((await ask(us, { do: "again", id })).code, 200);
   });
   test("a song that failed can be reported without a word, a finished one cannot", async () => {
     const { id } = await order();

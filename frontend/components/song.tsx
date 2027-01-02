@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
-import { BIGGEST, LONGEST, linkTime, otherLink, readTime, showTime, videoId } from "@/lib/time.ts";
+import { BIGGEST, LONGEST, cursorIn, linkTime, otherLink, readTime, showTime, typeTime, videoId } from "@/lib/time.ts";
 import { Icon } from "./icons.tsx";
 import { Player, useSound } from "./sound.tsx";
 
@@ -24,6 +24,15 @@ export function Song({ song: { file, part, link }, set, bad, links, wait, us, mo
   const input = useRef<HTMLInputElement>(null), [over, setOver] = useState(false);
   const setPart = (part: Chosen["part"]) => set({ part });
   const sound = useSound(file, (d) => set({ long: d, ...(!part.to && { part: { from: "0:00", to: Math.floor(d) <= most ? showTime(Math.floor(d)) : "" } }) })), { now, long, mute, jump } = sound;
+
+  /** only the numbers are typed. The cursor stays where it is, so a wrong number in the middle can be corrected too */
+  const type = (k: "from" | "to", box: HTMLInputElement) => {
+    const text = typeTime(box.value, part[k]), at = cursorIn(text, box.value.slice(box.selectionStart ?? box.value.length).replace(/\D/g, "").length);
+    if (text !== box.value) (box.value = text), box.setSelectionRange(at, at);
+    setPart({ ...part, [k]: text });
+  };
+  /** the field is left: "3:" is 3:00, and "1 hr 3 min" is 1:03:00 */
+  const read = (k: "from" | "to") => { const t = readTime(part[k]); if (t !== null) setPart({ ...part, [k]: showTime(t) }); };
 
   const choose = (f?: File | null) => f && set({ file: f, long: undefined, part: { from: "0:00", to: "" } });
 
@@ -66,20 +75,19 @@ export function Song({ song: { file, part, link }, set, bad, links, wait, us, mo
             {link !== null ? null : !mute ? (
               <Player sound={sound} mark={[readTime(part.from) ?? 0, readTime(part.to) ?? (part.to.trim() ? 0 : Math.min(long, (readTime(part.from) ?? 0) + most))]} />
             ) : (
-              <p className="small">Your browser cannot play this file, but we can still read it. Type the times.</p>
+              <p className="small">Your browser cannot play this file, but we can still read it.</p>
             )}
             {!!file && long > most + 1 && <div className="row steps-row">{[-60, -10, 10, 60].map((s) => <button key={s} type="button" className="btn tiny ghost" onClick={() => jump(now + s)}>{s > 0 ? "+" : "−"}{Math.abs(s)} s</button>)}</div>}
             <div className="times">
               {(["from", "to"] as const).map((k) => (
                 <div key={k}>
                   <label htmlFor={k}>{k === "from" ? "Start" : "End"}</label>
-                  <input id={k} className="field" aria-invalid={bad === k || undefined} inputMode="text" autoComplete="off" placeholder={k === "from" ? "0:00" : "to the end"} value={part[k]} onChange={(e) => setPart({ ...part, [k]: e.target.value })}
-                    onBlur={() => { const t = readTime(part[k]); if (t !== null) setPart({ ...part, [k]: showTime(t) }); }} />
+                  <input id={k} className="field" aria-invalid={bad === k || undefined} inputMode="numeric" autoComplete="off" aria-describedby="how" placeholder={k === "from" ? "0:00" : "to the end"} value={part[k]} onChange={(e) => type(k, e.target)} onBlur={() => read(k)} />
                   {file && !mute && <button type="button" className="btn tiny ghost" disabled={!long} onClick={() => setPart({ ...part, [k]: showTime(now) })}>Set to {showTime(now)}</button>}
                 </div>
               ))}
             </div>
-            {!part.to.trim() && <p className="small">An empty End means: until the song is over, at most {most / 60} minutes.</p>}
+            <p className="small" id="how">Type only the numbers: 2940 becomes 29:40.{!part.to.trim() && ` An empty End means: until the song is over, at most ${most / 60} minutes.`}</p>
           </div>
         </div>
       )}

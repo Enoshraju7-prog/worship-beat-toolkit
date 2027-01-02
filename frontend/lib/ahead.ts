@@ -3,14 +3,16 @@
 import { Coming, follow } from "./coming.ts";
 import { forgetOurs, keepOurs, ours, tidyOurs } from "./device.ts";
 import { Told, send, type Made } from "./talk.ts";
+import { number, versions } from "./versions.ts";
 
 /** so many of the newest songs come by themselves. The others come when somebody opens them */
 export const AHEAD = 3;
 const LATER = 60_000, LOST = "The song did not arrive. Check your internet and try again.", GONE = "This song is not in the list any more.", OTHER = "This song was just changed. Open it again.";
 
-type Song = { id: string; made?: { at: number } };
-/** a correction makes another file, so it is another key */
-const key = (s: Song) => `${s.id}/${s.made?.at}`;
+type Kept = { n?: number; at: number };
+type Song = { id: string; made?: Kept; others?: Kept[] };
+/** a correction makes another file, and so does another version. So each has its own key */
+const key = (s: Pick<Song, "id" | "made">) => `${s.id}/${s.made?.at}`;
 
 const ways = new Map<string, Way>(), eyes = new Set<() => void>();
 const call = () => { for (const eye of [...eyes]) eye(); };
@@ -83,7 +85,7 @@ export class Way {
     if (!coming.whole) {
       if (here) coming.empty(); // it was damaged
       const link = async () => {
-        const { ok, status, data } = await send<{ file: string }>("/api/us", { do: "open", id: song.id });
+        const { ok, status, data } = await send<{ file: string }>("/api/us", { do: "open", id: song.id, version: number(song.made!) });
         if (!ok && status && status < 500) throw Object.assign(new Told(data.error), { final: true });
         return ok ? data.file : null;
       };
@@ -125,9 +127,10 @@ export function percent(song: Song) {
   return way && !way.coming.whole && !way.bad ? Math.floor(way.coming.share * 100) : null;
 }
 
-/** The list has changed: forget what is not in it any more, and get the newest songs */
+/** The list has changed: forget what is not in it any more, and get the newest songs. An older version stays when it is here, but it does not
+    come by itself */
 export async function ahead(songs: Song[]) {
-  const made = songs.filter((s) => s.made), keys = new Set(made.map(key));
+  const made = songs.filter((s) => s.made), keys = new Set(made.flatMap((s) => versions(s).map((v) => key({ id: s.id, made: v }))));
   for (const [k, w] of ways) {
     if (keys.has(k)) continue;
     ways.delete(k);
