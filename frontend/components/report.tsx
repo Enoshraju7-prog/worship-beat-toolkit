@@ -36,7 +36,7 @@ export function Report({ want, said, ours, send }: { want: Want; said?: string; 
           {Object.entries(WRONG[want]).map(([w, text]) => <button key={w} type="button" aria-pressed={wrong.includes(w)} disabled={off} onClick={() => flip(w)}>{text}</button>)}
         </div>
       )}
-      <textarea className="field" rows={2} maxLength={500} aria-label="In your own words" placeholder={said ? `What is in this part? For example: ${want === "track" ? "a singer from the first line on" : "drums from the second verse on"}.` : `In your own words, if you like. For example: ${want === "track" ? "at 0:47 you still hear the singer" : "the filler at 2:10 comes too early"}.`} value={words} disabled={off} onChange={(e) => (setBad(""), setWords(e.target.value))} />
+      <textarea className="field" rows={2} maxLength={500} aria-label="In your own words" placeholder={said ? `What is in this part? For example: ${want === "track" ? "a singer from the first line on" : "drums from the second verse on"}.` : `In your own words. For example: ${want === "track" ? "at 0:47 you still hear the singer" : "the filler at 2:10 is too early"}.`} value={words} disabled={off} onChange={(e) => (setBad(""), setWords(e.target.value))} />
       {us && (
         <div className="fix-row">
           <span>How urgent?</span>

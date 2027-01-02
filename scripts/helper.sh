@@ -32,7 +32,7 @@ fi
 # -----------------------------------------------------------------------------
 # Step 1: the key, and the songs that an older version kept in this folder
 # -----------------------------------------------------------------------------
-mkdir -p "$H/bin" "$H/songs" && chmod 700 "$H"
+mkdir -p "$H/bin" "$H/songs" "$H/models" && chmod 700 "$H"
 if [ -f .helper/key.json ] && [ ! "$H/key.json" -nt .helper/key.json ]; then cp .helper/key.json "$H/key.json"; fi
 [ -f "$H/key.json" ] || { echo "The helper needs its key first:  cd frontend && npm run -s helper-key https://your-site.vercel.app"; exit 1; }
 chmod 600 "$H/key.json"
@@ -64,6 +64,7 @@ cat > "$H/Worship Beats Helper" <<END
 # macOS starts this at every login. Switch it off:  bash scripts/helper.sh off
 cd "\$(dirname "\$0")" || exit 1
 export HELPER_HOME="\$PWD" HELPER_ALONE=1 PATH="\$PWD/bin:\$PWD/env/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+export VOICE_MODEL="\$PWD/models/MelBandRoformer.ckpt"                # the better voice model, if the file is there: docs/10-music-without-the-voice.md
 exec env/bin/python app/helper.py
 END
 chmod 700 "$H/Worship Beats Helper"
@@ -89,7 +90,7 @@ launchctl enable "$ME/$NAME"
 launchctl bootstrap "$ME" "$PAPER"
 for _ in $(seq 1 40); do
   NEW="$(tail -n +$((BEFORE + 1)) "$H/log.txt")"
-  case "$NEW" in *"The helper is ready"*) echo "$NEW"; echo "It starts by itself from now on, at every login. You can close this window."; exit 0 ;; esac
+  case "$NEW" in *"The helper is ready"*) echo "$NEW"; [ -f "$H/models/MelBandRoformer.ckpt" ] && echo "It uses the better voice model."; echo "It starts by itself from now on, at every login. You can close this window."; exit 0 ;; esac
   sleep 0.5
 done
 echo "The helper did not start. This is what it said:"; echo "$NEW"; exit 1

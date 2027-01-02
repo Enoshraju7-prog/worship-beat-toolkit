@@ -242,7 +242,7 @@ def fills_in(p, bars, usual=0.0):
     """bars that leave the beat for a moment and lead back or on. A crash on beat 1 alone is not a filler. usual: how loud the drums of the song are"""
     out = []
     loud = np.array([b["loud"] for b in bars[p.a:p.b]])
-    odd = (p.gone > 0.045) & (loud > max(0.15 * np.median(loud), 0.25 * usual))            # a nearly silent bar is only a hole on a pad
+    odd = (p.gone > 0.045) & (loud > max(0.15 * np.median(loud), 0.33 * usual))            # a very soft bar is only a hole on a pad
     i = 0
     while i < len(odd):
         if not odd[i]:

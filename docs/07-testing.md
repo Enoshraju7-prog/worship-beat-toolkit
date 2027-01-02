@@ -12,8 +12,8 @@ DEV=1 bash scripts/setup.sh
 
 | Tests | Command | What they check |
 | --- | --- | --- |
-| Beat engine, voice and helper, 82 tests | `cd backend && .venv/bin/python -m pytest -q` | From the drums to the finished file, with a made-up song whose speed and beat 1 are known. Song minus voice, the MP3, and what the visitor reads when there are no drums or nobody sings. A piece that the phone has cut out of a file gives exactly the same sound as the whole file. Loops that come back exactly, with a voice on top: the voice has to fade and every hit has to stay. A drummer who is never exact, drums that change in every bar, three beats in a bar, a long pause, silence at the end, a very soft recording: all of them have to give pads. One test goes the whole way from a sound file, with the real listening programs. It runs only with `WHOLE_SONG=1` in front |
-| Website, more than 190 tests | `cd frontend && npm run check && npm test` | Every rule about the free song, sign-in, codes, invoices and the plan, the pads on the page, and typed times and links. Another key: right notes, right length, drum hits in place. A pretend phone falls asleep, loses its connection and throws the page away at every step of a song. A finished song comes over a line that breaks, and goes on where it stopped. Slow lines get few parts at a time, quick lines up to six. Taking the sound out of a video: the right second, the same sound. Reports: who may send one, who may read it, and that they never fill the store |
+| Beat engine, voice and helper, 100 tests | `cd backend && .venv/bin/python -m pytest -q` | From the drums to the finished file, with a made-up song whose speed and beat 1 are known. Song minus voice, the MP3, and what the visitor reads when there are no drums or nobody sings. A piece that the phone has cut out of a file gives exactly the same sound as the whole file. Loops that come back exactly, with a voice on top: the voice has to fade and every hit has to stay. A filler that is played only once on top of such a loop must not fade. A live drummer who gets faster and slower: every hit has to land on the clock, with its own pitch. A drummer who is never exact, drums that change in every bar, three beats in a bar, a long pause, silence at the end, a very soft recording: all of them have to give pads. One test goes the whole way from a sound file, with the real listening programs. It runs only with `WHOLE_SONG=1` in front |
+| Website, more than 200 tests | `cd frontend && npm run check && npm test` | Every rule about the free song, sign-in, codes, invoices and the plan, the pads on the page, and typed times and links. Another key: right notes, right length, drum hits in place. A pretend phone falls asleep, loses its connection and throws the page away at every step of a song. A finished song comes over a line that breaks, and goes on where it stopped. Slow lines get few parts at a time, quick lines up to six. Taking the sound out of a video: the right second, the same sound. Reports: who may send one, who may read it, and that they never fill the store |
 | Skill scripts, 3 tests | `python -m pytest -q tests` in the [environment of the skills](01-quick-start.md#c-an-ai-assistant), with `pytest` added | Loops or live drummer, rebuilding the loops, finding a hidden loop |
 
 They need no song, no key and no internet. GitHub runs them for every change. When something about the installation changes, it also installs everything on an Intel Mac and
@@ -97,8 +97,32 @@ networks. Then we compared the finished pads with the true drums, in six groups 
 | 3 | 90 to 99.8 % | 98 to 99.9 % |
 
 - 100 % means: exactly the same as the true drums. Speed and bar were right in all three.
-- **No hit gets lost.** The hits are at most 0.8 decibels softer than in the single cut, mostly less than 0.3. That is hard to hear.
+- **No hit gets lost.** In these three songs the hits are at most 0.8 decibels softer than in the single cut, mostly less than 0.3. That is hard to hear. In real songs it is mostly less than 1, and never more than 3:
+  [then the pad is not built from repeats](#four-more-songs-old-engine-against-new).
 - **The repeats lie on each other** to less than a third of one value (a second has 44,100 of them).
+
+## Four more songs, old engine against new
+
+On 1 January 2027 a listener reported a song: the loop of the first beat stumbled, there was only one beat, and some pads were soft and dull. We repaired that, and then tried the new engine on three more recordings.
+
+| Song | Before | Now |
+| --- | --- | --- |
+| A live band without a click, about 95 BPM (the reported song) | 1 beat and 4 fillers, the loop stumbles | **5 beats and 10 fillers, every loop runs on evenly** |
+| A live recording with played-back loops, 157 BPM | 7 beats and 10 fillers, but the beat jumps on the way from pad 01 to pad 03 | 7 beats and 9 fillers, all begin with the same bar. 3 decibels louder |
+| A studio song, 100 BPM | 5 beats, 8 fillers, 1 ending | 6 beats, 8 fillers, 1 ending |
+| A live recording, 73 BPM | 7 beats, 9 fillers, 1 ending | 7 beats, 8 fillers, 1 ending |
+
+In all four, the beat at the join of a loop is at most 14 thousandths of a second early or late. Inside the pads, where nothing was joined, it is about the same.
+
+**The studio song showed a mistake that nobody had seen.** A filler was played on top of a loop, only once in the song. The program had found three more bars with the same loop, and in the mean of all four the filler was nearly gone:
+13 decibels too soft. Now every strong hit is compared before and after:
+
+| Bars that come back exactly | Built from all repeats | Straight from the recording, because a hit would be lost |
+| --- | --- | --- |
+| live recording with loops: 99 bars tried | 95 | 4 |
+| studio song: 55 bars | 36 | 19 |
+
+In the bars that are built, a strong hit is usually 0.4 to 0.9 decibels softer than in the recording, and 2.9 at most. A whole bar loses 0.1.
 
 ## The voice and the key
 
@@ -106,6 +130,7 @@ networks. Then we compared the finished pads with the true drums, in six groups 
 | --- | --- |
 | Five pieces of music without a singer, a recorded voice on top, and out again | the rest of the voice is 30 decibels softer on average (24 to 41) |
 | The same, listening much more carefully | 0.3 decibels better, up to three times the work |
+| [The better voice model](10-music-without-the-voice.md#two-models-for-the-voice) for strong computers, a band and a voice that we mixed ourselves | the mistakes lie 17.0 instead of 12.5 decibels below the music, and 14.9 instead of 11.8 with the echo of a hall |
 | A made-up song and four real pieces, one to five half steps up and down | single notes at most 0.02 of a half step off, drum hits within 2 thousandths of a second |
 | Pads and music of a five-minute song on the real server | about 2 minutes 40 of work, 8.2 minutes of computing time |
 | Pads and music of a song of 12 minutes, with 4 processors of a Mac | 4 minutes 36, and 2.4 GB of memory. A server has 8 |

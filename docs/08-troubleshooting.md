@@ -25,6 +25,9 @@ flowchart TD
 | Only one or two beats, and very many fillers | The bar was counted wrongly, so no two bars are alike. Until 30 December 2026 that happened with songs that count in 7. | Try *Half* or *Double*. If that does not help, [report the song](12-when-a-beat-is-wrong.md). |
 | Remixlive shows a strange speed, for example 107.43 | The song counts in 3, 5, 6 or 7. Remixlive always counts in 4, so its number must be another one. | Nothing. The pads fit exactly. |
 | A filler sounds like a normal bar | Small changes count as fillers when the song has no big ones. | Leave it out, or use a filler of another column. |
+| A loop stumbles at its end | The band plays without a click. Until 2 January 2027 such songs were not followed closely enough. | Make the song again. If it still stumbles, [report it](12-when-a-beat-is-wrong.md) with the pad number. |
+| The beat jumps when you change from one pad to the next | The pattern is two bars long, and the two pads began with different ones. Also repaired on 2 January 2027. | Make the song again. |
+| A pad is softer or duller than in the song | A filler on top of a loop could fade. Also repaired on 2 January 2027. | Make the song again. Is it still so? Report it with the pad number. |
 | It gets slowly out of time | The band changes the speed a lot. | Take a shorter part. |
 | *This part has songs with different speeds* | A pack has one speed, so the pads come only from the longest song. | Make a pack for each song. The page shows where the others begin and end. |
 | The start of a pad sounds cut | The hit comes earlier than the beat. | Report it with the pad number, or let [an AI assistant](01-quick-start.md#c-an-ai-assistant) cut that pad again. |
@@ -80,7 +83,7 @@ try another part of the song.
 | You hear or see | Reason | Do this |
 | --- | --- | --- |
 | *Nobody sings in this part of the song* | The program found almost no voice. | Choose a part with singing. |
-| A little voice is still there | Long echoes and quiet lines are hard to find. | Sing over it: that hides most of it. Or try another recording with less echo. |
+| A little voice is still there | Long echoes and quiet lines are hard to find. | Sing over it: that hides most of it. Or try another recording with less echo. On your own Mac there is [a better model for the voice](10-music-without-the-voice.md#two-models-for-the-voice). |
 | The choir is gone too | Backing singers are voices. | The program cannot keep them. |
 | A flute or violin sounds thin | It sounds similar to a voice, so a part of it went out. | Try another recording. |
 | It sounds strange in another key | Big steps change the sound. | Stay within three half steps, if your voice allows it. |
@@ -126,6 +129,9 @@ start `Launch.command` again.
 
 **YouTube refuses the link.** The message says why. Wait a little and try again. Some videos are private, need an age check, or are not open in your country: take a file instead.
 This tool does not use your browser's sign-in and does not get around such blocks.
+
+**A link from Spotify, Apple Music, JioSaavn or Gaana** does not work, and that cannot be changed: these apps lock their songs, so no other program can read them. The page says so as soon as you paste one. Look for the same song
+on YouTube and paste that link, or choose a file.
 
 **It worked last month and does not work now.** YouTube changes often. Get the newest version of the downloader:
 

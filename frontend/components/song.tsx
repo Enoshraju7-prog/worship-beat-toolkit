@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
-import { BIGGEST, LONGEST, linkTime, readTime, showTime, videoId } from "@/lib/time.ts";
+import { BIGGEST, LONGEST, linkTime, otherLink, readTime, showTime, videoId } from "@/lib/time.ts";
 import { Icon } from "./icons.tsx";
 import { Player, useSound } from "./sound.tsx";
 
@@ -54,6 +54,7 @@ export function Song({ song: { file, part, link }, set, bad, links, wait, us, mo
           ) : (
             <div className="chosen"><Icon name="file" /><span className="cut">{file.name}</span><button type="button" className="link" onClick={() => input.current?.click()}>Change</button></div>
           )}
+          {link !== null && otherLink(link) && <p className="bad" role="status">{otherLink(link)}</p>}
           {!us && !links && !wait && !file && <p className="small only">Only have a YouTube link? <a href="#youtube" onClick={() => document.getElementById("youtube")?.setAttribute("open", "")}>Why it needs a file</a></p>}
         </div>
       </div>

@@ -23,7 +23,8 @@ The same music can be counted slow or fast: 73 or 146. A program often reports t
 In many songs the second bar is a little different on purpose. If you cut only one bar, the beat sounds poor.
 
 - Compare each bar with the next one and with the one after it. If the second match is better, the pattern has two bars.
-- Then every loop needs two or four bars, and it starts on the first bar of the pattern.
+- Then every loop needs two or four bars, and it starts on the first bar of the pattern: the one with the strong kick on beat 1.
+- **All pads of a song start on the same one of the two.** If beat 01 begins with the first bar and beat 03 with the second, each of them runs well alone, and the change between them jumps.
 
 ## 4. A filler belongs to its neighbours
 
@@ -45,6 +46,8 @@ If the chorus begins in the middle of a loop, the loop jumps. Move the cut.
 
 The verse is softer than the chorus. If every pad is made as loud as possible, this is lost, and a small filler can be louder than the big beat.
 
+Two packs should be about equally loud, or you run to the mixer between two songs. So lift the **whole** pack, by the same amount for every pad, and only a little: more than 3 decibels make it flat.
+
 ## 8. Clean edges
 
 - The first hit is complete. A pad starts a few thousandths of a second before it.
@@ -63,6 +66,8 @@ The verse is softer than the chorus. If every pad is made as loud as possible, t
 - A **machine** plays the same bar again and again, exactly. Then use all of these bars together: the drums stay, and the voice on top of them fades.
 - A **person** never plays the same bar twice. Then take the best single bar. Two of them on top of each other sound like two drummers.
 - Often it is both: a loop, and somebody who plays a tambourine to it. Then keep what the person plays from one single bar.
+- **A filler on top of a loop is played only once.** The mean of all bars would lose it. Compare the hits before and after, and take the recording if one is missing.
+- A live drummer gets a little faster and slower with the song. A loop needs an exact speed, so move every hit to its place. Do not play the recording faster: the drums would sound higher.
 
 ## 11. Say what was checked
 

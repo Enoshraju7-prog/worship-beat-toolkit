@@ -3,6 +3,7 @@ import http.client
 import io
 import json
 import os
+import socket
 import subprocess
 import sys
 import time
@@ -61,7 +62,9 @@ def test_names_that_every_phone_can_read():
 
 @pytest.fixture(scope="module")
 def server():
-    port = "8197"
+    with socket.socket() as s:                                              # a free one, so that several test runs do not meet
+        s.bind(("127.0.0.1", 0))
+        port = str(s.getsockname()[1])
     env = {**os.environ, "HOST": "127.0.0.1", "LIVES": "600", "JOB": '{"start":0,"end":60}', "JOB_TOKEN": "page", "PACK_TOKEN": "pack"}
     p = subprocess.Popen([sys.executable, "main.py", port], cwd=APP, env=env)
     for _ in range(600):                                                    # an old Intel Mac needs its time to start
