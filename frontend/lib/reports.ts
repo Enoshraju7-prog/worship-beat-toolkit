@@ -21,8 +21,9 @@ async function sizes() {
   return all;
 }
 
-/** keep the words and the beat, and answer with the links for what is still missing. null = there are too many reports already */
-export async function keepReport(note: Note): Promise<{ sound?: string; beat?: string; open: number } | null> {
+/** keep the words and the beat, and answer with the links for what is still missing. null = there are too many reports already.
+    made = where the finished song waits */
+export async function keepReport(note: Note, made = song(note.id)): Promise<{ sound?: string; beat?: string; open: number } | null> {
   const all = await sizes(), old = all.get(note.id), count = open(all.set(note.id, { note: 1 }));
   all.delete(note.id);
   if (all.size >= AT_MOST) return null;
@@ -30,8 +31,8 @@ export async function keepReport(note: Note): Promise<{ sound?: string; beat?: s
   await put(place(file(note.id, "note.json")), JSON.stringify(note), { ...long, contentType: "application/json", cacheControlMaxAge: 60 });
   if (old?.fixed) await del(place(file(note.id, "fixed"))); // still wrong after the repair: it waits again
   if ([...all.values()].reduce((n, s) => n + (s.sound ?? 0) + (s.beat ?? 0), 0) > ROOM) return { open: count };
-  // the finished song waits in the store for a day or two, so it does not have to be sent again
-  const beat = !!old?.beat || (await copy(place(song(note.id)), place(file(note.id, "beat")), long).then(() => true, () => false));
+  // The finished song waits in the store for a day or two, so it does not have to be sent again. It can be another one than at the first report
+  const beat = (await copy(place(made), place(file(note.id, "beat")), long).then(() => true, () => false)) || !!old?.beat;
   if (note.us) return { open: count };
   const size = { most: MOST, days: DAYS };
   return { open: count, sound: await link(file(note.id, "sound"), "put", 30, size), ...(!beat && note.result && { beat: await link(file(note.id, "beat"), "put", 30, size) }) };

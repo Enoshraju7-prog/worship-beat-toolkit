@@ -5,7 +5,7 @@ import { describe, test } from "node:test";
 import { partLength, readPart, showPart, wrongPart } from "../lib/part.ts";
 import { Deck, type Pad } from "../lib/play.ts";
 import { stuck, way } from "../lib/signin.ts";
-import { LONGEST_US, linkTime, otherLink, readTime, showLength, showTime, videoId } from "../lib/time.ts";
+import { LONGEST_US, cursorIn, linkTime, otherLink, readTime, showLength, showTime, typeTime, videoId } from "../lib/time.ts";
 
 test("times the way people write them", () => {
   const right: [string, number | null][] = [
@@ -14,6 +14,31 @@ test("times the way people write them", () => {
   ];
   for (const [text, seconds] of right) assert.equal(readTime(text), seconds, text);
   assert.deepEqual([showTime(6945), showTime(65), showLength(200), showLength(60)], ["1:55:45", "1:05", "3 min 20 s", "1 min"]);
+});
+
+test("a time is typed with numbers only, and the colons come by themselves", () => {
+  /** every letter is one tap, and < takes the last one away */
+  const type = (taps: string, from = "") => [...taps].reduce((t, tap) => typeTime(tap === "<" ? t.slice(0, -1) : t + tap, t), from);
+  const steps = (taps: string, from: string) => [...taps].map((_, i) => type(taps.slice(0, i + 1), from));
+  assert.deepEqual(steps("2940", "0:00"), ["0:02", "0:29", "2:94", "29:40"]);
+  assert.deepEqual(steps("20538", ""), ["0:02", "0:20", "2:05", "20:53", "2:05:38"]);
+  assert.deepEqual(steps("<<<<", "29:40"), ["2:94", "0:29", "0:02", ""], "an empty end is still possible");
+  assert.deepEqual([type("0"), type("0", "0:00"), type("030"), type("1234567")], ["0:00", "0:00", "0:30", "12:34:56"]);
+  // whoever types the colons, or words, gets the same as before
+  for (const [taps, seconds] of [["3:04:22", 11062], ["3:4:22", 11062], ["3.04.22", 11062], ["3;04;22", 11062], ["3 04 22", 11062], ["0:30", 30], ["12:05:07", 43507], ["1:5", 65], ["3:", 180], ["1 hr 3 min", 3780], ["8min 30 sec", 510], ["90s", 90]] as const)
+    for (const from of ["", "0:00"]) assert.equal(readTime(type(taps, from)), seconds, `${taps} on ${from}`);
+  assert.equal(typeTime("1:55:45 sec..", "0:00"), "1:55:45 sec..", "a copied time is read when the field is left");
+});
+
+test("a wrong number in the middle of a time can be corrected: the cursor stays there", () => {
+  let text = "3:04:22", at = 4;
+  const key = (k: string) => {
+    const next = k === "<" ? text.slice(0, at - 1) + text.slice(at) : text.slice(0, at) + k + text.slice(at), right = text.slice(at).replace(/\D/g, "").length;
+    text = typeTime(next, text), at = cursorIn(text, right);
+    return `${text.slice(0, at)}|${text.slice(at)}`;
+  };
+  assert.deepEqual(["<", "5"].map(key), ["30|:22", "3:05|:22"]);
+  assert.deepEqual([cursorIn("3:05:22", 0), cursorIn("3:", 0), cursorIn("3:05:22", 5)], [7, 2, 0]);
 });
 
 test("YouTube links, and nothing else", () => {
@@ -97,7 +122,7 @@ test("an empty end means: until the song is over", () => {
   ];
   for (const [from, to, long, part, words] of right) assert.deepEqual([readPart(from, to, long), partLength(from, to, long)], [part, words], `${from} to ${to}`);
   const wrong: [string, string, number | undefined, string, string][] = [
-    ["abc", "", undefined, "from", "Write the start"], ["1:00", "abc", undefined, "to", "or leave it empty"], ["4:00", "", 245, "from", "too close to the end"],
+    ["abc", "", undefined, "from", "abc is not a time. Type only the numbers"], ["1:00", "2:94", undefined, "to", "2:94 is not a time. Minutes and seconds go up to 59"], ["4:00", "", 245, "from", "too close to the end"],
     ["5:00", "4:00", undefined, "to", "after the start"], ["1:00", "1:10", undefined, "to", "at least 20 seconds"], ["0:00", "20:00", undefined, "to", "at most 15 minutes"],
   ];
   for (const [from, to, long, field, words] of wrong) {

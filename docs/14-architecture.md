@@ -152,7 +152,8 @@ A program that always answers must notice when it may be wrong.
 | **Songs whose drums we know** | the right speed and the right bar in all three, and the likeness in the table above |
 | **A song that counts in 7** | first refused, then one beat and fourteen fillers. Since the engine knows bars of 7: seven beats of 9 seconds and nine fillers. No other song changed |
 | **Four songs in one recording of 30 minutes** | it finds the places where a new song begins, to within 6 seconds, and makes the same 16 pads as from that song alone |
-| **Automatic tests** | 100 for the engine, more than 200 for the website. One of them plays a song made of numbers, whose speed, beat 1 and fillers are known exactly |
+| **Claps in a live recording** | three of seven beats had them. Since the engine measures how quiet it gets between the hits, it takes the same beat from a clean place: none has them now |
+| **Automatic tests** | 107 for the engine, 230 for the website. One of them plays a song made of numbers, whose speed, beat 1 and fillers are known exactly |
 | **A live band without a click** | one beat that stumbled. Since every beat has a speed of its own: five beats that run on evenly |
 | **Compared with packs made by hand** | the pads are now made in the same way as the best two of them |
 
@@ -200,6 +201,9 @@ With songs whose answer is known. We make a song out of numbers, or we put a cle
 
 **"What happens when it is wrong?"**
 Three things: buttons for the most frequent mistakes, a report button, and every report becomes a test song. Five reports are repaired together, a very urgent one at once. After a change, one command runs the engine over all of them again.
+
+**"What happens to the old pads when the engine gets better?"**
+They stay. On the private page a song that is made again becomes version 2, and a dropdown brings version 1 back. Better for most songs can be worse for one of them, and only a listener can say so.
 
 **"Would it work for a thousand users?"**
 The songs do not get in each other's way, because each has its own server. The limits are money and the number of servers at the same time (five today). Both are settings. The first thing to change would be the plan at the hosting company.

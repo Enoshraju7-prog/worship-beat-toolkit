@@ -9,6 +9,7 @@ for example your family or your team. There you can paste a **YouTube link** or 
 - [Set it up, once](#set-it-up-once)
 - [Every day](#every-day)
 - [Long recordings](#long-recordings)
+- [Another name, and older versions](#another-name-and-older-versions)
 - [When a song came out wrong](#when-a-song-came-out-wrong)
 - [Why a song opens at once](#why-a-song-opens-at-once)
 - [Why the Mac asks, and nobody calls it](#why-the-mac-asks-and-nobody-calls-it)
@@ -63,7 +64,8 @@ Nearly everything. Both pages are made of the same parts, so an improvement goes
 | The engine: beats, fillers, songs that count in seven, several songs in one part | yes | yes |
 | The pads open at once, and each one plays as soon as its sound is here | yes | yes |
 | The pads play on a phone, also after another app has used the loudspeaker | yes | yes |
-| An empty end means: until the song is over | yes | yes |
+| Times without the colons: `2940` becomes `29:40`. An empty end means: until the song is over | yes | yes |
+| Another name for a finished song, also inside the file | yes | yes |
 | Half and double speed, beat 1 earlier or later, **Send to Remixlive** | yes | yes |
 | Another key for the music without the voice | yes | yes |
 | **Report it,** when a song came out wrong | yes | yes, and you also say [how urgent it is](#when-a-song-came-out-wrong) |
@@ -75,6 +77,7 @@ These things are different, and there is a reason for each of them:
 | A YouTube link | no | yes | YouTube blocks rented servers, and its rules do not let other websites download its videos |
 | The longest part | 15 minutes | [30 minutes](#long-recordings) | on the first page all visitors share a few free hours of computing time |
 | A list of songs, with **Share** and a picture for each song | no, only the last song stays on the device | yes | a visitor has one or two songs, you have many |
+| [Versions](#another-name-and-older-versions) of a song, with a way back | no, every song is made new | yes | your list keeps the songs, so a repaired engine can make one of them again |
 | The program that finds the voice | the quick one | [the better one](10-music-without-the-voice.md#two-models-for-the-voice), when its file is on the Mac | it needs three times the computing time. On your Mac that costs nothing |
 
 ## Set it up, once
@@ -111,7 +114,7 @@ You need [your own copy of the website](06-the-website.md#put-your-own-copy-onli
 ## Every day
 
 1. Paste a **YouTube link**, or press **File** and choose one.
-2. Write where the song **starts** and **ends**, give it a name, and choose **Beats** or **Without voice**.
+2. Write where the song **starts** and **ends**, give it a name, and choose **Beats** or **Without voice**. Type only the numbers of the time: `2940` becomes `29:40`, and `30422` becomes `3:04:22`.
    **You may leave the end empty.** Then the Mac takes the song until it is over. An empty start means: from the beginning. One part can have [up to 30 minutes](#long-recordings).
 3. Press the blue button. The song appears in the list below, and you see what the Mac is doing.
 4. When it is ready, press **Open**. It opens [at once](#why-a-song-opens-at-once). You can play the pads there, send them to Remixlive, or correct the beat as on the first page.
@@ -149,6 +152,27 @@ You need [your own copy of the website](06-the-website.md#put-your-own-copy-onli
 We tried this with four songs in one recording of 30 minutes. Before, their speeds were mixed up, and no loop was even. Now the pads are the same 16 as when we choose that one song ourselves.
 The places where another song begins are right to within 6 seconds.
 
+## Another name, and older versions
+
+![Three phone screens. One: the start and the end of a song, typed with numbers only. Two: the field for another name, next to the picture of the song. Three: the dropdown with the versions of the song, above the pads](images/name-and-versions.jpg)
+
+**Another name.** Press the pencil next to the name, write the new one and save it. Everybody on the page sees it. It also goes into the file, so Remixlive shows it too. The number at the end stays, because it is the speed of the song.
+
+**Versions.** When the engine was repaired, it can make the same song better. The new pads never replace the old ones. They become version 2:
+
+| When | What happens |
+| --- | --- |
+| You reported the song, and it was repaired | the Mac makes it again by itself. Until it is ready, you keep the version you have |
+| You did not report it, but the engine is newer than your song | the opened song has a button: **Make version 2** |
+| You only correct the speed or beat 1 | the corrected pads take the place of this version. It is a new version only if the engine is newer, too |
+| The Mac cannot make it again | nothing is lost. The page says why, and your version stays |
+
+**Was the older one better?** Choose it in the dropdown above the pads. It opens at once, and from then on **everybody** on this page gets it with *Open* and *Share*, until somebody chooses another one.
+
+- The newest **three** versions of a song stay. All songs together may have 60 finished files. When there are more, the oldest versions go first.
+- To correct or report something, choose the newest version. That is the one the Mac works on.
+- Every version stays for 14 days after it was made. So an older one leaves before a newer one.
+
 ## When a song came out wrong
 
 First try the buttons under **Does the beat feel wrong?**: half, double, one beat earlier or later. Is it still wrong? Then press **Still wrong? Report it**, below them.
@@ -157,7 +181,7 @@ First try the buttons under **Does the beat feel wrong?**: half, double, one bea
 2. Choose **Normal** or **Very urgent**. Normal reports wait until there are five, and are repaired together. A very urgent one does not wait: [it starts by itself](12-when-a-beat-is-wrong.md#a-very-urgent-song-starts-by-itself).
 3. Press **Send the report**. Nothing has to be uploaded: the Mac has the song already.
 
-The list then says *Reported. It waits for the repair.* Later it says *The tool was repaired after your report*, with the button **Make it again**. For a song that gave no pads at all, the same box is right below the message.
+The list then says *Reported. It waits for the repair.* After the repair the Mac makes the song again by itself, and it comes back as [version 2](#another-name-and-older-versions). For a song that gave no pads at all, the same box is right below the message.
 
 What happens with a report: [when a beat is wrong](12-when-a-beat-is-wrong.md#normal-or-very-urgent).
 
@@ -223,7 +247,7 @@ background programs read *Downloads*, *Documents* and *Desktop*.
 The website itself is asked very often, though: about 90,000 times a month by the helper alone. That is why the list lies in a [fast memory](https://vercel.com/docs/runtime-cache) that is made for this, and not
 only in the private store, which [allows 10,000 small actions a month](https://vercel.com/docs/vercel-blob/usage-and-pricing). If the fast memory does not work for a while, the helper asks less and less often, up to once in ten minutes, and the songs still arrive.
 
-The store may also send out only 10 GB a month for free. A song of 13 MB goes only once to each device, so that is enough for about 700 times.
+The store holds 60 finished files at most, all versions counted. It may also send out only 10 GB a month for free. A song of 13 MB goes only once to each device, so that is enough for about 700 times.
 
 All files that wait for the Mac may be 320 MB together. That is enough for the 20 songs that can wait, if they are MP3s of five minutes.
 

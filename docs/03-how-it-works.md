@@ -93,10 +93,13 @@ The repeats help once more: a loop has only **one** beat 1. If the same loop see
 3. **One or two bars?** If every second bar is the same, the pattern is two bars long, and a loop must start on the first of them. That is the one with the strong kick on beat 1. It is decided for the
    whole song at once: if one pad began with the other bar, the beat would jump on the way from pad to pad.
 4. **The best loop of each part.** Bars that are close to the usual beat, and whose end is followed by what the loop starts with. A part that comes back exactly is preferred.
-5. **Choose up to seven beats** that together describe most of the song. A beat that is nearly the same as another one gets no pad.
-6. **Real fillers.** Bars that leave the beat for a moment and lead back to it. A crash on beat 1 alone is not a filler, and a very soft bar is only a hole.
-7. **The ending**, if the song really ends inside your part.
-8. **Three columns in the order of the song:** beat, filler, beat, filler. The main beat comes back in every column.
+5. **Take the same beat where it sounds best.** A drum hit is over quickly, and then it is quiet. If people clap along, or a cymbal hisses on and on, it never gets quiet between the hits. So the program measures
+   in every bar how quiet it gets there. A bar that stays loud is used only if the song has this beat nowhere else.
+6. **Choose up to seven beats** that together describe most of the song. A beat that is nearly the same as another one gets no pad.
+7. **Real fillers.** Bars that leave the beat for a moment and lead back to it. A crash on beat 1 alone is not a filler, a very soft bar is only a hole, and in the first four bars of a song the band only gets going.
+   Every beat gets a filler behind it: its own, or a clear one from another place of the song that is about as loud.
+8. **The ending**, if the song really ends inside your part.
+9. **Three columns in the order of the song:** beat, filler, beat, filler. The main beat comes back in every column.
 
 **What if the drums change all the time?** The program is strict first. If nothing is even enough, it asks for a little less, and at the end it takes the most even bars there are. You always
 get pads as long as there are drums, and then the page says: *The drums change a lot in this song.*
@@ -107,8 +110,8 @@ get pads as long as there are drums, and then the page says: *The drums change a
 - A pad starts 14 thousandths of a second before the beat, so the first hit is complete.
 - If the bars come back exactly, the pad is made from all their repeats (step 5). If not, it is one single cut.
 - The last 10 thousandths of a loop flow into its own beginning. That is why you hear no click.
-- **One volume for the whole pack.** Soft parts stay softer than loud ones. And every pack is about equally loud: the loudest beat is lifted to the same level (−13.5 LUFS, the measure of radio and
-  streaming), but never by more than 3 decibels.
+- **How loud?** Every pack is about equally loud: the loudest beat is lifted to the same level (−13.5 LUFS, the measure of radio and streaming), but never by more than 3 decibels.
+- **Soft pads come half of the way up.** A verse is softer than a chorus, and it should stay so. But what is 9 decibels softer in the song gets lost on a stage. In the pack it is 4 to 5 decibels softer.
 - Music with a click is never stretched.
 - **A live drummer** speeds up and slows down a little. A pad has to run with an exact speed, or the loop stumbles. So every hit moves as a whole to its place on the clock. It is not played faster or
   slower, so a drum keeps its pitch, and it stays as early or as late inside its beat as it was played.

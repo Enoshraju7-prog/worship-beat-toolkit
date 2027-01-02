@@ -33,6 +33,8 @@ Two parts of a song can have the same speed and still sound like two different r
 - Take the beat just before the filler, the filler, and the beat just after it from the **same place** in the song.
 - The filler ends where the next beat begins, on beat 1.
 - A crash on beat 1 alone is not a filler.
+- The first bars of a song are not a filler either. There the band only gets going.
+- Every beat needs a filler behind it. Has it none of its own? Then borrow a clear one that is about as loud.
 
 ## 5. Beats and fillers never share a pad
 
@@ -46,6 +48,8 @@ If the chorus begins in the middle of a loop, the loop jumps. Move the cut.
 
 The verse is softer than the chorus. If every pad is made as loud as possible, this is lost, and a small filler can be louder than the big beat.
 
+But left exactly as in the song, the soft beats are hard to hear on a stage. **Bring them half of the way up** to the loudest beat: then the verse is still softer, and everybody hears it.
+
 Two packs should be about equally loud, or you run to the mixer between two songs. So lift the **whole** pack, by the same amount for every pad, and only a little: more than 3 decibels make it flat.
 
 ## 8. Clean edges
@@ -53,6 +57,7 @@ Two packs should be about equally loud, or you run to the mixer between two song
 - The first hit is complete. A pad starts a few thousandths of a second before it.
 - The end flows into the start, without a click and without a gap.
 - A long silence at the start of a loop feels late, even when the length is right. Choose another bar.
+- **Listen to the holes between the hits.** Claps of the people, a cymbal that hisses, a rest of the voice: in a loop they come back every few seconds. Take the same beat from a place where the holes are quiet.
 
 ## 9. Keep it easy to play
 

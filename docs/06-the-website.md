@@ -16,6 +16,7 @@ How https://worship-beats.vercel.app works behind the page, which rules it has, 
 - [What is remembered](#what-is-remembered)
 - [All settings](#all-settings)
 - [Put your own copy online](#put-your-own-copy-online)
+- [Go back to an older version](#go-back-to-an-older-version)
 - [The parts of the page that move](#the-parts-of-the-page-that-move)
 
 ---
@@ -338,6 +339,32 @@ You need a Vercel account and [part B of the quick start](01-quick-start.md#b-yo
    ```
 
 The beat engine is sent to the server with every song. So a change in `backend/app` needs only step 5.
+
+## Go back to an older version
+
+Nothing that was online is ever lost. Every change is its own step in git, and two good days have a name of their own:
+
+| Name | What was online then |
+| --- | --- |
+| `online-2026-12-29` | all of Tuesday, 29 December 2026. The private page did not exist yet |
+| `online-2026-12-30` | the evening of Wednesday, 30 December 2026, with the private page |
+
+**Only the beats were better before?** Then take back only the six files that make them, on a branch of its own. The page itself stays new:
+
+```bash
+git switch -c engine-of-30-december
+```
+
+```bash
+git checkout online-2026-12-30 -- backend/app/{grid,repeats,pads,cut,separate,workflow}.py
+```
+
+Publish it with step 5 above, and double-click `Helper.command`, so that the Mac uses it too. We tried this on 2 January 2027: the packs, the helper and everything around them still work.
+Nineteen [tests](07-testing.md) fail then, and each of them is about something that was repaired since: live drummers, soft pads, lost fillers, claps.
+
+**The whole website as it was:** the command `git switch --detach online-2026-12-30`, and then step 5. `git switch main` and step 5 bring today's version back. We have not tried this way.
+
+> For one single song you need none of this. On the private page [the dropdown with the versions](13-your-private-page.md#another-name-and-older-versions) brings the older pads back.
 
 ## The parts of the page that move
 

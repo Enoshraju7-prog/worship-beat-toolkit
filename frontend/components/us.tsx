@@ -8,11 +8,13 @@ import { byDay, clock } from "@/lib/days.ts";
 import { keepList, lastList } from "@/lib/device.ts";
 import { give, save } from "@/lib/give.ts";
 import { macNow } from "@/lib/mac.ts";
+import { fullName } from "@/lib/name.ts";
 import { partLength, readPart, showPart, type Wrong } from "@/lib/part.ts";
 import { reportOurs } from "@/lib/report.ts";
 import { Told, nap, newAsk, send, toStore, type Want } from "@/lib/talk.ts";
 import { BIGGEST, LONGEST_US, SHORTEST, SMALL, showTime, videoId } from "@/lib/time.ts";
 import type { Entry, Now } from "@/lib/us.ts";
+import { number, outdated, versions, type Version } from "@/lib/versions.ts";
 import { DotFigure } from "./dots.tsx";
 import { noLimit, useMe } from "./me.tsx";
 import { Icon } from "./icons.tsx";
@@ -22,9 +24,11 @@ import { Glass, Sign, done } from "./sign.tsx";
 import { Song as Choose, type Chosen } from "./song.tsx";
 import { useAwake, useStay } from "./stay.ts";
 import { TABS, WANTS } from "./tabs.tsx";
+import { Versions } from "./version.tsx";
 import { stepName } from "./working.tsx";
 
 type Song = Entry & { now?: Now | null };
+type Opened = { song: Song; way: Way };
 type News = { songs: Song[]; helper: number | null; cold: boolean };
 const GONE = "There is no connection to the internet right now.";
 const atWork = (s: Song) => s.state === "working" || s.state === "waiting";
@@ -55,7 +59,7 @@ export function Us() {
 }
 
 function Room({ old }: { old: Song[] | null }) {
-  const [now, set] = useState<News | null>(null), [bad, setBad] = useState(""), [opened, setOpened] = useState<{ song: Song; way: Way } | null>(null);
+  const [now, set] = useState<News | null>(null), [bad, setBad] = useState(""), [opened, setOpened] = useState<Opened | null>(null);
   const ask = useRef<() => Promise<void>>(async () => {}), last = useRef<News | null>(null), place = useRef<number | null>(null);
 
   // Ask while somebody looks at the page: every few seconds while a song is being made, else three times a minute
@@ -109,6 +113,27 @@ function Room({ old }: { old: Song[] | null }) {
     throw new Told("This takes longer than usual. Look at the list again in a few minutes.");
   }, []);
 
+  /** The page shows a change at once, in the list and on the card. The answer of the server comes a moment later */
+  const show = (id: string, how: (s: Song) => Song) => {
+    const turn = (s: Song) => (s.id === id ? how(s) : s);
+    set((n) => n && { ...n, songs: n.songs.map(turn) });
+    setOpened((o) => o && { ...o, song: turn(o.song) });
+  };
+  const rename = async (song: Song, name: string) => {
+    show(song.id, (s) => ({ ...s, name, renamed: true, made: s.made && { ...s.made, name: fullName(name, s.want, s.made.bpm) } }));
+    const { ok, data } = await send("/api/us", { do: "rename", id: song.id, name });
+    if (!ok) setOpened((o) => o && { ...o, song });
+    await ask.current();
+    if (!ok) throw new Told(data.error);
+  };
+  /** another version is the song from now on, for everybody here */
+  const choose = async ({ song, way }: Opened, v: Version) => {
+    const next = { ...song, made: v, others: versions(song).filter((o) => o !== v) };
+    window.dispatchEvent(new Event("quiet"));
+    later(way), show(song.id, () => next), setOpened({ song: next, way: fetchNow(next) });
+    await tell({ do: "choose", id: song.id, version: number(v) });
+  };
+
   const mac = now && macOf(now), awake = mac?.is === "awake", waits = now?.songs.some((s) => s.state === "waiting"), songs = now?.songs ?? old;
   const open = (song: Song) => {
     window.dispatchEvent(new Event("quiet"));
@@ -123,7 +148,8 @@ function Room({ old }: { old: Song[] | null }) {
   return (
     <>
     <Glass />
-    {opened && <Finished key={opened.song.id} {...opened} close={close} again={() => open(opened.song)} redo={(speed, move) => redo(opened.song.id, speed, move)} />}
+    {opened && <Finished key={opened.song.id} {...opened} now={songs?.find((s) => s.id === opened.song.id) ?? opened.song} all={songs ?? []} close={close} again={() => open(opened.song)} redo={(speed, move) => redo(opened.song.id, speed, move)}
+      rename={(name) => rename(opened.song, name)} choose={(song, v) => void choose({ song, way: opened.way }, v)} renew={() => void tell({ do: "again", id: opened.song.id })} />}
     <div className="room" hidden={!!opened}>{/* a file is still being sent while somebody looks at another song */}
       <Order tell={tell} />
       <section className="card list" aria-labelledby="list-title">
@@ -140,16 +166,23 @@ function Room({ old }: { old: Song[] | null }) {
   );
 }
 
+type Acts = {
+  /** the same song in the list right now: the Mac may have made another version of it meanwhile. all = the whole list */
+  now: Song; all: Song[];
+  close: () => void; again: () => void; redo: (speed: number, move: number) => Promise<void>; rename: (name: string) => Promise<void>; choose: (song: Song, v: Version) => void; renew: () => void;
+};
 /** A finished song. It opens at once: what is still missing comes while somebody looks at it, and every pad plays as soon as it is here */
-function Finished({ song, way, close, again, redo }: { song: Song; way: Way; close: () => void; again: () => void; redo: (speed: number, move: number) => Promise<void> }) {
+function Finished({ song, way, now, all, close, again, redo, rename, choose, renew }: Opened & Acts) {
   useSyncExternalStore(watch, way.look, way.look);
-  const { coming } = way, result = coming.song?.result;
+  const { coming } = way, result = coming.song?.result, made = song.made!, newest = versions(now).at(-1) ?? made, [stay, setStay] = useState(false);
   useAwake(!coming.whole && !way.bad);
+  const version = <Versions song={now} shown={made} old={outdated(now, all)} choose={(v) => (setStay(true), choose(now, v))} renew={renew} />;
   const bad = way.bad ? <div className="bad" role="alert"><p>{way.bad}</p><button type="button" className="btn small" onClick={again}>Try again</button></div> : undefined;
-  if (result) return <Pack made={{ result, bytes: coming.bytes, coming }} again={close} redo={redo} report={(said) => reportOurs(song.id, said)} bad={bad} sign={<Sign name={song.sign} />} />;
+  if (result) return <Pack made={{ result, bytes: coming.bytes, coming, name: song.renamed && song.name }} again={close} redo={redo} report={(said) => reportOurs(song.id, said)} rename={rename} version={version} stay={stay} old={number(made) < number(newest)} bad={bad} sign={<Sign name={song.sign} />} />;
   return (
-    <section className="card pack">
-      <div className="who"><Sign name={song.sign} /><h2>{song.made?.name}</h2></div>
+    <section className={`card pack${stay ? " stay" : ""}`}>
+      <div className="who"><Sign name={song.sign} /><h2>{made.name}</h2></div>
+      {version}
       {bad ?? <OnWay share={null} />}
       <div className="row end"><button type="button" className="btn ghost" onClick={close}>Back to the list</button></div>
     </section>
@@ -255,11 +288,12 @@ function Row({ s, awake, tell, open }: { s: Song; awake: boolean; tell: (what: o
   /** how much of the finished file is on this device. null = all of it, or nobody has asked for it */
   const here = useSyncExternalStore(watch, () => percent(s), () => null);
   /** the finished file goes into the share menu. "get" = it is still on its way, "tap" = the device wants one more tap */
-  const [gives, setGives] = useState<"get" | "tap" | null>(null), [said, setSaid] = useState(""), ready = useRef<{ at: number; file: File } | null>(null);
+  const [gives, setGives] = useState<"get" | "tap" | null>(null), [said, setSaid] = useState(""), ready = useRef<{ mark: string; file: File } | null>(null), busy = atWork(s), list = versions(s);
   const pass = async (again = false) => {
+    const mark = `${s.made!.at} ${s.made!.name}`;
     setBad(""), setSaid("");
     try {
-      if (ready.current?.at !== s.made!.at) setGives("get"), (ready.current = { at: s.made!.at, file: fileOf(await fetchNow(s).file()) });
+      if (ready.current?.mark !== mark) setGives("get"), (ready.current = { mark, file: fileOf({ ...(await fetchNow(s).file()), name: s.renamed && s.name }) });
       const { file } = ready.current, done = await give(file, again);
       if (done === "tap") return setGives("tap");
       if (done === "none") save(file), setSaid(matchMedia("(pointer: fine)").matches ? "This browser cannot send the file by itself. It is in your Downloads now: drag it into WhatsApp, a mail or AirDrop." : "This browser cannot send the file by itself. It is saved on your phone now: attach it in WhatsApp or a mail.");
@@ -275,11 +309,12 @@ function Row({ s, awake, tell, open }: { s: Song; awake: boolean; tell: (what: o
         <div className="what">
           <b className="cut">{s.made?.name || s.name || s.now?.title || (s.video ? "A song from YouTube" : "A song from a file")}</b>
           <span className="small">{WANTS[s.want].title}, {s.video ? <a href={`https://youtu.be/${s.video}?t=${Math.floor(s.start)}`} target="_blank" rel="noreferrer">{times}</a> : times}</span>
-          <span className="small">Added at {clock(s.at)}</span>
+          <span className="small">Added at {clock(s.at)}{list.length > 1 && `, version ${number(s.made!)}`}</span>
         </div>
-        {s.state === "ready" && <button type="button" className="btn small main" onClick={open}>Open</button>}
+        {s.made && <button type="button" className="btn small main" onClick={open}>Open</button>}
         {s.state === "failed" && <button type="button" className="btn small" onClick={() => void tell({ do: "again", id: s.id })}>Try again</button>}
       </div>
+      {s.report?.fixed && busy && <p className="small"><b>The tool was repaired after your report.</b> The Mac makes this song again. You can still open the one from before.</p>}
       {s.state === "waiting" && <p className="small">{awake ? "The Mac starts it in a moment." : "It waits for the Mac."}</p>}
       {s.state === "working" && (
         <div className="doing" role="status">
@@ -290,16 +325,16 @@ function Row({ s, awake, tell, open }: { s: Song; awake: boolean; tell: (what: o
       {more && <p className="small">It goes on after that. For the rest, add it again with the start {showTime(more)}.</p>}
       {s.error && <p className="bad">{s.error}</p>}
       {s.report && !s.report.fixed && <p className="small">Reported{s.report.urgent && " as very urgent"}. It waits for the repair.</p>}
-      {s.report?.fixed && !atWork(s) && <div className="row start"><p className="small"><b>The tool was repaired after your report.</b></p><button type="button" className="btn tiny" onClick={() => void tell({ do: "again", id: s.id })}>Make it again</button></div>}
+      {s.report?.fixed && !busy && <div className="row start"><p className="small"><b>The tool was repaired after your report.</b></p><button type="button" className="btn tiny" onClick={() => void tell({ do: "again", id: s.id })}>Make it again</button></div>}
       {s.state === "failed" && !s.report && <details className="fix"><summary>Should this song work? Report it</summary><Report want={s.want} said={s.error} ours send={(said) => reportOurs(s.id, said)} /></details>}
       {bad && <p className="bad" role="alert">{bad}</p>}
       {sure ? <div className="row start"><button type="button" className="btn tiny" onClick={() => void tell({ do: "drop", id: s.id })}>Yes, delete it</button><button type="button" className="btn tiny ghost" onClick={() => setSure(false)}>Keep it</button></div>
         : (
           <div className="row start acts">
-            {s.state === "ready" && (gives === "tap" ? <button type="button" className="btn tiny main" onClick={() => void pass(true)}><Icon name="share" size={14} />Ready. Send it</button>
+            {s.made && (gives === "tap" ? <button type="button" className="btn tiny main" onClick={() => void pass(true)}><Icon name="share" size={14} />Ready. Send it</button>
               : <button type="button" className="link quiet share" disabled={gives !== null} onClick={() => void pass()}><Icon name="share" size={15} />{gives && here ? `${here}%` : "Share"}<span className="off"> {s.name}</span></button>)}
-            <button type="button" className="link quiet" onClick={() => setSure(true)}>{atWork(s) ? "Cancel" : "Delete"}<span className="off"> {s.name}</span></button>
-            {!!here && !gives && s.state === "ready" && <span className="small">On its way to this device: {here}%</span>}
+            <button type="button" className="link quiet" onClick={() => setSure(true)}>{s.made || !busy ? "Delete" : "Cancel"}<span className="off"> {s.name}</span></button>
+            {!!here && !gives && s.made && <span className="small">On its way to this device: {here}%</span>}
           </div>
         )}
       {said && <p className="small" role="status">{said}</p>}

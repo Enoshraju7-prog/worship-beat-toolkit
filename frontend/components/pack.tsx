@@ -4,6 +4,7 @@ import type { Coming } from "@/lib/coming.ts";
 import { Deck, isIphone, noSound, onNoSound, speakers, type Kind } from "@/lib/play.ts";
 import { report as tell, type Arrived, type Said } from "@/lib/report.ts";
 import { Told, alive, carry, fix, hasPads, status, type Job, type Made, type WithPads } from "@/lib/talk.ts";
+import { nameOf, packNamed, trackNamed } from "@/lib/name.ts";
 import { fromTo } from "@/lib/part.ts";
 import { showTime } from "@/lib/time.ts";
 import { Sounds } from "@/lib/unpack.ts";
@@ -13,12 +14,13 @@ import { Pads, two, useLights } from "./pads.tsx";
 import { Report, useReport } from "./report.tsx";
 import { WANTS } from "./tabs.tsx";
 import { Take } from "./take.tsx";
+import { Title } from "./title.tsx";
 import { Track } from "./track.tsx";
 
-/** the finished file with its name */
-export function fileOf({ result: r, bytes }: Made) {
-  const [end, type] = hasPads(r) ? [".rmxl", "application/octet-stream"] : [".mp3", "audio/mpeg"];
-  return new File([bytes.subarray(0, r.size) as BlobPart], `${r.name.replace(/[\\/:*?"<>|]/g, " ").trim()}${end}`, { type });
+/** the finished file with its name. Another name that somebody gave the song goes into the file too */
+export function fileOf(made: Made) {
+  const { result: r, bytes } = made, drums = hasPads(r), name = nameOf(made), first = bytes.subarray(0, r.size), file = made.name && r.size ? (drums ? packNamed : trackNamed)(first, name) : first;
+  return new File([file as BlobPart], `${name.replace(/[\\/:*?"<>|]/g, " ").trim()}${drums ? ".rmxl" : ".mp3"}`, { type: drums ? "application/octet-stream" : "audio/mpeg" });
 }
 
 /** "1:18 to 9:06", never split over two lines */
@@ -51,6 +53,12 @@ type Props = {
   redo?: Redo;
   /** the private page: a report needs only the words, because everything else is there already */
   report?: (said: Said) => Promise<Arrived>;
+  /** where a new name goes. Without it the song keeps its name */
+  rename?: (name: string) => Promise<void>;
+  /** the private page: which version of the song this is. stay = the card was here already, and only the version is another one */
+  version?: ReactNode; stay?: boolean;
+  /** an older version: a correction or a report is always about the newest one */
+  old?: boolean;
   /** why the file did not arrive */
   bad?: ReactNode;
   /** there is no connection right now */
@@ -60,15 +68,15 @@ type Props = {
 };
 
 /** the finished song: the pads, or the music without the voice */
-export function Pack({ made, change, again, too, redo, report, bad, lost, sign }: Props) {
-  const { result: r, bytes, job } = made, here = useHere(made.coming), whole = here === 100, drums = hasPads(r) ? r : null, reports = useReport(job) || !!report;
+export function Pack({ made, change, again, too, redo, report, rename, version, stay, old, bad, lost, sign }: Props) {
+  const { result: r, bytes, job, name } = made, here = useHere(made.coming), whole = here === 100, drums = hasPads(r) ? r : null, reports = (useReport(job) || !!report) && !old;
   const head = useRef<HTMLHeadingElement>(null), [busy, setBusy] = useState(false);
-  const file = useMemo(() => fileOf({ result: whole ? r : { ...r, size: 0 }, bytes }), [bytes, r, whole]); // an empty one until then: the buttons look at its name
+  const file = useMemo(() => fileOf({ result: whole ? r : { ...r, size: 0 }, bytes, name }), [bytes, name, r, whole]); // an empty one until then: the buttons look at its name
   const count = (k: Kind, one: string, more: string) => { const n = drums!.pads.filter((p) => p.kind === k).length; return n ? `${n} ${n === 1 ? one : more}` : ""; };
 
   useEffect(() => {
     head.current?.focus({ preventScroll: true });
-    head.current?.scrollIntoView({ block: "center" });
+    if (!stay) head.current?.scrollIntoView({ block: "center" });
   }, []);
 
   return (
@@ -76,18 +84,19 @@ export function Pack({ made, change, again, too, redo, report, bad, lost, sign }
       <div className="row top-row">
         <div className="who">
           {sign}
-          <h2 ref={head} tabIndex={-1}>{r.name}</h2>
+          <Title name={nameOf(made)} want={drums ? "pads" : "track"} bpm={r.bpm} head={head} keep={busy ? undefined : rename} />
           {drums
             ? <p className="facts"><span>{drums.bpm} BPM</span><span>{count("beat", "beat", "beats")}</span><span>{count("fill", "filler", "fillers")}</span>{drums.pads.some((p) => p.kind === "end") && <span>ending</span>}</p>
             : <p className="facts"><span>Music without the voice</span><span>{showTime(r.end - r.start)}</span></p>}
         </div>
         {drums && <Take file={file} wait={!whole} send="Send to Remixlive" save="Download .rmxl" />}
       </div>
+      {!busy && version}
       {!busy && (bad ?? (!whole && <OnWay pads={!!drums} share={here} lost={lost} />))}
       {drums?.only && <p className="rough"><b>This part has songs with different speeds.</b> A pack has one speed, so these pads are only from {times(drums.only)}. For another song, choose its own start and end: {(drums.others ?? []).map(times).join(", ")}.</p>}
       {drums?.rough && <p className="rough"><b>The drums change a lot in this song.</b> These are the most even bars in it. Listen to each beat before you use it.</p>}
       {drums && drums.pulses !== 4 && <p className="small"><b>This song counts in {drums.pulses}</b>, at {drums.pulse_bpm} BPM. Remixlive always counts in 4, so it shows {drums.bpm} BPM. That is right, and the pads fit exactly.</p>}
-      {drums ? <Drums r={drums} made={made} change={change} busy={busy} setBusy={setBusy} redo={redo} /> : whole && <Track file={file} long={r.end - r.start} />}
+      {drums ? <Drums r={drums} made={made} change={change} busy={busy} setBusy={setBusy} redo={redo} old={old} /> : whole && <Track file={file} long={r.end - r.start} />}
       {reports && whole && <details className="fix"><summary>{drums ? "Still wrong? Report it" : "Is something wrong with it? Report it"}</summary><Report want={drums ? "pads" : "track"} ours={!!report} send={report ?? ((said, share) => tell(drums ? "pads" : "track", job!, { made }, said, share))} /></details>}
       <div className="row end">
         {drums
@@ -209,7 +218,7 @@ export function Stage({ r, bytes, coming, busy = false }: { r: WithPads; bytes: 
 }
 
 /** the pads, and what helps when the beat feels wrong */
-function Drums({ r, made, change, busy, setBusy, redo }: { r: WithPads; made: Made; change?: (m: Made) => void; busy: boolean; setBusy: (b: boolean) => void; redo?: Redo }) {
+function Drums({ r, made, change, busy, setBusy, redo, old }: { r: WithPads; made: Made; change?: (m: Made) => void; busy: boolean; setBusy: (b: boolean) => void; redo?: Redo; old?: boolean }) {
   const { bytes, job, coming } = made, [error, setError] = useState(""), [open, setOpen] = useState(!!redo || alive(job));
   const wait = useHere(coming) < 100 && !redo, off = busy || wait; // two versions must not come at the same time
   useEffect(() => {
@@ -244,7 +253,7 @@ function Drums({ r, made, change, busy, setBusy, redo }: { r: WithPads; made: Ma
   return (
     <>
       <Stage r={r} bytes={bytes} coming={coming} busy={busy} />
-      <details className="fix">
+      {!old && <details className="fix">
         <summary>Does the beat feel wrong?</summary>
         {open ? (
           <>
@@ -254,7 +263,7 @@ function Drums({ r, made, change, busy, setBusy, redo }: { r: WithPads; made: Ma
           </>
         ) : <p className="small">The server for this song has stopped, so the pads can no longer be changed here.</p>}
         {error && <p className="bad" role="alert">{error}</p>}
-      </details>
+      </details>}
     </>
   );
 }

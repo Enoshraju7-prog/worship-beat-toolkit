@@ -22,6 +22,15 @@ export const ending = (type: string) => ENDS[type.split(";")[0]] ?? "mkv";
 /** what we keep about a report. said = the message on the page when nothing was made. urgent = only the owner and friends can say that.
     us = it comes from the private page. Then the song itself is not in the store: the owner's Mac has it, or gets it from YouTube again */
 export type Note = { id: string; at: number; want: Want; wrong: string[]; words: string; order: Order & { video?: string }; said?: string; result?: Partial<Result>; urgent?: true; us?: true };
+/** The folder of a report on the owner's computer, for example 2027-01-02-abc123. A song that is reported once more gets a second one, or its
+    new words would never arrive. there = when the report in that folder was written. null = no such folder */
+export function folderOf({ id, at }: Pick<Note, "id" | "at">, there: (folder: string) => number | null) {
+  const first = `${new Date(at).toISOString().slice(0, 10)}-${id.slice(-6)}`;
+  for (let n = 1; ; n++) {
+    const folder = n > 1 ? `${first}-${n}` : first, old = there(folder);
+    if (old === null || old === at) return folder;
+  }
+}
 /** what somebody chose and wrote in the box */
 export type Said = { wrong: string[]; words: string; urgent?: boolean };
 /** what the page says after that. noSong = only the song itself is missing, open = so many reports wait for a repair now */

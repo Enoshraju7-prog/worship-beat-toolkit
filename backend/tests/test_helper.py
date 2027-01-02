@@ -118,8 +118,24 @@ def test_a_song_goes_to_the_store_and_the_page_hears_how_far_it_is(web, engines)
     line, file = web.files[0].split(b"\n", 1)
     assert json.loads(line)["result"]["name"] == "Song 90" and file == b"the file"
     assert [m["step"] for m in web.heard if "step" in m] == ["start", "fetch", "drums", "file"]
-    assert web.heard[-1] == {"id": ORDER["id"], "name": "Song 90", "bpm": 90, "end": 251.4}
+    assert web.heard[-1] == {"id": ORDER["id"], "name": "Song 90", "bpm": 90, "end": 251.4, "tool": helper.TOOL["pads"]}
+    assert web.heard[-2] == {"id": ORDER["id"], "link": "put", "tool": helper.TOOL["pads"]}    # the website decides with it where the file goes
     assert engine is engines[0] and engine.finished and not engine.stopped
+
+
+def test_a_repaired_engine_has_another_word(monkeypatch, tmp_path):
+    """so the website knows that a song that is made again is version 2"""
+    for program in ("helper.py", "main.py", "fetch.py", "separate.py", "pads.py", "track.py"):
+        (tmp_path / program).write_text(program)
+    monkeypatch.setattr(helper, "HERE", tmp_path)
+    words = lambda: (helper.state_of_the_engine("pads"), helper.state_of_the_engine("track"))
+    pads, track = words()
+    assert len(pads) == 10 and pads != track
+    for program, other in {"helper.py": (False, False), "fetch.py": (False, False), "pads.py": (True, False), "track.py": (False, True), "separate.py": (True, True)}.items():
+        (tmp_path / program).write_text("repaired")
+        now = words()
+        assert (now[0] != pads, now[1] != track) == other, program
+        pads, track = now
 
 
 def test_a_correction_uses_the_engine_that_is_still_there(web, engines):

@@ -25,10 +25,10 @@ export function noted(want: Want): Job | null {
 export const forget = (want: Want, job?: Job) => { try { if (!job || read(want)?.ask === job.ask) localStorage.removeItem(NAMES[want].job); } catch {} };
 
 /** the last finished song, and which order it was. true = it is safe here */
-export async function store(want: Want, { result, bytes, job }: Made) {
+export async function store(want: Want, { result, bytes, job, name: named }: Made) {
   try {
     const c = await box();
-    await Promise.all([c.put(NAMES[want].facts, Response.json({ ...result, job: job && { ...job, lives: 0 } })), c.put(NAMES[want].file, new Response(bytes as BlobPart))]);
+    await Promise.all([c.put(NAMES[want].facts, Response.json({ ...result, named, job: job && { ...job, lives: 0 } })), c.put(NAMES[want].file, new Response(bytes as BlobPart))]);
     return true;
   } catch {
     return false;
@@ -38,8 +38,8 @@ export async function stored(want: Want): Promise<Made | null> {
   try {
     const c = await box(), [a, b] = await Promise.all([c.match(NAMES[want].facts), c.match(NAMES[want].file)]);
     if (!a || !b) return null;
-    const { job, ...result } = (await a.json()) as Result & { job?: Job };
-    return hasPads(result) === (want === "pads") ? { result, bytes: new Uint8Array(await b.arrayBuffer()), job } : null;
+    const { job, named, ...result } = (await a.json()) as Result & { job?: Job; named?: string };
+    return hasPads(result) === (want === "pads") ? { result, bytes: new Uint8Array(await b.arrayBuffer()), job, ...(named && { name: named }) } : null;
   } catch {
     return null;
   }

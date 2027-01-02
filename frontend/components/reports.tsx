@@ -64,6 +64,7 @@ function Row({ r, gone, fixed }: { r: Filed; gone: () => void; fixed: () => void
         {bad && <p className="bad" role="alert">{bad}</p>}
         {sure ? <div className="row start"><p>Delete this report for good?</p><button type="button" className="btn small" onClick={() => void tell("delete", gone)}>Yes, delete it</button><button type="button" className="btn small ghost" onClick={() => setSure(false)}>Keep it</button></div>
           : <div className="row start">{!r.fixed && <button type="button" className="btn small" onClick={() => void tell("fixed", fixed)}>It is repaired</button>}<button type="button" className="link" onClick={() => setSure(true)}>Delete this report</button></div>}
+        {r.us && !r.fixed && !sure && <p className="small">Press “It is repaired” when the repaired tool is online. Then the Mac makes this song again by itself, as a new version.</p>}
       </div>
     </details>
   );

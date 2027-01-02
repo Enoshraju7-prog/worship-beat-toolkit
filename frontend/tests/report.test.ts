@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 
 const report = await import("../app/api/report/route.ts"), reports = await import("../app/api/reports/route.ts"), start = await import("../app/api/start/route.ts");
-const { seal } = await import("../lib/keys.ts"), { DAYS } = await import("../lib/report.ts");
+const { seal } = await import("../lib/keys.ts"), { DAYS, folderOf } = await import("../lib/report.ts");
 const RESULT = { name: "Song 90", bpm: 90, speed: 2, move: 1 }, ORDER = { start: 60, end: 260, name: "Song", skip: 58 };
 
 /** a song that somebody has started */
@@ -46,6 +46,23 @@ test("a second report about the same song replaces the first", async () => {
   owner();
   const { all } = await ask(reports);
   assert.deepEqual(all.map((r: { words: string }) => r.words), ["Now I know it better."]);
+});
+test("the second report brings the file of that moment, because the song can be another one by now", async () => {
+  const s = await song();
+  keep(s.id), await say(s);
+  keep(s.id, undefined, "the corrected pads"), await say(s, { words: "Still not right." });
+  assert.match(world.files.get(`reports/${s.id}/beat`)!.text, /the corrected pads$/);
+  world.files.delete(`songs/${s.id}`); // days later
+  assert.equal((await say(s)).beat, undefined, "the file from before is better than none");
+});
+test("a second report of a song gets its own folder on the owner's computer", () => {
+  const there: Record<string, number> = {}, at = Date.parse("2027-01-02T12:00:00Z"), id = "beats-0123456789ab123456", folder = (at: number) => folderOf({ id, at }, (f) => there[f] ?? null);
+  assert.equal(folder(at), "2027-01-02-123456");
+  there["2027-01-02-123456"] = at;
+  assert.equal(folder(at), "2027-01-02-123456", "it is here already");
+  assert.equal(folder(at + 60_000), "2027-01-02-123456-2");
+  there["2027-01-02-123456-2"] = at + 60_000;
+  assert.deepEqual([folder(at), folder(at + 60_000), folder(at + 120_000)], ["2027-01-02-123456", "2027-01-02-123456-2", "2027-01-02-123456-3"]);
 });
 test("only for a song that the visitor made, and only with a word about it", async () => {
   const s = await song(), other = await song();

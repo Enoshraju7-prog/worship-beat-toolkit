@@ -30,7 +30,8 @@ export async function change<T>(file: string, how: (note: T | null) => T | undef
 // --------------------------------------------------------------
 // Finished songs. Their machine disappears after a few minutes, so a copy waits here for one to two days
 // --------------------------------------------------------------
-export const song = (id: string) => `songs/${id}`;
+/** n = the version. Only songs of the private page have more than one (versions.ts) */
+export const song = (id: string, n = 1) => `songs/${id}${n > 1 ? `-v${n}` : ""}`;
 
 /** a link that can do one thing with one file for a short time. A new file is at most `most` bytes, and is deleted by itself after `days` */
 export async function link(file: string, operation: "put" | "get", minutes: number, { most = 100 << 20, days = 1 } = {}) {
@@ -39,15 +40,15 @@ export async function link(file: string, operation: "put" | "get", minutes: numb
   const how = operation === "put" ? { ...size, addRandomSuffix: false, allowOverwrite: true, cacheControlMaxAge: 60, ttlDays: days } : { useCache: false };
   return (await presignUrl(ticket, { operation, pathname, access: "private", ...how } as Parameters<typeof presignUrl>[1])).presignedUrl;
 }
-export const linkToKeep = (id: string, days = 1) => link(song(id), "put", 30, { days }); // longer than any machine lives
-export const linkToFetch = (id: string) => link(song(id), "get", 15);
-export const forgetSong = (id: string) => del([place(song(id)), place(sound(id))]);
+export const linkToKeep = (id: string, days = 1, n = 1) => link(song(id, n), "put", 30, { days }); // longer than any machine lives
+export const linkToFetch = (id: string, n = 1) => link(song(id, n), "get", 15);
+export const forgetFiles = (files: string[]) => del(files.map(place));
 
 /** a file of the private page. It waits here only until the owner's Mac has it */
-const sound = (id: string) => `sounds/${id}`;
+export const sound = (id: string) => `sounds/${id}`;
 export const linkToSend = (id: string, most: number, days: number) => link(sound(id), "put", 30, { most, days });
 export const linkToHear = (id: string) => link(sound(id), "get", 30);
-export const forgetSound = (id: string) => del(place(sound(id)));
+export const forgetSound = (id: string) => forgetFiles([sound(id)]);
 /** how many bytes have arrived. 0 = it is not there */
 export const arrived = (id: string) => head(place(sound(id))).then((b) => b.size, () => 0);
 

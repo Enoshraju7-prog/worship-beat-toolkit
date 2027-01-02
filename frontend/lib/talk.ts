@@ -32,8 +32,9 @@ export type WithPads = Song & Drums;
 export type Result = Song & Partial<Drums>;
 export const hasPads = (r: Result): r is WithPads => !!r.pads;
 export type Status = { state: "waiting" | "working" | "done" | "failed"; step: string; share: number; error: string | null; version: number; result: Result | null; have?: Record<string, number> };
-/** bytes = the finished file: an .rmxl with the pads, or an .mp3. coming = it is still filling up, from the front to the end */
-export type Made = { result: Result; bytes: Uint8Array; job?: Job; coming?: Coming };
+/** bytes = the finished file: an .rmxl with the pads, or an .mp3. coming = it is still filling up, from the front to the end.
+    name = somebody has given the song another name (name.ts). In `result` and in the bytes it still has the first one */
+export type Made = { result: Result; bytes: Uint8Array; job?: Job; coming?: Coming; name?: string };
 export type Now = { step: string; share: number; sent: boolean; lost: boolean };
 
 /** a clear answer in words the visitor can read. It ends the song. `wrong` = the engine could not do it, so the song can be reported */

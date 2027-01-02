@@ -13,6 +13,7 @@ export function Track({ file, long }: { file: File; long: number }) {
   const sound = useSound(here, () => { sound.jump(place.current); }); // at the same place in every key, so they can be compared
   const turn = (by: number) => ((place.current = sound.now), setSteps((s) => Math.max(-FAR, Math.min(FAR, s + by))));
 
+  useEffect(() => setMade(new Map()), [file]); // another name: it stands in the other keys too
   useEffect(() => {
     if (here) return;
     const halt = new AbortController();

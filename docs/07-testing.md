@@ -12,8 +12,8 @@ DEV=1 bash scripts/setup.sh
 
 | Tests | Command | What they check |
 | --- | --- | --- |
-| Beat engine, voice and helper, 100 tests | `cd backend && .venv/bin/python -m pytest -q` | From the drums to the finished file, with a made-up song whose speed and beat 1 are known. Song minus voice, the MP3, and what the visitor reads when there are no drums or nobody sings. A piece that the phone has cut out of a file gives exactly the same sound as the whole file. Loops that come back exactly, with a voice on top: the voice has to fade and every hit has to stay. A filler that is played only once on top of such a loop must not fade. A live drummer who gets faster and slower: every hit has to land on the clock, with its own pitch. A drummer who is never exact, drums that change in every bar, three beats in a bar, a long pause, silence at the end, a very soft recording: all of them have to give pads. One test goes the whole way from a sound file, with the real listening programs. It runs only with `WHOLE_SONG=1` in front |
-| Website, more than 200 tests | `cd frontend && npm run check && npm test` | Every rule about the free song, sign-in, codes, invoices and the plan, the pads on the page, and typed times and links. Another key: right notes, right length, drum hits in place. A pretend phone falls asleep, loses its connection and throws the page away at every step of a song. A finished song comes over a line that breaks, and goes on where it stopped. Slow lines get few parts at a time, quick lines up to six. Taking the sound out of a video: the right second, the same sound. Reports: who may send one, who may read it, and that they never fill the store |
+| Beat engine, voice and helper, 107 tests | `cd backend && .venv/bin/python -m pytest -q` | From the drums to the finished file, with a made-up song whose speed and beat 1 are known. Song minus voice, the MP3, and what the visitor reads when there are no drums or nobody sings. A piece that the phone has cut out of a file gives exactly the same sound as the whole file. Loops that come back exactly, with a voice on top: the voice has to fade and every hit has to stay. A filler that is played only once on top of such a loop must not fade. People who clap along: the same beat has to come from a place without them. A live drummer who gets faster and slower: every hit has to land on the clock, with its own pitch. A drummer who is never exact, drums that change in every bar, three beats in a bar, a long pause, silence at the end, a very soft recording: all of them have to give pads. One test goes the whole way from a sound file, with the real listening programs. It runs only with `WHOLE_SONG=1` in front |
+| Website, 230 tests | `cd frontend && npm run check && npm test` | Every rule about the free song, sign-in, codes, invoices and the plan, the pads on the page, and typed times and links. Another name for a song: in the list, in the file name and inside the file. The versions of a song: which one is the song, and that none gets lost when the Mac fails. Another key: right notes, right length, drum hits in place. A pretend phone falls asleep, loses its connection and throws the page away at every step of a song. A finished song comes over a line that breaks, and goes on where it stopped. Slow lines get few parts at a time, quick lines up to six. Taking the sound out of a video: the right second, the same sound. Reports: who may send one, who may read it, and that they never fill the store |
 | Skill scripts, 3 tests | `python -m pytest -q tests` in the [environment of the skills](01-quick-start.md#c-an-ai-assistant), with `pytest` added | Loops or live drummer, rebuilding the loops, finding a hidden loop |
 
 They need no song, no key and no internet. GitHub runs them for every change. When something about the installation changes, it also installs everything on an Intel Mac and
@@ -125,6 +125,29 @@ In all five, the beat at the join of a loop is at most 17 thousandths of a secon
 
 In the bars that are built, a strong hit is usually 0.4 to 0.9 decibels softer than in the recording, and 2.9 at most. A whole bar loses 0.1.
 
+## Claps and a hissing cymbal
+
+On 2 January 2027 a listener reported two more live recordings. In the first one the people clap along for 43 seconds, and three of the seven beats came from there.
+In the other one a cymbal hissed on and on in one beat.
+
+**How can a program hear claps?** It does not know what a clap is. It measures how quiet it gets **between** the hits of a bar. A drum hit is over quickly. People who clap, a cymbal that rings and a rest of the voice fill the holes.
+
+| Song | Before | Now |
+| --- | --- | --- |
+| A live recording with people clapping, 122 BPM | 7 beats and 9 fillers. Three beats with claps, and the first filler was the band getting going | 6 beats and 8 fillers, none of them from the part with the claps |
+| Another live recording, 71 BPM | 7 beats and 10 fillers, one beat with the hissing cymbal | 7 beats and 10 fillers. This beat comes from a clean place |
+
+| In the song with the claps | Before | Now |
+| --- | --- | --- |
+| Between the hits it gets quieter by | 9 to 10 decibels in the three reported beats | 13 to 21 decibels. One filler still has 10 |
+| The softer beats, as loud as an ear hears them on a phone | 7 to 9 decibels below the loudest beat | 4 to 6 below it |
+| The same on big speakers | 3 to 8 below it | 2 to 5 below it |
+
+- **Every loop runs on evenly:** at the join the beat is at most 11 thousandths of a second early or late. In one beat the drummer plays a single big hit and then rests for more than a bar. There the program has nothing to measure.
+- **Six other songs** were made again with the new rules. Their pads are the same, or from a cleaner place.
+- **Was it better before?** We also gave the song to the engine of 30 December 2026. It gives 5 beats and 10 fillers, with the same wrong first filler and also with claps.
+- Nobody has listened to these new pads yet when this was written.
+
 ## The voice and the key
 
 | Test | Result |
@@ -198,6 +221,9 @@ A real pack of 12.5 MB, on a line that was made slow on purpose: 1.2 MB a second
 | The same song made twice on the same Mac | exactly the same pads, bit for bit. Another kind of computer can choose a few other bars |
 | A song of 4:20 from a file | 18 seconds on a Mac with an M4 chip. On the website about 70 seconds of work, plus sending the song and saving the file: about 2 minutes together, longer with slow internet |
 | The page in the light and the dark look, and in the size of a phone | works |
+| Times typed without colons, with real key presses | `2940` becomes `29:40`, and the order that leaves the page has the right seconds |
+| Another name for a finished song, on both pages | the new name is in the list, in the name of the file and inside the `.rmxl`. The old one is nowhere any more. In the MP3 every value of the music stays the same |
+| A repaired engine, with a pretend Mac | version 2 arrives by itself. Switching between 1 and 2 takes less than a twentieth of a second. When the Mac fails, version 1 stays, and the page says why |
 | A file with a very long name, on five widths of phones from 320 to 430 points | the page keeps its width. Before 28 December 2026 it became too wide |
 | Reporting a song, reading and deleting the report as the owner, with the real store | works, also a day later and for a song that gave no pads |
 
