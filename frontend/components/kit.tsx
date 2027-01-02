@@ -214,7 +214,7 @@ export function Kit() {
         <Tube d="M112 214V458M112 216L166 152M112 430L82 474M112 430L138 470" /><Tube d="M628 208V458M628 212L586 128M628 430L604 470M628 430L650 470" />
         <Tube d="M664 226V462" w={3.4} /><Tube d="M664 284V440" w={6} /><Tube d="M664 430L634 478M664 430L696 478" />
         <Tube d="M574 372V440M574 432L542 480M574 432L608 480M574 384L532 352M574 384L616 352" />
-        <Tube d="M106 380V474M178 424V484M250 380V474" /><Tube d="M380 246V196M380 208L336 214M380 208L426 208" w={6} /><Tube d="M286 418L250 474M474 418L510 474" w={5.5} />
+        <Tube d="M106 380V474M178 424V484M250 380V474" /><Tube d="M380 250L352 206M380 250L410 202" w={6} /><Tube d="M286 418L250 474M474 418L510 474" w={5.5} />
         <ellipse cx={HAT.x} cy={HAT.y + 9} rx={HAT.rx} ry={HAT.ry} className="k-brass-under k-edge" />
       </g>
       {PARTS.map(([who, name, move, { x, y }, art, turn], i) => (

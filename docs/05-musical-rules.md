@@ -33,7 +33,8 @@ Two parts of a song can have the same speed and still sound like two different r
 - Take the beat just before the filler, the filler, and the beat just after it from the **same place** in the song.
 - The filler ends where the next beat begins, on beat 1.
 - A crash on beat 1 alone is not a filler.
-- The first bars of a song are not a filler either. There the band only gets going.
+- In the first four bars the band may only be getting going. So a bar there is no filler when it is a hole (4.5 dB softer than the beat around it) or hardly
+  different from the beat. A real filler counts there too: many people choose a part that begins in the middle of a song.
 - Every beat needs a filler behind it. Has it none of its own? Then borrow a clear one that is about as loud.
 
 ## 5. Beats and fillers never share a pad

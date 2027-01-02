@@ -11,7 +11,8 @@ ROUGH = 0.5                      # below this the bars of a song have so little 
 NEAT = 0.55                      # a filler from a place less clean than this is only taken if there is nothing else
 CLEAN = 14                       # between the hits it gets so many dB quieter: a clean bar. With half of that the holes are full of something else
 FULL = 6                         # with 6 beats two columns are full. Until then a beat that is played only for a short time gets a pad, too
-RUN_UP = 4                       # in the first bars of a song the band only gets going. That is not a filler yet
+RUN_UP = 4                       # in the first bars of a song the band may only get going. A hole there, or a bar like all the others, is not a filler yet
+HOLE = 0.6                       # a hole: 4.5 dB softer than the beat around it
 OWN = 0.9                        # no two bars of a live drummer are the same. There a beat is even if it is nearly as even as the song usually is
 
 
@@ -399,7 +400,7 @@ def choose(bars, d, bpm, pulses=4, most=7, count=None):
         j0 = f["end"] - 2
         size = 2 if bar < 2.0 and f["run"] >= 2 and parts[j].a <= j0 and parts[j].gone[j0 - parts[j].a] > 0.15 else 1    # fast songs: two bars if both are really a filler
         at = f["end"] - size
-        if at < RUN_UP or not all(bars[q]["joined"] for q in range(at + 1, f["end"])) or (calm and f["kind"] == "loose"):
+        if not all(bars[q]["joined"] for q in range(at + 1, f["end"])) or (calm and f["kind"] == "loose"):
             continue
         if (parts[j].a, parts[j].b) in twos and f["power"] < 0.2:
             continue                                           # in a light beat with rests, every second bar looks a little like a filler
@@ -408,7 +409,8 @@ def choose(bars, d, bpm, pulses=4, most=7, count=None):
         near = np.sort(like[parts[j].a:parts[j].b, cols[owner[j]]])[(parts[j].b - parts[j].a) // 3:]                # how well the pad describes the usual bars around
         f.update(part=j, at=at, n=size, off=owner[j], to=owner[nxt], look=H[f["end"] - 1], clean=float(min(np.median(v) for v in sides if len(v))),
                  real=float(np.median(near) - like[f["end"] - 1, cols[owner[j]]]), loud=float(np.mean([b["loud"] for b in bars[at:f["end"]]])))
-        keep.append(f)
+        if at >= RUN_UP or (f["loud"] > HOLE * picked[owner[j]]["loud"] and f["real"] > 0.1):
+            keep.append(f)
     return dict(H=H, parts=parts, fills=keep, picked=picked, main=picked.index(main), owner=owner, like=like, exact=exact, n=n, bar=bar, odd=odd,
                 rough=step or exact < ROUGH)
 
