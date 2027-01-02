@@ -96,7 +96,7 @@ The repeats help once more: a loop has only **one** beat 1. If the same loop see
 5. **Take the same beat where it sounds best.** A drum hit is over quickly, and then it is quiet. If people clap along, or a cymbal hisses on and on, it never gets quiet between the hits. So the program measures
    in every bar how quiet it gets there. A bar that stays loud is used only if the song has this beat nowhere else.
 6. **Choose up to seven beats** that together describe most of the song. A beat that is nearly the same as another one gets no pad.
-7. **Real fillers.** Bars that leave the beat for a moment and lead back to it. A crash on beat 1 alone is not a filler, a very soft bar is only a hole, and in the first four bars of a song the band only gets going.
+7. **Real fillers.** Bars that leave the beat for a moment and lead back to it. A crash on beat 1 alone is not a filler, a very soft bar is only a hole, and in the first four bars of a song the band may only be getting going.
    Every beat gets a filler behind it: its own, or a clear one from another place of the song that is about as loud.
 8. **The ending**, if the song really ends inside your part.
 9. **Three columns in the order of the song:** beat, filler, beat, filler. The main beat comes back in every column.

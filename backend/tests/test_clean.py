@@ -64,8 +64,14 @@ def test_a_light_beat_of_two_bars_gets_its_own_pad():
 
 def test_the_first_bars_are_no_filler():
     """the band only gets going: two hits, a hole, then the song starts"""
-    made = run(*song(lambda b: [(0, KICK, 0.5), (12, TOM, 0.4)] if b == 2 else HATS + (ROLL if b % 12 == 11 else BEAT)))
+    made = run(*song(lambda b: [(0, KICK, 0.45), (12, TOM, 0.37)] if b == 2 else HATS + (ROLL if b % 12 == 11 else BEAT)))
     assert min(at for at, _ in starts(made, "fill")) >= pads.RUN_UP
+
+
+def test_a_part_from_the_middle_keeps_its_first_filler():
+    """somebody chose a part of a song that runs already. Its filler in bar 3 is as good as every other one"""
+    made = run(*song(lambda b: HATS + (ROLL if b == 2 else BEAT)))
+    assert [at for at, _ in starts(made, "fill")][:1] == [2]
 
 
 def test_every_beat_has_a_filler():

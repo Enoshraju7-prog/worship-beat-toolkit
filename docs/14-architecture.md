@@ -153,7 +153,7 @@ A program that always answers must notice when it may be wrong.
 | **A song that counts in 7** | first refused, then one beat and fourteen fillers. Since the engine knows bars of 7: seven beats of 9 seconds and nine fillers. No other song changed |
 | **Four songs in one recording of 30 minutes** | it finds the places where a new song begins, to within 6 seconds, and makes the same 16 pads as from that song alone |
 | **Claps in a live recording** | three of seven beats had them. Since the engine measures how quiet it gets between the hits, it takes the same beat from a clean place: none has them now |
-| **Automatic tests** | 107 for the engine, 230 for the website. One of them plays a song made of numbers, whose speed, beat 1 and fillers are known exactly |
+| **Automatic tests** | 108 for the engine, 230 for the website. One of them plays a song made of numbers, whose speed, beat 1 and fillers are known exactly |
 | **A live band without a click** | one beat that stumbled. Since every beat has a speed of its own: five beats that run on evenly |
 | **Compared with packs made by hand** | the pads are now made in the same way as the best two of them |
 
